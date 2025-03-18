@@ -34,7 +34,7 @@ export function ResetPassword() {
 
     setIsLoading(true);
     try {
-      const response = await api.post("/api/auth/password-reset/confirm/", {
+      const response = await api.post("/api/auth/reset-password/", {
         password: data.password,
         token,
         uidb64,
