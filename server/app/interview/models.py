@@ -2,6 +2,7 @@
 from django.db import models
 from job_applications.models import Application
 
+# interviews/models.py
 class Interview(models.Model):
     DIFFICULTY_CHOICES = [
         ('easy', 'Easy'),
@@ -10,14 +11,15 @@ class Interview(models.Model):
     ]
     
     application = models.ForeignKey(Application, on_delete=models.CASCADE)
-    interview_id = models.UUIDField(unique=True)
+    interview_id = models.UUIDField(unique=True, editable=False)
     current_question = models.PositiveIntegerField(default=0)
-    difficulty = models.CharField(max_length=10, choices=DIFFICULTY_CHOICES)
+    difficulty = models.CharField(
+        max_length=10, 
+        choices=DIFFICULTY_CHOICES, 
+        default='medium' 
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     completed = models.BooleanField(default=False)
-
-    def __str__(self):
-        return f"{self.application.applicant.email} - {self.interview_id}"
 
 class Question(models.Model):
     interview = models.ForeignKey(Interview, on_delete=models.CASCADE, related_name='questions')
