@@ -32,4 +32,4 @@ class JobListView(generics.ListAPIView):
     def get_queryset(self):
         return Job.objects.all() \
             .order_by('-created_at') \
-            .select_related('company__company_profile')
+            .prefetch_related('company')
