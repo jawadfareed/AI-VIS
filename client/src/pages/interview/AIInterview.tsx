@@ -195,12 +195,12 @@ export function AIInterview() {
         );
       }
 
-      await playAudio(
-        `Hello ${user?.name}` +
-          `Welcome to your interview at ${appData.job_details.company_name} ` +
-          `for the ${appData.job_details.title} position. ` +
-          `We will start with the first question.`
-      );
+      // await playAudio(
+      //   `Hello ${user?.name}` +
+      //     `Welcome to your interview at ${appData.job_details.company_name} ` +
+      //     `for the ${appData.job_details.title} position. ` +
+      //     `We will start with the first question.`
+      // );
       setInterviewId(response.data.interview_id); // Play Interoduction
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
@@ -436,59 +436,19 @@ export function AIInterview() {
       setIsProcessingAnswer(true);
       const formData = new FormData();
       formData.append("audio", audioBlob, "answer.webm");
-      console.log(
-        "processRecordedAnswer: FormData created. 'audio' entry:",
-        formData.get("audio")
-      );
 
-      console.log(
-        "processRecordedAnswer: Attempting api.post to /interviews/stt/"
-      );
       const sttResponse = await api.post("/interviews/stt/", formData);
-      console.log(
-        "processRecordedAnswer: api.post successful. Response:",
-        sttResponse
-      );
 
-      const transcribedText = sttResponse.data.text;
+      // Handle all possible response formats
+      const transcribedText = sttResponse.data?.text || "";
       setAnswer(transcribedText);
       setCanEditAnswer(true);
+
+      if (!transcribedText) {
+        toast.error("Could not transcribe audio. Please type your answer.");
+      }
     } catch (error) {
       console.error("processRecordedAnswer: Error during STT call:", error);
-      if (typeof error === "object" && error !== null && "response" in error) {
-        const errObj = error as { response: any };
-        console.error(
-          "processRecordedAnswer: Error response data:",
-          errObj.response.data
-        );
-        console.error(
-          "processRecordedAnswer: Error response status:",
-          errObj.response.status
-        );
-        console.error(
-          "processRecordedAnswer: Error response headers:",
-          errObj.response.headers
-        );
-      } else if (
-        typeof error === "object" &&
-        error !== null &&
-        "request" in error
-      ) {
-        const errObj = error as { request: any };
-        console.error(
-          "processRecordedAnswer: Error request data:",
-          errObj.request
-        );
-      } else if (
-        typeof error === "object" &&
-        error !== null &&
-        "message" in error
-      ) {
-        const errObj = error as { message: string };
-        console.error("processRecordedAnswer: Error message:", errObj.message);
-      } else {
-        console.error("processRecordedAnswer: Unknown error:", error);
-      }
       toast.error("Voice-to-text failed. Please type your answer.");
       setCanEditAnswer(true);
     } finally {

@@ -18,3 +18,7 @@ Speech synthesis canceled: CancellationReason.Error
 Error details: Connection failed (no connection to the remote host). Internal error: 1. Error details: Failed with error: WS_OPEN_ERROR_UNDERLYING_IO_OPEN_FAILED
 wss://eastus.tts.speech.microsoft.com/tts/cognitiveservices/websocket/v1
 X-ConnectionId: 71e05294d8084e1497367ec09a6b8f8c USP state: Sending. Received audio size: 0 bytes.
+Speech-to-text request received.
+No audio file provided in the request.
+Speech-to-text request received.
+Speech-to-text request received.

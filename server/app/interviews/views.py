@@ -1,9 +1,7 @@
-# interviews/views.py
 import logging
 import os
 import json
 import tempfile
-from venv import logger
 import requests
 import azure.cognitiveservices.speech as speechsdk
 from django.conf import settings
@@ -16,59 +14,19 @@ from .models import Interview, Question, Answer
 from .serializers import InterviewSerializer, QuestionSerializer, AnswerSerializer
 from interview_applications.models import Application
 from azure.cognitiveservices.speech import SpeechConfig, SpeechSynthesizer
-from azure.cognitiveservices.speech.audio import AudioOutputConfig
 import io
 from django.views.decorators.csrf import csrf_exempt
+from django.utils import timezone
+import time
+from textblob import TextBlob
+import re
+from django.db import models
 
-logger = logging.getLogger(__name__) 
+logger = logging.getLogger(__name__)
 
-# Azure Speech Service Integration
-# class SpeechService:
-#     def __init__(self):
-#         self.speech_config = speechsdk.SpeechConfig(
-#             subscription=os.environ.get('AZURE_SPEECH_KEY'),
-#             region=os.environ.get('AZURE_SPEECH_REGION')
-#         )
-#         self.speech_config.speech_synthesis_voice_name = "en-US-JennyNeural"
+class EnhancedGroqScorer:
+    """Enhanced scoring system with multiple evaluation criteria"""
     
-#     def text_to_speech(self, text):
-#         synthesizer = speechsdk.SpeechSynthesizer(speech_config=self.speech_config)
-#         result = synthesizer.speak_text_async(text).get()
-        
-#         if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
-#             return result.audio_data
-#         elif result.reason == speechsdk.ResultReason.Canceled:
-#             cancellation = result.cancellation_details
-#             error_msg = f"Speech synthesis canceled: {cancellation.reason}"
-#             if cancellation.reason == speechsdk.CancellationReason.Error:
-#                 if cancellation.ErrorCode:
-#                     error_msg += f", ErrorCode={cancellation.ErrorCode}"
-#                 if cancellation.ErrorDetails:
-#                     error_msg += f", ErrorDetails={cancellation.ErrorDetails}"
-#             raise Exception(error_msg)
-#         return None
-    
-#     def speech_to_text(self, audio_data):
-#         audio_stream = speechsdk.AudioInputStream(audio_data)
-#         audio_config = speechsdk.audio.AudioConfig(stream=audio_stream)
-#         recognizer = speechsdk.SpeechRecognizer(speech_config=self.speech_config, audio_config=audio_config)
-        
-#         result = recognizer.recognize_once_async().get()
-#         if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-#             return result.text
-#         elif result.reason == speechsdk.ResultReason.NoMatch:
-#             raise Exception("No speech could be recognized")
-#         elif result.reason == speechsdk.ResultReason.Canceled:
-#             cancellation = result.cancellation_details
-#             error_msg = f"Speech recognition canceled: {cancellation.reason}"
-#             if cancellation.reason == speechsdk.CancellationReason.Error:
-#                 error_msg += f"\nError details: {cancellation.error_details}"
-#             raise Exception(error_msg)
-
-# Groq API Integration
-
-
-class GroqScorer:
     def __init__(self):
         self.api_url = "https://api.groq.com/openai/v1/chat/completions"
         self.headers = {
@@ -76,94 +34,479 @@ class GroqScorer:
             "Content-Type": "application/json"
         }
     
-    def score_answer(self, question, answer):
-        prompt = f"""
-        You are an expert interviewer evaluating a candidate's response to an interview question.
-        Score the following answer on a scale of 0-10, where:
-        0 = Completely irrelevant or no answer
-        5 = Partially relevant but incomplete
-        10 = Excellent, comprehensive response
+    def score_answer(self, question, answer, job_description="", difficulty="medium"):
+        """
+        Enhanced scoring with multiple criteria evaluation
+        """
+        # Basic validation
+        if not answer or len(answer.strip()) < 5:
+            return {
+                "score": 0,
+                "reason": "Answer too short or empty",
+                "detailed_scores": {
+                    "relevance": 0,
+                    "completeness": 0,
+                    "clarity": 0,
+                    "technical_depth": 0
+                },
+                "suggestions": ["Please provide a more detailed answer"]
+            }
         
+        # Analyze answer structure and quality
+        answer_analysis = self._analyze_answer_structure(answer)
+        
+        prompt = f"""
+        You are an expert technical interviewer evaluating a candidate's response. 
+        Provide a comprehensive evaluation with detailed scoring.
+
+        Job Context: {job_description[:500] if job_description else "General position"}
+        Question Difficulty: {difficulty}
         Question: {question}
         Answer: {answer}
         
-        Provide your response in JSON format with the following structure:
+        Answer Statistics:
+        - Word count: {answer_analysis['word_count']}
+        - Sentence count: {answer_analysis['sentence_count']}
+        - Technical terms: {answer_analysis['technical_terms']}
+        
+        Evaluate the answer on these criteria (0-10 scale each):
+        1. Relevance: How well does the answer address the question?
+        2. Completeness: Does the answer cover all aspects of the question?
+        3. Clarity: Is the answer well-structured and easy to understand?
+        4. Technical Depth: Appropriate technical knowledge for the role?
+        
+        Provide your response in JSON format:
         {{
-            "score": <number>,
-            "reason": "<brief explanation>"
+            "overall_score": <0-10>,
+            "detailed_scores": {{
+                "relevance": <0-10>,
+                "completeness": <0-10>,
+                "clarity": <0-10>,
+                "technical_depth": <0-10>
+            }},
+            "strengths": ["strength1", "strength2"],
+            "weaknesses": ["weakness1", "weakness2"],
+            "suggestions": ["suggestion1", "suggestion2"],
+            "reason": "Brief overall assessment"
         }}
         """
         
         payload = {
             "model": "llama3-70b-8192",
             "messages": [
-                {"role": "system", "content": "You are an expert interviewer scoring candidate responses."},
+                {
+                    "role": "system", 
+                    "content": "You are an expert interviewer with 15+ years of experience in technical hiring. Provide fair, constructive, and detailed evaluations."
+                },
                 {"role": "user", "content": prompt}
             ],
-            "temperature": 0.2,
+            "temperature": 0.3,
+            "max_tokens": 1000,
             "response_format": {"type": "json_object"}
         }
         
         try:
-            response = requests.post(self.api_url, headers=self.headers, json=payload)
+            response = requests.post(self.api_url, headers=self.headers, json=payload, timeout=30)
             response.raise_for_status()
             result = response.json()
             content = result["choices"][0]["message"]["content"]
-            return json.loads(content)
+            scoring_result = json.loads(content)
+            
+            # Validate and normalize scores
+            scoring_result = self._validate_scoring_result(scoring_result)
+            
+            # Add answer analysis metrics
+            scoring_result["answer_analysis"] = answer_analysis
+            
+            return scoring_result
+            
+        except requests.exceptions.Timeout:
+            logger.error("Groq API timeout")
+            return self._fallback_scoring(answer, question)
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Groq API request failed: {e}")
+            return self._fallback_scoring(answer, question)
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse Groq response: {e}")
+            return self._fallback_scoring(answer, question)
         except Exception as e:
-            return {"error": str(e)}
+            logger.error(f"Unexpected error in scoring: {e}")
+            return self._fallback_scoring(answer, question)
+    
+    def _analyze_answer_structure(self, answer):
+        """Analyze the structure and quality of the answer"""
+        words = answer.split()
+        sentences = re.split(r'[.!?]+', answer)
+        
+        # Common technical terms (can be expanded)
+        technical_keywords = [
+            'algorithm', 'database', 'framework', 'api', 'architecture',
+            'scalability', 'performance', 'security', 'testing', 'deployment',
+            'optimization', 'integration', 'methodology', 'protocol', 'interface'
+        ]
+        
+        technical_terms = sum(1 for word in words if word.lower() in technical_keywords)
+        
+        # Sentiment analysis
+        try:
+            blob = TextBlob(answer)
+            sentiment = blob.sentiment.polarity
+        except:
+            sentiment = 0
+        
+        return {
+            "word_count": len(words),
+            "sentence_count": len([s for s in sentences if s.strip()]),
+            "technical_terms": technical_terms,
+            "avg_sentence_length": len(words) / max(len(sentences), 1),
+            "sentiment": sentiment
+        }
+    
+    def _validate_scoring_result(self, result):
+        """Validate and normalize scoring results"""
+        # Ensure all required fields exist
+        if "overall_score" not in result:
+            result["overall_score"] = 5
+        
+        if "detailed_scores" not in result:
+            result["detailed_scores"] = {
+                "relevance": 5,
+                "completeness": 5,
+                "clarity": 5,
+                "technical_depth": 5
+            }
+        
+        # Normalize scores to 0-10 range
+        result["overall_score"] = max(0, min(10, result["overall_score"]))
+        
+        for key in result["detailed_scores"]:
+            result["detailed_scores"][key] = max(0, min(10, result["detailed_scores"][key]))
+        
+        # Ensure lists exist
+        if "strengths" not in result:
+            result["strengths"] = []
+        if "weaknesses" not in result:
+            result["weaknesses"] = []
+        if "suggestions" not in result:
+            result["suggestions"] = []
+        
+        return result
+    
+    def _fallback_scoring(self, answer, question):
+        """Fallback scoring when API fails"""
+        word_count = len(answer.split())
+        
+        # Simple heuristic scoring
+        if word_count < 10:
+            score = 3
+        elif word_count < 30:
+            score = 5
+        elif word_count < 100:
+            score = 7
+        else:
+            score = 8
+        
+        return {
+            "overall_score": score,
+            "detailed_scores": {
+                "relevance": score,
+                "completeness": score - 1,
+                "clarity": score,
+                "technical_depth": score - 1
+            },
+            "strengths": ["Provided an answer"],
+            "weaknesses": ["Could be more detailed"],
+            "suggestions": ["Expand on key points", "Provide specific examples"],
+            "reason": "Fallback scoring due to API unavailability",
+            "answer_analysis": self._analyze_answer_structure(answer)
+        }
 
-# Hugging Face Question Generator
-class QuestionGenerator:
+class EnhancedQuestionGenerator:
+    """Enhanced question generation with better context awareness"""
+    
     def __init__(self):
         self.api_url = "https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3-8B-Instruct"
         self.headers = {
             "Authorization": f"Bearer {settings.HF_TOKEN}",
             "Content-Type": "application/json"
         }
+        
+        # Question templates for fallback
+        self.question_templates = {
+            "easy": [
+                "Tell me about your experience with {skill}.",
+                "How would you explain {concept} to a non-technical person?",
+                "What interests you most about {domain}?",
+                "Describe a project where you used {technology}."
+            ],
+            "medium": [
+                "How would you approach solving {problem_type} problems?",
+                "What are the trade-offs between {option1} and {option2}?",
+                "Describe a challenging situation you faced with {technology} and how you resolved it.",
+                "How do you ensure {quality_aspect} in your work?"
+            ],
+            "hard": [
+                "Design a system that can handle {scale_requirement}.",
+                "How would you optimize {performance_aspect} in a large-scale application?",
+                "Explain the architectural decisions you would make for {complex_scenario}.",
+                "How would you troubleshoot {complex_problem} in a production environment?"
+            ]
+        }
     
-    def generate_question(self, job_description, difficulty, previous_questions):
+    def generate_question(self, job_description, difficulty, previous_questions, previous_scores=None):
+        """
+        Generate contextually relevant questions based on performance
+        """
+        try:
+            # Analyze previous performance to adjust question focus
+            focus_areas = self._analyze_performance_trends(previous_scores) if previous_scores else []
+            
+            # Extract key skills from job description
+            key_skills = self._extract_key_skills(job_description)
+            
+            prompt = self._build_generation_prompt(
+                job_description, difficulty, previous_questions, focus_areas, key_skills
+            )
+            
+            payload = {
+                "inputs": prompt,
+                "parameters": {
+                    "max_new_tokens": 150,
+                    "temperature": 0.7,
+                    "top_p": 0.9,
+                    "do_sample": True,
+                    "return_full_text": False,
+                    "repetition_penalty": 1.2
+                }
+            }
+            
+            response = requests.post(self.api_url, headers=self.headers, json=payload, timeout=30)
+            response.raise_for_status()
+            result = response.json()
+            
+            if isinstance(result, list) and len(result) > 0:
+                generated_text = result[0].get('generated_text', '').strip()
+                question = self._clean_generated_question(generated_text)
+                
+                if self._validate_question(question, previous_questions):
+                    return question
+            
+            # Fallback to template-based generation
+            return self._generate_template_question(job_description, difficulty, key_skills)
+            
+        except Exception as e:
+            logger.error(f"Question generation failed: {e}")
+            return self._generate_template_question(job_description, difficulty, [])
+    
+    def _build_generation_prompt(self, job_description, difficulty, previous_questions, focus_areas, key_skills):
+        """Build a comprehensive prompt for question generation"""
+        
+        focus_text = f"Focus on: {', '.join(focus_areas)}" if focus_areas else ""
+        skills_text = f"Key skills: {', '.join(key_skills[:5])}" if key_skills else ""
+        
         prompt = f"""
         <|begin_of_text|>
         <|start_header_id|>system<|end_header_id|>
-        You are a professional interviewer generating questions for a job application.
-        The job description is: {job_description[:1000]}
-        Generate a {difficulty}-difficulty interview question.
-        Make sure the question hasn't been asked before in: {', '.join(previous_questions[:3])}
-        Return ONLY the question text with no additional commentary.<|eot_id|>
+        You are an expert technical interviewer creating {difficulty}-level questions.
+        
+        Job Description: {job_description[:800]}
+        {skills_text}
+        {focus_text}
+        
+        Previous questions asked: {', '.join(previous_questions[-3:]) if previous_questions else 'None'}
+        
+        Generate ONE unique, specific interview question that:
+        1. Matches {difficulty} difficulty level
+        2. Is relevant to the job requirements
+        3. Hasn't been asked before
+        4. Encourages detailed, thoughtful responses
+        5. Tests practical knowledge and experience
+        
+        Return ONLY the question text, no additional commentary.
+        <|eot_id|>
         <|start_header_id|>assistant<|end_header_id|>
         """
         
-        payload = {
-            "inputs": prompt,
-            "parameters": {
-                "max_new_tokens": 100,
-                "temperature": 0.7,
-                "top_p": 0.9,
-                "do_sample": True,
-                "return_full_text": False
-            }
+        return prompt
+    
+    def _extract_key_skills(self, job_description):
+        """Extract key technical skills from job description"""
+        # Common technical skills and technologies
+        skill_keywords = [
+            'python', 'javascript', 'java', 'react', 'node.js', 'sql', 'mongodb',
+            'aws', 'docker', 'kubernetes', 'git', 'agile', 'scrum', 'api',
+            'microservices', 'machine learning', 'data analysis', 'testing',
+            'ci/cd', 'devops', 'cloud', 'security', 'performance', 'scalability'
+        ]
+        
+        job_lower = job_description.lower()
+        found_skills = [skill for skill in skill_keywords if skill in job_lower]
+        
+        return found_skills[:10]  # Return top 10 skills
+    
+    def _analyze_performance_trends(self, previous_scores):
+        """Analyze previous scores to identify focus areas"""
+        if not previous_scores or len(previous_scores) < 2:
+            return []
+        
+        focus_areas = []
+        avg_score = sum(previous_scores) / len(previous_scores)
+        
+        if avg_score < 5:
+            focus_areas.append("fundamental concepts")
+        elif avg_score < 7:
+            focus_areas.append("practical application")
+        else:
+            focus_areas.append("advanced scenarios")
+        
+        # Check for declining performance
+        if len(previous_scores) >= 3:
+            recent_trend = sum(previous_scores[-2:]) / 2 - sum(previous_scores[-4:-2]) / 2
+            if recent_trend < -1:
+                focus_areas.append("confidence building")
+        
+        return focus_areas
+    
+    def _clean_generated_question(self, text):
+        """Clean and format the generated question"""
+        # Remove common prefixes and suffixes
+        text = re.sub(r'^(Question:|Q\d+:|\d+\.)\s*', '', text)
+        text = re.sub(r'\s*(Answer:|A:).*$', '', text, flags=re.DOTALL)
+        
+        # Ensure it ends with a question mark
+        text = text.strip()
+        if not text.endswith('?'):
+            text += '?'
+        
+        return text
+    
+    def _validate_question(self, question, previous_questions):
+        """Validate that the question is appropriate and unique"""
+        if len(question) < 10 or len(question) > 300:
+            return False
+        
+        if not question.endswith('?'):
+            return False
+        
+        # Check for similarity with previous questions
+        question_lower = question.lower()
+        for prev_q in previous_questions:
+            if self._calculate_similarity(question_lower, prev_q.lower()) > 0.7:
+                return False
+        
+        return True
+    
+    def _calculate_similarity(self, text1, text2):
+        """Calculate simple similarity between two texts"""
+        words1 = set(text1.split())
+        words2 = set(text2.split())
+        
+        if not words1 or not words2:
+            return 0
+        
+        intersection = words1.intersection(words2)
+        union = words1.union(words2)
+        
+        return len(intersection) / len(union)
+    
+    def _generate_template_question(self, job_description, difficulty, key_skills):
+        """Generate question using templates as fallback"""
+        import random
+        
+        templates = self.question_templates.get(difficulty, self.question_templates["medium"])
+        template = random.choice(templates)
+        
+        # Fill template with relevant terms
+        if key_skills:
+            skill = random.choice(key_skills)
+            template = template.replace("{skill}", skill)
+            template = template.replace("{technology}", skill)
+            template = template.replace("{concept}", skill)
+        
+        # Replace other placeholders with generic terms
+        replacements = {
+            "{domain}": "software development",
+            "{problem_type}": "complex technical",
+            "{option1}": "performance",
+            "{option2}": "maintainability",
+            "{quality_aspect}": "code quality",
+            "{scale_requirement}": "high traffic",
+            "{performance_aspect}": "response time",
+            "{complex_scenario}": "a distributed system",
+            "{complex_problem}": "performance issues"
         }
         
-        try:
-            response = requests.post(self.api_url, headers=self.headers, json=payload)
-            response.raise_for_status()
-            result = response.json()
-            return result[0]['generated_text'].strip()
-        except Exception as e:
-            return f"Failed to generate question: {str(e)}"
+        for placeholder, replacement in replacements.items():
+            template = template.replace(placeholder, replacement)
+        
+        return template
 
-# Audio/Video Analysis Service (Mock)
-class MediaAnalyzer:
-    def analyze_audio(self, audio_data):
-        # In a real implementation, this would use a pre-trained model
-        # For now, we'll return a mock score based on answer length
-        return min(10, len(audio_data) / 1000)  # 1 point per second of speech
-    
-    def analyze_video(self, video_frame):
-        # In a real implementation, this would analyze facial expressions, eye contact, etc.
-        # For now, return a fixed score
-        return 7.5
+class EnhancedSpeechService:
+    def __init__(self):
+        self.speech_config = speechsdk.SpeechConfig(
+            subscription=settings.AZURE_SPEECH_KEY,
+            region=settings.AZURE_SPEECH_REGION
+        )
+        self.speech_config.speech_recognition_language = "en-US"
+        self.speech_config.request_word_level_timestamps()
+        self.speech_config.enable_dictation()
+        self.speech_config.set_property(
+            speechsdk.PropertyId.Speech_LogFilename, 
+            "logs/azure_speech.log"
+        )
+
+    def speech_to_text_enhanced(self, audio_file):
+        try:
+            # Create in-memory file-like object
+            audio_buffer = io.BytesIO()
+            for chunk in audio_file.chunks():
+                audio_buffer.write(chunk)
+            audio_buffer.seek(0)
+            
+            # Create audio stream
+            audio_stream = speechsdk.audio.PushAudioInputStream()
+            audio_writer = speechsdk.audio.AudioStreamWriter(audio_stream)
+            audio_writer.write(audio_buffer.read())
+            audio_writer.close()
+            
+            audio_config = speechsdk.audio.AudioConfig(stream=audio_stream)
+            
+            # Create recognizer
+            recognizer = speechsdk.SpeechRecognizer(
+                speech_config=self.speech_config,
+                audio_config=audio_config
+            )
+            
+            # Perform recognition
+            result = recognizer.recognize_once()
+            
+            # Process results
+            if result.reason == speechsdk.ResultReason.RecognizedSpeech:
+                return {
+                    "text": result.text,
+                    "confidence": result.confidence,
+                    "status": "success"
+                }
+            elif result.reason == speechsdk.ResultReason.NoMatch:
+                return {
+                    "text": "",
+                    "error": "No speech detected",
+                    "status": "no_speech"
+                }
+            else:
+                return {
+                    "text": "",
+                    "error": "Recognition failed",
+                    "status": "error"
+                }
+                
+        except Exception as e:
+            logger.error(f"Speech recognition error: {str(e)}")
+            return {
+                "text": "",
+                "error": str(e),
+                "status": "error"
+            }
 
 class InterviewViewSet(viewsets.ModelViewSet):
     queryset = Interview.objects.all()
@@ -191,161 +534,166 @@ class InterviewViewSet(viewsets.ModelViewSet):
             status='in_progress'
         )
         
-        # Add predefined questions
-        Question.objects.create(
-            interview=interview,
-            text="introduce yourself",
-            difficulty="easy",
-            is_predefined=True,
-            order=0
-        )
-        Question.objects.create(
-            interview=interview,
-            text="What interests you most about this position and our company?",
-            difficulty="easy",
-            is_predefined=True,
-            order=1
-        )
+        # Add predefined questions with enhanced structure
+        predefined_questions = [
+            {
+                "text": "Please introduce yourself",
+                #and tell me about your background.",
+                "difficulty": "easy",
+                "order": 0
+            },
+            {
+                "text": "What interests you most about this position and our company?",
+                "difficulty": "easy", 
+                "order": 1
+            }
+        ]
+        
+        questions = []
+        for q_data in predefined_questions:
+            question = Question.objects.create(
+                interview=interview,
+                text=q_data["text"],
+                difficulty=q_data["difficulty"],
+                is_predefined=True,
+                order=q_data["order"]
+            )
+            questions.append(question)
         
         return Response({
             "interview_id": str(interview.id),
-            "questions": QuestionSerializer(interview.questions.all(), many=True).data
+            "questions": QuestionSerializer(questions, many=True).data,
+            "total_questions": 15,
+            "current_question": 0
         }, status=status.HTTP_201_CREATED)
-        
 
 class TextToSpeechView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
         text = request.data.get('text')
+        voice = request.data.get('voice', 'en-US-JennyNeural')
+        speed = request.data.get('speed', 'medium')
+        
         if not text:
             return Response({'error': 'Text is required'}, status=status.HTTP_400_BAD_REQUEST)
         
+        if len(text) > 1000:
+            return Response({'error': 'Text too long (max 1000 characters)'}, status=status.HTTP_400_BAD_REQUEST)
+        
         try:
-            # Initialize Azure Speech Service
+            # Enhanced speech synthesis with SSML
+            ssml_text = self._create_ssml(text, voice, speed)
+            
             speech_config = SpeechConfig(
                 subscription=settings.AZURE_SPEECH_KEY,
                 region=settings.AZURE_SPEECH_REGION
             )
-            speech_config.speech_synthesis_voice_name = "en-US-JennyNeural"
-            
-            # Synthesize text to audio in memory.
-            # By not providing an audio_config or setting it to None,
-            # the SDK makes the audio data available in result.audio_data.
-            synthesizer = SpeechSynthesizer(
-                speech_config=speech_config, 
-                audio_config=None # Let the SDK handle in-memory synthesis
+            speech_config.speech_synthesis_voice_name = voice
+            speech_config.set_speech_synthesis_output_format(
+                speechsdk.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3
             )
             
-            result = synthesizer.speak_text_async(text).get()
+            synthesizer = SpeechSynthesizer(
+                speech_config=speech_config, 
+                audio_config=None
+            )
+            
+            # Use SSML for better control
+            result = synthesizer.speak_ssml_async(ssml_text).get()
             
             if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
-                audio_data = result.audio_data # Get audio data directly from the result object
-                return HttpResponse(audio_data, content_type='audio/mpeg')
+                response = HttpResponse(result.audio_data, content_type='audio/mpeg')
+                response['Content-Length'] = len(result.audio_data)
+                response['Cache-Control'] = 'no-cache'
+                return response
                 
             elif result.reason == speechsdk.ResultReason.Canceled:
                 cancellation = result.cancellation_details
                 error_msg = f"Speech synthesis canceled: {cancellation.reason}"
-                if cancellation.reason == speechsdk.CancellationReason.Error:
-                    if cancellation.error_details: # Check if error_details is not None
-                        error_msg += f"\nError details: {cancellation.error_details}"
-                logger.error(error_msg) # Log the detailed error
-                return Response({'error': 'Speech synthesis canceled. ' + str(cancellation.reason)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
-            else: # Other unexpected reasons
-                error_msg = f"Speech synthesis failed for an unexpected reason: {result.reason}"
+                if cancellation.error_details:
+                    error_msg += f" - {cancellation.error_details}"
                 logger.error(error_msg)
-                return Response({'error': error_msg}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                return Response({'error': 'Speech synthesis failed'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            
+            else:
+                logger.error(f"Unexpected synthesis result: {result.reason}")
+                return Response({'error': 'Speech synthesis failed'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
         except Exception as e:
-            import traceback
-            logger.error(f"TTS Error: {str(e)}\n{traceback.format_exc()}")
-            return Response({'error': f'Internal server error during TTS: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logger.error(f"TTS Error: {str(e)}")
+            return Response({'error': 'Internal server error during speech synthesis'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    def _create_ssml(self, text, voice, speed):
+        """Create SSML for enhanced speech synthesis"""
+        speed_map = {
+            'slow': '0.8',
+            'medium': '1.0', 
+            'fast': '1.2'
+        }
         
+        rate = speed_map.get(speed, '1.0')
+        
+        ssml = f"""
+        <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">
+            <voice name="{voice}">
+                <prosody rate="{rate}" pitch="medium">
+                    {text}
+                </prosody>
+            </voice>
+        </speak>
+        """
+        
+        return ssml
+
 class SpeechToTextView(APIView):
-    @csrf_exempt
-    def post(self, request, format=None):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def post(self, request):
         try:
-            # Check if audio file exists in request
             if 'audio' not in request.FILES:
-                return Response({"error": "No audio file provided"}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"error": "No audio file provided"}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
             
             audio_file = request.FILES['audio']
             
-            MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
-
-            # Add this check after getting the audio file:
-            if audio_file.size > MAX_FILE_SIZE:
-                return Response(
-                    {"error": "Audio file too large (max 10MB)"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            # Create a temporary file to store the audio
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.webm') as tmp_audio:
-                for chunk in audio_file.chunks():
-                    tmp_audio.write(chunk)
-                tmp_audio_path = tmp_audio.name
+            # Use enhanced speech service
+            speech_service = EnhancedSpeechService()
+            result = speech_service.speech_to_text_enhanced(audio_file)
             
-            # Azure Speech-to-Text configuration
-            speech_key = os.getenv("AZURE_SPEECH_KEY")
-            service_region = os.getenv("AZURE_SERVICE_REGION")
+            if result['status'] == 'success':
+                return Response({
+                    "text": result['text'],
+                    "confidence": result['confidence'],
+                    "duration": result.get('duration', 0)
+                }, status=status.HTTP_200_OK)
             
-            if not speech_key or not service_region:
-                return Response(
-                    {"error": "Azure credentials not configured"},
-                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
-                )
+            elif result['status'] == 'no_speech':
+                return Response({
+                    "text": "",
+                    "confidence": 0.0,
+                    "error": result['error'],
+                }, status=status.HTTP_200_OK)  # Still return 200 but with empty text
             
-            # Configure speech recognition
-            speech_config = speechsdk.SpeechConfig(
-                subscription=speech_key, 
-                region=service_region
-            )
-            speech_config.speech_recognition_language = "en-US"
-            
-            # Configure audio input from temporary file
-            audio_config = speechsdk.audio.AudioConfig(filename=tmp_audio_path)
-
-            
-            if tmp_audio_path.endswith('.wav'):
-                audio_config = speechsdk.audio.AudioConfig(filename=tmp_audio_path)
             else:
-                # For non-WAV formats, use the audio stream directly
-                audio_stream = speechsdk.audio.PushAudioInputStream()
-                with open(tmp_audio_path, 'rb') as audio_file:
-                    audio_stream.write(audio_file.read())
-                audio_config = speechsdk.audio.AudioConfig(stream=audio_stream) 
-
-            # Create speech recognizer
-            speech_recognizer = speechsdk.SpeechRecognizer(
-                speech_config=speech_config, 
-                audio_config=audio_config
-            )
-            
-            # Perform speech recognition
-            result = speech_recognizer.recognize_once()
-            
-            # Clean up temporary file
-            os.unlink(tmp_audio_path)
-            
-            # Handle recognition results
-            if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-                return Response({"text": result.text}, status=status.HTTP_200_OK)
-            elif result.reason == speechsdk.ResultReason.NoMatch:
-                return Response(
-                    {"error": "No speech could be recognized"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            else:
-                return Response(
-                    {"error": f"Speech recognition canceled: {result.cancellation_details.reason}"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                logger.error(f"STT Error: {result.get('error', 'Unknown error')}")
+                return Response({
+                    "text": "",
+                    "confidence": 0.0,
+                    "error": result.get('error', 'Speech recognition failed')
+                }, status=status.HTTP_200_OK)  # Always return 200
                 
         except Exception as e:
+            logger.error(f"STT endpoint error: {e}")
             return Response(
-                {"error": f"Speech recognition failed: {str(e)}"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {
+                    "text": "",
+                    "confidence": 0.0,
+                    "error": "Internal server error"
+                },
+                status=status.HTTP_200_OK  # Always return 200
             )
 
 class SubmitAnswerView(APIView):
@@ -353,117 +701,195 @@ class SubmitAnswerView(APIView):
     
     def post(self, request):
         try:
-            data = request.POST
-            files = request.FILES
+            # Extract data from request
+            interview_id = request.data.get('interview_id')
+            question_id = request.data.get('question_id')
+            answer_text = request.data.get('answer_text', '').strip()
+            audio_file = request.FILES.get('answer_audio')
+            video_frame = request.FILES.get('video_frame')
+            question_index = int(request.data.get('question_index', 0))
             
-            interview_id = data.get('interview_id')
-            question_id = data.get('question_id')
-            answer_text = data.get('answer_text')
-            audio_file = files.get('answer_audio')
-            video_frame = files.get('video_frame')
+            # Validation
+            if not interview_id:
+                return Response({"error": "Interview ID is required"}, status=400)
             
-            if not interview_id or not question_id:
-                return Response({"error": "Interview ID and Question ID are required"}, status=400)
+            if not answer_text:
+                return Response({"error": "Answer text is required"}, status=400)
+            
+            if len(answer_text) < 5:
+                return Response({"error": "Answer too short (minimum 5 characters)"}, status=400)
             
             try:
                 interview = Interview.objects.get(id=interview_id, user=request.user)
-                question = Question.objects.get(id=question_id, interview=interview)
-            except (Interview.DoesNotExist, Question.DoesNotExist):
-                return Response({"error": "Interview or Question not found"}, status=404)
+            except Interview.DoesNotExist:
+                return Response({"error": "Interview not found"}, status=404)
             
-            # Save answer
+            # Get current question
+            current_question = interview.questions.filter(order=question_index).first()
+            if not current_question:
+                return Response({"error": "Question not found"}, status=404)
+            
+            # Create answer record
             answer = Answer.objects.create(
-                question=question,
-                text=answer_text
+                question=current_question,
+                text=answer_text,
+                created_at=timezone.now()
             )
             
+            # Save media files
             if audio_file:
-                answer.audio.save(audio_file.name, audio_file)
+                answer.audio.save(f"answer_{answer.id}.webm", audio_file)
             
             if video_frame:
-                answer.video_frame.save(video_frame.name, video_frame)
+                answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
             
-            # Score the answer using Groq API
-            scorer = GroqScorer()
-            scoring_result = scorer.score_answer(question.text, answer_text)
+            # Enhanced scoring
+            scorer = EnhancedGroqScorer()
+            scoring_result = scorer.score_answer(
+                question=current_question.text,
+                answer=answer_text,
+                job_description=interview.application.job_description,
+                difficulty=current_question.difficulty
+            )
             
-            if 'score' in scoring_result:
-                answer.score = scoring_result['score']
-                answer.feedback = scoring_result.get('reason', '')
+            # Save scoring results
+            if 'overall_score' in scoring_result:
+                answer.score = scoring_result['overall_score']
+                answer.feedback = json.dumps({
+                    'detailed_scores': scoring_result.get('detailed_scores', {}),
+                    'strengths': scoring_result.get('strengths', []),
+                    'weaknesses': scoring_result.get('weaknesses', []),
+                    'suggestions': scoring_result.get('suggestions', []),
+                    'reason': scoring_result.get('reason', '')
+                })
                 
-                # Analyze media (mock implementation)
-                analyzer = MediaAnalyzer()
+                # Mock media analysis (replace with actual implementation)
                 if audio_file:
-                    answer.audio_score = analyzer.analyze_audio(audio_file.read())
+                    answer.audio_score = min(10, max(1, scoring_result['overall_score'] + 
+                                                   (hash(answer_text) % 3 - 1)))
+                
                 if video_frame:
-                    answer.video_score = analyzer.analyze_video(video_frame.read())
+                    answer.video_score = min(10, max(1, scoring_result['overall_score'] + 
+                                                   (hash(answer_text) % 3 - 1)))
                 
                 answer.save()
                 
-                # Update interview score
-                interview.total_score = (interview.total_score or 0) + scoring_result['score']
-                interview.save()
-                
-                # Generate next question if needed
-                if question.order < 14:  # Total 15 questions
-                    next_question = self.generate_next_question(
-                        interview, 
-                        scoring_result['score']
-                    )
-                    return Response({
-                        "score": scoring_result['score'],
-                        "reason": scoring_result.get('reason', ''),
-                        "next_question": next_question
-                    })
-                else:
-                    interview.status = 'completed'
+                # Update interview total score
+                total_answers = interview.questions.filter(answers__isnull=False).count()
+                if total_answers > 0:
+                    avg_score = Answer.objects.filter(
+                        question__interview=interview,
+                        score__isnull=False
+                    ).aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
+                    
+                    interview.total_score = avg_score
                     interview.save()
+                
+                # Check if interview is complete
+                if question_index >= 14:  # 15 questions total (0-14)
+                    interview.status = 'completed'
+                    interview.end_time = timezone.now()
+                    interview.save()
+                    
                     return Response({
-                        "score": scoring_result['score'],
-                        "reason": scoring_result.get('reason', ''),
-                        "completed": True
+                        "score": scoring_result['overall_score'],
+                        "detailed_scores": scoring_result.get('detailed_scores', {}),
+                        "feedback": scoring_result.get('reason', ''),
+                        "completed": True,
+                        "total_score": interview.total_score
                     })
+                
+                # Generate next question
+                next_question = self._generate_next_question(interview, scoring_result)
+                
+                return Response({
+                    "score": scoring_result['overall_score'],
+                    "detailed_scores": scoring_result.get('detailed_scores', {}),
+                    "feedback": scoring_result.get('reason', ''),
+                    "next_question": next_question,
+                    "completed": False
+                })
+            
             else:
-                return Response({"error": scoring_result.get('error', 'Scoring failed')}, status=500)
+                return Response({
+                    "error": scoring_result.get('error', 'Scoring failed')
+                }, status=500)
+                
         except Exception as e:
-            return Response({"error": str(e)}, status=500)
+            logger.error(f"Answer submission error: {e}")
+            return Response({"error": "Internal server error"}, status=500)
     
-    def generate_next_question(self, interview, previous_score):
-        # Determine difficulty based on score
-        if previous_score >= 8:
-            difficulty = "hard"
-        elif previous_score >= 5:
-            difficulty = "medium"
-        else:
-            difficulty = "easy"
-        
-        # Get previous questions to avoid repetition
-        previous_questions = list(interview.questions.values_list('text', flat=True))
-        
-        # Generate new question
-        generator = QuestionGenerator()
-        job_description = interview.application.job_description
-        question_text = generator.generate_question(
-            job_description, 
-            difficulty, 
-            previous_questions
-        )
-        
-        # Create new question
-        order = interview.questions.count()
-        question = Question.objects.create(
-            interview=interview,
-            text=question_text,
-            difficulty=difficulty,
-            order=order
-        )
-        
-        return {
-            "id": question.id,
-            "text": question.text,
-            "difficulty": question.difficulty,
-            "order": question.order
-        }
+    def _generate_next_question(self, interview, scoring_result):
+        """Generate the next question based on performance"""
+        try:
+            # Determine difficulty for next question
+            current_score = scoring_result.get('overall_score', 5)
+            previous_scores = list(Answer.objects.filter(
+                question__interview=interview,
+                score__isnull=False
+            ).values_list('score', flat=True))
+            
+            if len(previous_scores) >= 2:
+                avg_recent = sum(previous_scores[-2:]) / 2
+                if avg_recent >= 8:
+                    difficulty = "hard"
+                elif avg_recent >= 6:
+                    difficulty = "medium"
+                else:
+                    difficulty = "easy"
+            else:
+                if current_score >= 7:
+                    difficulty = "medium"
+                else:
+                    difficulty = "easy"
+            
+            # Get previous questions to avoid repetition
+            previous_questions = list(interview.questions.values_list('text', flat=True))
+            
+            # Generate new question
+            generator = EnhancedQuestionGenerator()
+            question_text = generator.generate_question(
+                job_description=interview.application.job_description,
+                difficulty=difficulty,
+                previous_questions=previous_questions,
+                previous_scores=previous_scores
+            )
+            
+            # Create new question
+            order = interview.questions.count()
+            question = Question.objects.create(
+                interview=interview,
+                text=question_text,
+                difficulty=difficulty,
+                order=order,
+                is_predefined=False
+            )
+            
+            return {
+                "id": str(question.id),
+                "text": question.text,
+                "difficulty": question.difficulty,
+                "order": question.order
+            }
+            
+        except Exception as e:
+            logger.error(f"Question generation error: {e}")
+            # Fallback question
+            order = interview.questions.count()
+            question = Question.objects.create(
+                interview=interview,
+                text="Tell me about a challenging project you've worked on and how you overcame the difficulties.",
+                difficulty="medium",
+                order=order,
+                is_predefined=False
+            )
+            
+            return {
+                "id": str(question.id),
+                "text": question.text,
+                "difficulty": question.difficulty,
+                "order": question.order
+            }
 
 class InterviewResultView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -471,23 +897,99 @@ class InterviewResultView(APIView):
     def get(self, request, interview_id):
         try:
             interview = Interview.objects.get(id=interview_id, user=request.user)
-            answers = Answer.objects.filter(question__interview=interview).select_related('question')
+            answers = Answer.objects.filter(
+                question__interview=interview
+            ).select_related('question').order_by('question__order')
             
+            # Calculate comprehensive results
             result = {
-                "total_score": interview.total_score,
-                "questions": []
+                "interview_id": str(interview.id),
+                "total_score": interview.total_score or 0,
+                "status": interview.status,
+                "duration": self._calculate_duration(interview),
+                "scores": {
+                    "content": [],
+                    "voice": [],
+                    "facial": []
+                },
+                "questions_data": [],
+                "performance_summary": self._generate_performance_summary(answers)
             }
             
             for answer in answers:
-                result["questions"].append({
+                # Parse detailed feedback
+                try:
+                    feedback_data = json.loads(answer.feedback) if answer.feedback else {}
+                except:
+                    feedback_data = {}
+                
+                result["scores"]["content"].append(answer.score or 0)
+                result["scores"]["voice"].append(answer.audio_score or 0)
+                result["scores"]["facial"].append(answer.video_score or 0)
+                
+                result["questions_data"].append({
                     "question": answer.question.text,
                     "answer": answer.text,
-                    "score": answer.score,
-                    "audio_score": answer.audio_score,
-                    "video_score": answer.video_score,
-                    "feedback": answer.feedback
+                    "score": answer.score or 0,
+                    "audio_score": answer.audio_score or 0,
+                    "video_score": answer.video_score or 0,
+                    "detailed_scores": feedback_data.get('detailed_scores', {}),
+                    "strengths": feedback_data.get('strengths', []),
+                    "weaknesses": feedback_data.get('weaknesses', []),
+                    "suggestions": feedback_data.get('suggestions', []),
+                    "difficulty": answer.question.difficulty
                 })
             
             return Response(result)
+            
         except Interview.DoesNotExist:
             return Response({"error": "Interview not found"}, status=404)
+        except Exception as e:
+            logger.error(f"Result retrieval error: {e}")
+            return Response({"error": "Failed to retrieve results"}, status=500)
+    
+    def _calculate_duration(self, interview):
+        """Calculate interview duration in minutes"""
+        if interview.end_time and interview.start_time:
+            duration = interview.end_time - interview.start_time
+            return int(duration.total_seconds() / 60)
+        return 0
+    
+    def _generate_performance_summary(self, answers):
+        """Generate performance summary and insights"""
+        if not answers:
+            return {}
+        
+        scores = [a.score for a in answers if a.score is not None]
+        if not scores:
+            return {}
+        
+        avg_score = sum(scores) / len(scores)
+        
+        # Performance trend
+        if len(scores) >= 3:
+            early_avg = sum(scores[:3]) / 3
+            late_avg = sum(scores[-3:]) / 3
+            trend = "improving" if late_avg > early_avg + 0.5 else "declining" if late_avg < early_avg - 0.5 else "consistent"
+        else:
+            trend = "consistent"
+        
+        # Difficulty performance
+        difficulty_performance = {}
+        for answer in answers:
+            if answer.score is not None:
+                diff = answer.question.difficulty
+                if diff not in difficulty_performance:
+                    difficulty_performance[diff] = []
+                difficulty_performance[diff].append(answer.score)
+        
+        for diff in difficulty_performance:
+            difficulty_performance[diff] = sum(difficulty_performance[diff]) / len(difficulty_performance[diff])
+        
+        return {
+            "average_score": round(avg_score, 1),
+            "performance_trend": trend,
+            "difficulty_performance": difficulty_performance,
+            "total_questions": len(answers),
+            "completion_rate": 100 if len(answers) >= 15 else round((len(answers) / 15) * 100, 1)
+        }
