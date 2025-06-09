@@ -29,3 +29,10 @@ No audio file in request. Files: dict_keys([])
 Submitting answer for interview ID: 845ce994-d837-4edb-8f9b-317bd1e205f4
 Groq API scoring call failed: HTTPSConnectionPool(host='api.groq.example.com', port=443): Max retries exceeded with url: /score (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x000001F025FBEAC0>: Failed to establish a new connection: [Errno 11001] getaddrinfo failed'))
 Could not remove C:\Users\muham\AppData\Local\Temp\tmpwhp8w815.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpwhp8w815.wav'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp1zipl7et.wav after 5 attempts
+Answer submission error for interview 5ae1fb90-c27c-440c-93a7-8268b45cfdc9: 'Application' object has no attribute 'job_description'
