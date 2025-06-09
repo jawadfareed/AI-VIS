@@ -457,6 +457,17 @@ class EnhancedSpeechService:
 
     def speech_to_text_enhanced(self, audio_file):
         try:
+            # Convert WebM to WAV
+            wav_audio = self._convert_webm_to_wav(audio_file)
+            
+            # Create audio config from memory
+            audio_config = speechsdk.audio.AudioConfig(filename=wav_audio)
+            
+            # Create recognizer
+            recognizer = speechsdk.SpeechRecognizer(
+                speech_config=self.speech_config,
+                audio_config=audio_config
+            )
             # Create in-memory file-like object
             audio_buffer = io.BytesIO()
             for chunk in audio_file.chunks():
@@ -507,6 +518,16 @@ class EnhancedSpeechService:
                 "error": str(e),
                 "status": "error"
             }
+    def _convert_webm_to_wav(self, webm_file):
+        """Convert WebM to WAV format using pydub"""
+        from pydub import AudioSegment
+        
+        # Create in-memory file
+        webm_audio = AudioSegment.from_file(webm_file, format="webm")
+        wav_buffer = io.BytesIO()
+        webm_audio.export(wav_buffer, format="wav")
+        wav_buffer.seek(0)
+        return wav_buffer
 
 class InterviewViewSet(viewsets.ModelViewSet):
     queryset = Interview.objects.all()
@@ -680,10 +701,11 @@ class SpeechToTextView(APIView):
             else:
                 logger.error(f"STT Error: {result.get('error', 'Unknown error')}")
                 return Response({
-                    "text": "",
-                    "confidence": 0.0,
-                    "error": result.get('error', 'Speech recognition failed')
-                }, status=status.HTTP_200_OK)  # Always return 200
+                    "text": result['text'],
+                    "confidence": result.get('confidence', 0.0),
+                    "status": result['status'],
+                    "error": result.get('error', '')
+                }, status=status.HTTP_200_OK)
                 
         except Exception as e:
             logger.error(f"STT endpoint error: {e}")

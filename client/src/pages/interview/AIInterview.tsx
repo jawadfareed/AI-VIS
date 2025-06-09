@@ -306,13 +306,13 @@ export function AIInterview() {
   const playQuestionAudio = async (questionText: string) => {
     try {
       await playAudio(questionText);
+
+      // Add delay before starting recording
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       setCanEditAnswer(true);
       handleStartRecording();
     } catch (error) {
-      console.error(
-        "Error in playQuestionAudio, enabling answer edit as fallback:",
-        error
-      );
       setCanEditAnswer(true);
     }
   };
@@ -333,6 +333,19 @@ export function AIInterview() {
         "Camera and microphone access are required for the interview. Please grant permissions and refresh."
       );
       throw error;
+    }
+  };
+
+  const reinitializeCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: audioEnabled,
+      });
+      setMediaStream(stream);
+      setVideoStream(new MediaStream(stream.getVideoTracks()));
+    } catch (error) {
+      console.error("Error reactivating camera:", error);
     }
   };
 
@@ -416,21 +429,23 @@ export function AIInterview() {
   };
 
   const handleStopRecording = async () => {
-    console.log("handleStopRecording: Function called.");
     if (mediaRecorder && isRecording) {
-      console.log("handleStopRecording: Stopping recorder.");
       mediaRecorder.stop();
       setIsRecording(false);
-      if (recordingTimer.current) {
-        clearInterval(recordingTimer.current);
-        recordingTimer.current = null;
-      }
-    } else {
-      console.warn("handleStopRecording called but no active recorder found.");
+
+      // Wait for recording to fully process
+      await new Promise<void>((resolve) => {
+        mediaRecorder.onstop = () => resolve();
+      });
     }
   };
 
   const processRecordedAnswer = async (audioBlob: Blob) => {
+    if (audioBlob.size === 0) {
+      toast.error("No audio recorded. Please try again.");
+      setCanEditAnswer(true);
+      return;
+    }
     console.log("processRecordedAnswer: Function called with blob:", audioBlob);
     try {
       setIsProcessingAnswer(true);
