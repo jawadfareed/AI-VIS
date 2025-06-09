@@ -28,3 +28,4 @@ X-ConnectionId: 7992e4364a864560a6900036da8b9afd USP state: Sending. Received au
 No audio file in request. Files: dict_keys([])
 Submitting answer for interview ID: 845ce994-d837-4edb-8f9b-317bd1e205f4
 Groq API scoring call failed: HTTPSConnectionPool(host='api.groq.example.com', port=443): Max retries exceeded with url: /score (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x000001F025FBEAC0>: Failed to establish a new connection: [Errno 11001] getaddrinfo failed'))
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpwhp8w815.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpwhp8w815.wav'

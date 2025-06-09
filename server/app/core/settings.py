@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 from decouple import config
+import azure.cognitiveservices.speech as speechsdk
 
 load_dotenv()
 
@@ -32,9 +33,13 @@ INSTALLED_APPS = [
     'interviews',
 ]
 
-# # Azure Speech Services
+
 AZURE_SPEECH_KEY = 'EEXQ9EhmfvqsRWRZizHKcK5wDARKu5ZLCqAhTuSGClh6m6g1BSPgJQQJ99BFACYeBjFXJ3w3AAAYACOGgq4p'
 AZURE_SPEECH_REGION = 'eastus'
+
+speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
+# # Azure Speech Services
+
 
 # Groq API Configuration
 GROQ_API_KEY = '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'
@@ -124,6 +129,8 @@ DATABASES = {
         'PORT': '5432',
     }
 }
+
+
 
 # EMAIL CONFIGURATION 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

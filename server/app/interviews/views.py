@@ -2,6 +2,7 @@
 import logging
 import os
 import json
+import subprocess
 import tempfile
 import requests
 import azure.cognitiveservices.speech as speechsdk
@@ -22,6 +23,7 @@ import time
 from textblob import TextBlob
 import re
 from django.db import models
+from rest_framework.parsers   import MultiPartParser, FormParser, FileUploadParser
 
 # New import for audio conversion
 from pydub import AudioSegment
@@ -515,10 +517,21 @@ class EnhancedSpeechService:
             logger.error(f"An error occurred in speech_to_text_enhanced: {e}")
             return {"text": "", "error": str(e), "status": "error"}
         finally:
-            # Clean up the temporary WAV file
+            # Clean up with retries
             if temp_wav_path and os.path.exists(temp_wav_path):
-                os.remove(temp_wav_path)
+                self.safe_remove_file(temp_wav_path)
 
+    def safe_remove_file(self, path, max_retries=3, delay=0.1):
+        """Safely remove file with retries"""
+        for i in range(max_retries):
+            try:
+                os.remove(path)
+                return
+            except Exception as e:
+                if i < max_retries - 1:
+                    time.sleep(delay)
+                else:
+                    logger.warning(f"Could not remove {path}: {str(e)}")
 class InterviewViewSet(viewsets.ModelViewSet):
     queryset = Interview.objects.all()
     serializer_class = InterviewSerializer
@@ -658,33 +671,124 @@ class TextToSpeechView(APIView):
         return ssml
 
 class SpeechToTextView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
-    
-    def post(self, request):
-        if 'audio' not in request.FILES:
-            return Response(
-                {"error": "No audio file provided"}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
+    permission_classes = [permissions.AllowAny]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def convert_audio_to_wav(self, input_path, output_path):
+        """Convert audio file to WAV format using ffmpeg"""
+        try:
+            cmd = [
+                'ffmpeg',
+                '-i', input_path,
+                '-acodec', 'pcm_s16le',
+                '-ar', '16000',
+                '-ac', '1',
+                '-y',
+                output_path
+            ]
+            
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            
+            if result.returncode != 0:
+                logger.error(f"FFmpeg error: {result.stderr}")
+                return False
+                
+            return True
+            
+        except Exception as e:
+            logger.error(f"Audio conversion error: {str(e)}")
+            return False
+
+    def post(self, request, *args, **kwargs):
+        audio_file = request.FILES.get('audio')
+        if not audio_file:
+            return Response({"error": "Missing audio file"}, status=400)
         
-        audio_file = request.FILES['audio']
+        # Check for empty file
+        if audio_file.size == 0:
+            return Response({"error": "Audio file is empty"}, status=400)
+
+        input_tmp = None
+        output_tmp = None
         
         try:
-            speech_service = EnhancedSpeechService()
-            result = speech_service.speech_to_text_enhanced(audio_file)
-            
-            if result['status'] == 'success':
-                return Response({"text": result['text']}, status=status.HTTP_200_OK)
-            else:
-                # The service failed, return its error message
-                return Response({"error": result.get('error', 'STT processing failed')}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-                
-        except Exception as e:
-            logger.error(f"STT endpoint error: {e}")
-            return Response(
-                {"error": "Internal server error during speech processing"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            # Save uploaded file
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.webm') as tmp:
+                for chunk in audio_file.chunks():
+                    tmp.write(chunk)
+                input_tmp = tmp.name
+
+            # Create output WAV file
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp:
+                output_tmp = tmp.name
+
+            # Convert to WAV
+            if not self.convert_audio_to_wav(input_tmp, output_tmp):
+                return Response(
+                    {"error": "Audio conversion failed"},
+                    status=400
+                )
+
+            # Configure Azure Speech
+            audio_config = speechsdk.AudioConfig(filename=output_tmp)
+            speech_config = speechsdk.SpeechConfig(
+                subscription=settings.AZURE_SPEECH_KEY,
+                region=settings.AZURE_SPEECH_REGION
             )
+            speech_config.speech_recognition_language = "en-US"
+            
+            # Create recognizer
+            recognizer = speechsdk.SpeechRecognizer(
+                speech_config=speech_config,
+                audio_config=audio_config
+            )
+            
+            # Perform recognition
+            result = recognizer.recognize_once_async().get()
+
+            # Process results
+            if result.reason == speechsdk.ResultReason.RecognizedSpeech:
+                return Response({"text": result.text})
+            
+            elif result.reason == speechsdk.ResultReason.NoMatch:
+                return Response(
+                    {"error": "No speech recognized"},
+                    status=400
+                )
+            
+            else:
+                cancellation = result.cancellation_details
+                error_msg = f"Speech recognition failed: {cancellation.reason}"
+                if cancellation.error_details:
+                    error_msg += f" - {cancellation.error_details}"
+                return Response(
+                    {"error": error_msg},
+                    status=500
+                )
+
+        except Exception as e:
+            logger.error(f"Speech-to-text error: {str(e)}")
+            return Response(
+                {"error": "Speech recognition service error"},
+                status=500
+            )
+        
+        finally:
+            # Clean up with retries and delays
+            for temp_file in [input_tmp, output_tmp]:
+                if temp_file and os.path.exists(temp_file):
+                    self.safe_remove_file(temp_file)
+
+    def safe_remove_file(self, path, max_retries=5, delay=0.3):
+        """Safely remove file with retries and delays"""
+        for i in range(max_retries):
+            try:
+                os.remove(path)
+                return
+            except Exception as e:
+                logger.warning(f"File removal attempt {i+1} failed: {str(e)}")
+                time.sleep(delay)
+        logger.error(f"Could not remove {path} after {max_retries} attempts")
 
 class SubmitAnswerView(APIView):
     permission_classes = [permissions.IsAuthenticated]

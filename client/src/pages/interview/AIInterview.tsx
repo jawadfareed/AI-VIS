@@ -194,12 +194,12 @@ export function AIInterview() {
           "Invalid interview initialization response from server."
         );
       }
-      await playAudio(
-        `Hello ${user?.name}` +
-          `Welcome to your interview at ${appData.job_details.company_name} ` +
-          `for the ${appData.job_details.title} position. ` +
-          `We will start with the first question.`
-      );
+      // await playAudio(
+      //   `Hello ${user?.name}` +
+      //     `Welcome to your interview at ${appData.job_details.company_name} ` +
+      //     `for the ${appData.job_details.title} position. ` +
+      //     `We will start with the first question.`
+      // );
       setInterviewId(response.data.interview_id);
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
@@ -349,6 +349,14 @@ export function AIInterview() {
       );
       return;
     }
+
+    // Add stream validation
+    const audioTracks = mediaStream.getAudioTracks();
+    if (audioTracks.length === 0 || !audioTracks[0].enabled) {
+      toast.error("Microphone is disabled. Please enable your microphone.");
+      return;
+    }
+
     if (isSpeaking) {
       toast.error("Please wait for the AI to finish speaking.");
       return;
@@ -411,30 +419,53 @@ export function AIInterview() {
   };
 
   const processRecordedAnswer = async (audioBlob: Blob) => {
-    if (audioBlob.size === 0) {
-      toast.error("No audio recorded. Please try again.");
+    // Enhanced validation
+    if (audioBlob.size < 1024) {
+      // 1KB minimum size
+      toast.error("Audio recording is too short. Please try again.");
       setCanEditAnswer(true);
       return;
     }
+
     try {
+      // 2) Flip on loading spinner
       setIsProcessingAnswer(true);
+
+      // 3) Build multipart/form-data
       const formData = new FormData();
+      // field name "audio" must match what your DRF view is looking for
       formData.append("audio", audioBlob, "answer.webm");
 
-      const sttResponse = await api.post("/interviews/stt/", formData);
+      // 4) POST to your STT endpoint with explicit multipart configuration
+      const sttResponse = await api.post<{ text: string }>(
+        "/interviews/stt/",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          transformRequest: [(data) => data], // Prevent axios from transforming FormData
+        }
+      );
 
+      // 5) Grab the transcript (or empty string)
       const transcribedText = sttResponse.data?.text || "";
+
+      // 6) Update state with the result
       setAnswer(transcribedText);
       setCanEditAnswer(true);
 
-      if (!transcribedText) {
+      // 7) If empty, prompt the user to type instead
+      if (!transcribedText.trim()) {
         toast.error("Could not transcribe audio. Please type your answer.");
       }
-    } catch (error) {
-      console.error("Error during STT call:", error);
+    } catch (err) {
+      // 8) On network / server errors
+      console.error("Error during STT call:", err);
       toast.error("Voice-to-text failed. Please type your answer.");
       setCanEditAnswer(true);
     } finally {
+      // 9) Always turn off the spinner
       setIsProcessingAnswer(false);
     }
   };
