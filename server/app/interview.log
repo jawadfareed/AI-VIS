@@ -22,3 +22,9 @@ Speech-to-text request received.
 No audio file provided in the request.
 Speech-to-text request received.
 Speech-to-text request received.
+Speech synthesis canceled: CancellationReason.Error - Connection failed (no connection to the remote host). Internal error: 1. Error details: Failed with error: WS_OPEN_ERROR_UNDERLYING_IO_OPEN_FAILED
+wss://eastus.tts.speech.microsoft.com/tts/cognitiveservices/websocket/v1
+X-ConnectionId: 7992e4364a864560a6900036da8b9afd USP state: Sending. Received audio size: 0 bytes.
+No audio file in request. Files: dict_keys([])
+Submitting answer for interview ID: 845ce994-d837-4edb-8f9b-317bd1e205f4
+Groq API scoring call failed: HTTPSConnectionPool(host='api.groq.example.com', port=443): Max retries exceeded with url: /score (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x000001F025FBEAC0>: Failed to establish a new connection: [Errno 11001] getaddrinfo failed'))
