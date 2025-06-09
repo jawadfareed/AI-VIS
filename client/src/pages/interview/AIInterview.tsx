@@ -194,14 +194,13 @@ export function AIInterview() {
           "Invalid interview initialization response from server."
         );
       }
-
-      // await playAudio(
-      //   `Hello ${user?.name}` +
-      //     `Welcome to your interview at ${appData.job_details.company_name} ` +
-      //     `for the ${appData.job_details.title} position. ` +
-      //     `We will start with the first question.`
-      // );
-      setInterviewId(response.data.interview_id); // Play Interoduction
+      await playAudio(
+        `Hello ${user?.name}` +
+          `Welcome to your interview at ${appData.job_details.company_name} ` +
+          `for the ${appData.job_details.title} position. ` +
+          `We will start with the first question.`
+      );
+      setInterviewId(response.data.interview_id);
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
           text: q.text,
@@ -336,19 +335,6 @@ export function AIInterview() {
     }
   };
 
-  const reinitializeCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: audioEnabled,
-      });
-      setMediaStream(stream);
-      setVideoStream(new MediaStream(stream.getVideoTracks()));
-    } catch (error) {
-      console.error("Error reactivating camera:", error);
-    }
-  };
-
   useEffect(() => {
     if (videoRef.current && videoStream) {
       videoRef.current.srcObject = videoStream;
@@ -368,35 +354,22 @@ export function AIInterview() {
       return;
     }
 
-    console.log("handleStartRecording: Creating MediaRecorder.");
     const localRecordedChunks: Blob[] = [];
     const recorder = new MediaRecorder(mediaStream);
 
     recorder.ondataavailable = (e) => {
-      console.log(
-        "recorder.ondataavailable event fired. e.data.size:",
-        e.data.size
-      );
       if (e.data.size > 0) {
         localRecordedChunks.push(e.data);
       }
     };
 
     recorder.onstop = async () => {
-      console.log("recorder.onstop event fired.");
       setRecordedChunks(localRecordedChunks);
       const audioBlob = new Blob(localRecordedChunks, { type: "audio/webm" });
-      console.log("onstop: audioBlob created. Size:", audioBlob.size);
 
       if (audioBlob.size > 0) {
-        console.log(
-          "onstop: audioBlob size is > 0. Calling processRecordedAnswer."
-        );
         await processRecordedAnswer(audioBlob);
       } else {
-        console.log(
-          "onstop: audioBlob size is 0. Not calling processRecordedAnswer. Chunks were empty."
-        );
         toast("No audio recorded. Please try again.");
         setCanEditAnswer(true);
       }
@@ -418,7 +391,6 @@ export function AIInterview() {
     setMediaRecorder(recorder);
 
     recorder.start();
-    console.log("recorder.start() called.");
     setIsRecording(true);
 
     setRecordingDuration(0);
@@ -428,15 +400,13 @@ export function AIInterview() {
     }, 1000);
   };
 
-  const handleStopRecording = async () => {
+  const handleStopRecording = () => {
     if (mediaRecorder && isRecording) {
       mediaRecorder.stop();
       setIsRecording(false);
-
-      // Wait for recording to fully process
-      await new Promise<void>((resolve) => {
-        mediaRecorder.onstop = () => resolve();
-      });
+      if (recordingTimer.current) {
+        clearInterval(recordingTimer.current);
+      }
     }
   };
 
@@ -446,7 +416,6 @@ export function AIInterview() {
       setCanEditAnswer(true);
       return;
     }
-    console.log("processRecordedAnswer: Function called with blob:", audioBlob);
     try {
       setIsProcessingAnswer(true);
       const formData = new FormData();
@@ -454,7 +423,6 @@ export function AIInterview() {
 
       const sttResponse = await api.post("/interviews/stt/", formData);
 
-      // Handle all possible response formats
       const transcribedText = sttResponse.data?.text || "";
       setAnswer(transcribedText);
       setCanEditAnswer(true);
@@ -463,7 +431,7 @@ export function AIInterview() {
         toast.error("Could not transcribe audio. Please type your answer.");
       }
     } catch (error) {
-      console.error("processRecordedAnswer: Error during STT call:", error);
+      console.error("Error during STT call:", error);
       toast.error("Voice-to-text failed. Please type your answer.");
       setCanEditAnswer(true);
     } finally {
@@ -475,19 +443,12 @@ export function AIInterview() {
     if (!answer.trim() || isProcessingAnswer || isLoading || isRecording)
       return;
 
-    setIsProcessingAnswer(true);
     setIsLoading(true);
     setCanEditAnswer(false);
 
     try {
       const formData = new FormData();
-      formData.append("question", questions[currentQuestionIndex]?.text || "");
       formData.append("answer_text", answer);
-
-      formData.append(
-        "question_text",
-        questions[currentQuestionIndex]?.text || "Unknown question"
-      );
       formData.append("question_index", currentQuestionIndex.toString());
 
       if (recordedChunks.length > 0) {
@@ -495,6 +456,7 @@ export function AIInterview() {
         formData.append("answer_audio", audioBlob, "answer.webm");
       }
 
+      // Logic to capture video frame (optional but good to have)
       if (
         videoRef.current &&
         videoRef.current.readyState === 4 &&
@@ -506,17 +468,15 @@ export function AIInterview() {
         const ctx = canvas.getContext("2d");
         if (ctx) {
           ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-          const imageQuality = 0.8;
           canvas.toBlob(
             (blob) => {
               if (blob) {
                 formData.append("video_frame", blob, "frame.jpg");
               }
-
-              sendFormData(formData);
+              sendFormData(formData); // Send after blob creation
             },
             "image/jpeg",
-            imageQuality
+            0.8
           );
         } else {
           await sendFormData(formData);
@@ -528,7 +488,6 @@ export function AIInterview() {
       console.error("Answer submission preparation error:", error);
       toast.error("Failed to prepare answer for submission. Please try again.");
       setIsLoading(false);
-      setIsProcessingAnswer(false);
       setCanEditAnswer(true);
     }
   };
@@ -579,7 +538,6 @@ export function AIInterview() {
       setCanEditAnswer(true);
     } finally {
       setIsLoading(false);
-      setIsProcessingAnswer(false);
     }
   };
 
@@ -599,12 +557,20 @@ export function AIInterview() {
       mediaStream.getVideoTracks().forEach((track) => track.stop());
       if (videoStream) videoStream.getTracks().forEach((track) => track.stop());
       setCameraEnabled(false);
+      setVideoStream(null);
       toast.error("Camera disabled");
     } else {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true,
         });
+
+        // Re-integrate with main media stream if needed
+        const newMediaStream = new MediaStream([
+          ...stream.getVideoTracks(),
+          ...(mediaStream?.getAudioTracks() || []),
+        ]);
+        setMediaStream(newMediaStream);
         setVideoStream(stream);
         setCameraEnabled(true);
         toast.success("Camera enabled");
@@ -965,12 +931,6 @@ export function AIInterview() {
                 </motion.div>
               </section>
               <aside className="lg:col-span-1 flex flex-col gap-4 sm:gap-6">
-                {" "}
-                {/* This remains lg:col-span-1 */}
-                {/* AI assistant and Question/Answer JSX remains the same */}
-                {/* ... motion.div for AI assistant ... */}
-                {/* ... motion.div for Question/Answer ... */}
-                {/* (These parts are identical to the previous full code response) */}
                 <motion.div
                   className="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 flex flex-col items-center border border-gray-100"
                   initial={{ scale: 0.95, opacity: 0 }}
@@ -1126,7 +1086,8 @@ export function AIInterview() {
                         !canEditAnswer ||
                         isLoading ||
                         isProcessingAnswer ||
-                        isRecording
+                        isRecording ||
+                        !answer.trim()
                       }
                     >
                       {isLoading || isProcessingAnswer ? (
@@ -1144,11 +1105,8 @@ export function AIInterview() {
         )}
       </AnimatePresence>
 
-      {/* Exit confirmation popup JSX remains the same */}
       <AnimatePresence>
         {confirmExit && (
-          // ... Exit confirmation motion.div and content ...
-          // (This part is identical to the previous full code response)
           <motion.div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"
             initial={{ opacity: 0 }}
@@ -1198,7 +1156,7 @@ export function AIInterview() {
                     className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm sm:text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                     onClick={() => {
                       setConfirmExit(false);
-                      navigate("/complete");
+                      navigate("/dashboard"); // Or a more appropriate exit page
                     }}
                   >
                     Exit Interview

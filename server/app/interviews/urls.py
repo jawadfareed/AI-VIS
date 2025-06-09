@@ -8,8 +8,9 @@ router.register(r'interviews', views.InterviewViewSet, basename='interview')
 
 urlpatterns = [
     path('start/', views.InterviewViewSet.as_view({'post': 'start'}), name='interview-start'),
-    path('tts/', views.TextToSpeechView.as_view(), name='text_to_speech'),
-    path('stt/', views.SpeechToTextView.as_view(), name='speech_to_text'),
-    path('submit-answer/', views.SubmitAnswerView.as_view(), name='submit_answer'),
-    path('result/<uuid:interview_id>/', views.InterviewResultView.as_view(), name='interview_result'),
-] + router.urls
+    path('tts/', views.TextToSpeechView.as_view(), name='text-to-speech'),
+    path('stt/', views.SpeechToTextView.as_view(), name='speech-to-text'),
+    path('<uuid:interview_id>/submit-answer/', views.SubmitAnswerView.as_view(), name='submit-answer'),
+    path('result/<uuid:interview_id>/', views.InterviewResultView.as_view(), name='interview-result'),
+]
+urlpatterns += router.urls

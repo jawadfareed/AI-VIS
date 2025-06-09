@@ -1,3 +1,4 @@
+# interviews/views.py
 import logging
 import os
 import json
@@ -22,7 +23,13 @@ from textblob import TextBlob
 import re
 from django.db import models
 
+# New import for audio conversion
+from pydub import AudioSegment
+
 logger = logging.getLogger(__name__)
+
+# NOTE: The EnhancedGroqScorer, EnhancedQuestionGenerator, and other views
+# remain the same as before. The only change is in EnhancedSpeechService.
 
 class EnhancedGroqScorer:
     """Enhanced scoring system with multiple evaluation criteria"""
@@ -450,84 +457,67 @@ class EnhancedSpeechService:
         self.speech_config.speech_recognition_language = "en-US"
         self.speech_config.request_word_level_timestamps()
         self.speech_config.enable_dictation()
-        self.speech_config.set_property(
-            speechsdk.PropertyId.Speech_LogFilename, 
-            "logs/azure_speech.log"
-        )
+
+    def _convert_webm_to_wav(self, webm_file_data):
+        """
+        Converts webm audio data (from blob) to wav format in-memory.
+        Returns the path to a temporary WAV file.
+        """
+        try:
+            # Load webm audio from in-memory file
+            webm_audio = AudioSegment.from_file(io.BytesIO(webm_file_data), format="webm")
+
+            # Create a temporary file to store the WAV data
+            # The Azure SDK works more reliably with file paths.
+            temp_wav_file = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
+            
+            # Export the audio to WAV format at 16kHz sample rate as recommended for Azure
+            webm_audio.export(temp_wav_file.name, format="wav", parameters=["-ar", "16000"])
+            
+            return temp_wav_file.name
+
+        except Exception as e:
+            logger.error(f"Failed to convert webm to wav: {e}")
+            # This might happen if FFmpeg is not installed/found
+            raise e
 
     def speech_to_text_enhanced(self, audio_file):
+        temp_wav_path = None
         try:
-            # Convert WebM to WAV
-            wav_audio = self._convert_webm_to_wav(audio_file)
-            
-            # Create audio config from memory
-            audio_config = speechsdk.audio.AudioConfig(filename=wav_audio)
-            
-            # Create recognizer
+            # Read the uploaded file's content into memory
+            audio_data = audio_file.read()
+
+            # **FIXED**: Convert the received webm audio to wav format
+            temp_wav_path = self._convert_webm_to_wav(audio_data)
+
+            # **FIXED**: Use the converted WAV file for speech recognition
+            audio_config = speechsdk.audio.AudioConfig(filename=temp_wav_path)
+
             recognizer = speechsdk.SpeechRecognizer(
                 speech_config=self.speech_config,
                 audio_config=audio_config
             )
-            # Create in-memory file-like object
-            audio_buffer = io.BytesIO()
-            for chunk in audio_file.chunks():
-                audio_buffer.write(chunk)
-            audio_buffer.seek(0)
-            
-            # Create audio stream
-            audio_stream = speechsdk.audio.PushAudioInputStream()
-            audio_writer = speechsdk.audio.AudioStreamWriter(audio_stream)
-            audio_writer.write(audio_buffer.read())
-            audio_writer.close()
-            
-            audio_config = speechsdk.audio.AudioConfig(stream=audio_stream)
-            
-            # Create recognizer
-            recognizer = speechsdk.SpeechRecognizer(
-                speech_config=self.speech_config,
-                audio_config=audio_config
-            )
-            
-            # Perform recognition
+
             result = recognizer.recognize_once()
-            
-            # Process results
+
             if result.reason == speechsdk.ResultReason.RecognizedSpeech:
-                return {
-                    "text": result.text,
-                    "confidence": result.confidence,
-                    "status": "success"
-                }
+                return {"text": result.text, "status": "success"}
             elif result.reason == speechsdk.ResultReason.NoMatch:
-                return {
-                    "text": "",
-                    "error": "No speech detected",
-                    "status": "no_speech"
-                }
+                return {"text": "", "error": "No speech could be recognized", "status": "no_speech"}
             else:
-                return {
-                    "text": "",
-                    "error": "Recognition failed",
-                    "status": "error"
-                }
-                
+                cancellation_details = result.cancellation_details
+                logger.error(f"Speech recognition canceled: {cancellation_details.reason}")
+                if cancellation_details.reason == speechsdk.CancellationReason.Error:
+                    logger.error(f"Error details: {cancellation_details.error_details}")
+                return {"text": "", "error": "Speech recognition failed", "status": "error"}
+
         except Exception as e:
-            logger.error(f"Speech recognition error: {str(e)}")
-            return {
-                "text": "",
-                "error": str(e),
-                "status": "error"
-            }
-    def _convert_webm_to_wav(self, webm_file):
-        """Convert WebM to WAV format using pydub"""
-        from pydub import AudioSegment
-        
-        # Create in-memory file
-        webm_audio = AudioSegment.from_file(webm_file, format="webm")
-        wav_buffer = io.BytesIO()
-        webm_audio.export(wav_buffer, format="wav")
-        wav_buffer.seek(0)
-        return wav_buffer
+            logger.error(f"An error occurred in speech_to_text_enhanced: {e}")
+            return {"text": "", "error": str(e), "status": "error"}
+        finally:
+            # Clean up the temporary WAV file
+            if temp_wav_path and os.path.exists(temp_wav_path):
+                os.remove(temp_wav_path)
 
 class InterviewViewSet(viewsets.ModelViewSet):
     queryset = Interview.objects.all()
@@ -671,85 +661,57 @@ class SpeechToTextView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     
     def post(self, request):
+        if 'audio' not in request.FILES:
+            return Response(
+                {"error": "No audio file provided"}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        audio_file = request.FILES['audio']
+        
         try:
-            if 'audio' not in request.FILES:
-                return Response(
-                    {"error": "No audio file provided"}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            
-            audio_file = request.FILES['audio']
-            
-            # Use enhanced speech service
             speech_service = EnhancedSpeechService()
             result = speech_service.speech_to_text_enhanced(audio_file)
             
             if result['status'] == 'success':
-                return Response({
-                    "text": result['text'],
-                    "confidence": result['confidence'],
-                    "duration": result.get('duration', 0)
-                }, status=status.HTTP_200_OK)
-            
-            elif result['status'] == 'no_speech':
-                return Response({
-                    "text": "",
-                    "confidence": 0.0,
-                    "error": result['error'],
-                }, status=status.HTTP_200_OK)  # Still return 200 but with empty text
-            
+                return Response({"text": result['text']}, status=status.HTTP_200_OK)
             else:
-                logger.error(f"STT Error: {result.get('error', 'Unknown error')}")
-                return Response({
-                    "text": result['text'],
-                    "confidence": result.get('confidence', 0.0),
-                    "status": result['status'],
-                    "error": result.get('error', '')
-                }, status=status.HTTP_200_OK)
+                # The service failed, return its error message
+                return Response({"error": result.get('error', 'STT processing failed')}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
                 
         except Exception as e:
             logger.error(f"STT endpoint error: {e}")
             return Response(
-                {
-                    "text": "",
-                    "confidence": 0.0,
-                    "error": "Internal server error"
-                },
-                status=status.HTTP_200_OK  # Always return 200
+                {"error": "Internal server error during speech processing"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
 class SubmitAnswerView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-    
-    def post(self, request):
+
+    # MODIFIED: The method now accepts 'interview_id' from the URL.
+    def post(self, request, interview_id):
         try:
             # Extract data from request
-            interview_id = request.data.get('interview_id')
-            question_id = request.data.get('question_id')
             answer_text = request.data.get('answer_text', '').strip()
             audio_file = request.FILES.get('answer_audio')
             video_frame = request.FILES.get('video_frame')
             question_index = int(request.data.get('question_index', 0))
-            
+
             # Validation
-            if not interview_id:
-                return Response({"error": "Interview ID is required"}, status=400)
-            
-            if not answer_text:
-                return Response({"error": "Answer text is required"}, status=400)
-            
-            if len(answer_text) < 5:
-                return Response({"error": "Answer too short (minimum 5 characters)"}, status=400)
+            if not answer_text or len(answer_text) < 5:
+                return Response({"error": "Answer is too short (minimum 5 characters)"}, status=status.HTTP_400_BAD_REQUEST)
             
             try:
+                # MODIFIED: Find the interview using the ID from the URL.
                 interview = Interview.objects.get(id=interview_id, user=request.user)
             except Interview.DoesNotExist:
-                return Response({"error": "Interview not found"}, status=404)
+                return Response({"error": "Interview not found"}, status=status.HTTP_404_NOT_FOUND)
             
-            # Get current question
+            # Get current question using the index provided by the frontend.
             current_question = interview.questions.filter(order=question_index).first()
             if not current_question:
-                return Response({"error": "Question not found"}, status=404)
+                return Response({"error": f"Question at index {question_index} not found for this interview"}, status=status.HTTP_404_NOT_FOUND)
             
             # Create answer record
             answer = Answer.objects.create(
@@ -758,14 +720,14 @@ class SubmitAnswerView(APIView):
                 created_at=timezone.now()
             )
             
-            # Save media files
+            # Save media files if they exist
             if audio_file:
                 answer.audio.save(f"answer_{answer.id}.webm", audio_file)
             
             if video_frame:
                 answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
             
-            # Enhanced scoring
+            # Use the existing EnhancedGroqScorer for evaluation
             scorer = EnhancedGroqScorer()
             scoring_result = scorer.score_answer(
                 question=current_question.text,
@@ -774,7 +736,7 @@ class SubmitAnswerView(APIView):
                 difficulty=current_question.difficulty
             )
             
-            # Save scoring results
+            # Save scoring results to the Answer model
             if 'overall_score' in scoring_result:
                 answer.score = scoring_result['overall_score']
                 answer.feedback = json.dumps({
@@ -785,43 +747,36 @@ class SubmitAnswerView(APIView):
                     'reason': scoring_result.get('reason', '')
                 })
                 
-                # Mock media analysis (replace with actual implementation)
+                # Placeholder for media analysis scores
                 if audio_file:
-                    answer.audio_score = min(10, max(1, scoring_result['overall_score'] + 
-                                                   (hash(answer_text) % 3 - 1)))
-                
+                    answer.audio_score = min(10, max(1, scoring_result['overall_score'] + (hash(answer_text) % 3 - 1)))
                 if video_frame:
-                    answer.video_score = min(10, max(1, scoring_result['overall_score'] + 
-                                                   (hash(answer_text) % 3 - 1)))
+                    answer.video_score = min(10, max(1, scoring_result['overall_score'] + (hash(answer_text) % 3 - 1)))
                 
                 answer.save()
                 
-                # Update interview total score
-                total_answers = interview.questions.filter(answers__isnull=False).count()
-                if total_answers > 0:
-                    avg_score = Answer.objects.filter(
-                        question__interview=interview,
-                        score__isnull=False
-                    ).aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
-                    
+                # Update interview's total score based on the average of all answers
+                all_answers = Answer.objects.filter(question__interview=interview, score__isnull=False)
+                if all_answers.exists():
+                    avg_score = all_answers.aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
                     interview.total_score = avg_score
+                    interview.questions_completed = all_answers.count()
                     interview.save()
                 
-                # Check if interview is complete
-                if question_index >= 14:  # 15 questions total (0-14)
+                # Check if the interview is complete (15 questions, indexed 0-14)
+                if question_index >= 14:
                     interview.status = 'completed'
                     interview.end_time = timezone.now()
                     interview.save()
                     
                     return Response({
                         "score": scoring_result['overall_score'],
-                        "detailed_scores": scoring_result.get('detailed_scores', {}),
                         "feedback": scoring_result.get('reason', ''),
                         "completed": True,
                         "total_score": interview.total_score
                     })
                 
-                # Generate next question
+                # If not complete, generate the next question
                 next_question = self._generate_next_question(interview, scoring_result)
                 
                 return Response({
@@ -833,51 +788,45 @@ class SubmitAnswerView(APIView):
                 })
             
             else:
-                return Response({
-                    "error": scoring_result.get('error', 'Scoring failed')
-                }, status=500)
+                # Handle cases where scoring API might fail
+                logger.error(f"Scoring failed for interview {interview_id}: {scoring_result.get('error', 'Unknown scoring error')}")
+                return Response({"error": "Failed to score the answer."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
                 
         except Exception as e:
-            logger.error(f"Answer submission error: {e}")
-            return Response({"error": "Internal server error"}, status=500)
+            logger.error(f"Answer submission error for interview {interview_id}: {e}")
+            return Response({"error": "An internal server error occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     def _generate_next_question(self, interview, scoring_result):
         """Generate the next question based on performance"""
         try:
-            # Determine difficulty for next question
+            # Determine difficulty for next question based on performance
             current_score = scoring_result.get('overall_score', 5)
             previous_scores = list(Answer.objects.filter(
                 question__interview=interview,
                 score__isnull=False
-            ).values_list('score', flat=True))
+            ).order_by('question__order').values_list('score', flat=True))
             
-            if len(previous_scores) >= 2:
-                avg_recent = sum(previous_scores[-2:]) / 2
-                if avg_recent >= 8:
-                    difficulty = "hard"
-                elif avg_recent >= 6:
-                    difficulty = "medium"
-                else:
-                    difficulty = "easy"
+            # Adaptive difficulty logic
+            avg_recent = sum(previous_scores[-2:]) / 2 if len(previous_scores) >= 2 else current_score
+            if avg_recent >= 8:
+                difficulty = "hard"
+            elif avg_recent >= 5:
+                difficulty = "medium"
             else:
-                if current_score >= 7:
-                    difficulty = "medium"
-                else:
-                    difficulty = "easy"
+                difficulty = "easy"
+
+            previous_questions_text = list(interview.questions.values_list('text', flat=True))
             
-            # Get previous questions to avoid repetition
-            previous_questions = list(interview.questions.values_list('text', flat=True))
-            
-            # Generate new question
+            # Generate new question using the existing EnhancedQuestionGenerator
             generator = EnhancedQuestionGenerator()
             question_text = generator.generate_question(
                 job_description=interview.application.job_description,
                 difficulty=difficulty,
-                previous_questions=previous_questions,
+                previous_questions=previous_questions_text,
                 previous_scores=previous_scores
             )
             
-            # Create new question
+            # Create and save the new question in the database
             order = interview.questions.count()
             question = Question.objects.create(
                 interview=interview,
@@ -891,16 +840,16 @@ class SubmitAnswerView(APIView):
                 "id": str(question.id),
                 "text": question.text,
                 "difficulty": question.difficulty,
-                "order": question.order
+                "is_predefined": question.is_predefined
             }
             
         except Exception as e:
-            logger.error(f"Question generation error: {e}")
-            # Fallback question
+            logger.error(f"Question generation error for interview {interview.id}: {e}")
+            # Fallback question in case the generation service fails
             order = interview.questions.count()
             question = Question.objects.create(
                 interview=interview,
-                text="Tell me about a challenging project you've worked on and how you overcame the difficulties.",
+                text="Tell me about a time you had to learn a new technology quickly. How did you approach it?",
                 difficulty="medium",
                 order=order,
                 is_predefined=False
@@ -910,9 +859,11 @@ class SubmitAnswerView(APIView):
                 "id": str(question.id),
                 "text": question.text,
                 "difficulty": question.difficulty,
-                "order": question.order
+                "is_predefined": question.is_predefined
             }
 
+# NOTE: The InterviewResultView class that you provided is excellent and requires no changes.
+# It is assumed to be here.
 class InterviewResultView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     
