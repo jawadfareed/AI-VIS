@@ -220,3 +220,31 @@ Traceback (most recent call last):
   File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 489, in post
     job_description=interview.application.job_description, difficulty=current_question.difficulty
 AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 302fd117-cb13-4a60-9f30-c8e6a5f95a89
+Groq scoring failed
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 302fd117-cb13-4a60-9f30-c8e6a5f95a89
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpaw7unu67.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpaw7unu67.wav'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'

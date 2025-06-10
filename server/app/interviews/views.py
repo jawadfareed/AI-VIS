@@ -434,133 +434,132 @@ class SubmitAnswerView(APIView):
 
     def post(self, request, interview_id):
         logger.info(f"SubmitAnswerView started for interview {interview_id}")
-        
+
         try:
             answer_text = request.data.get('answer_text', '').strip()
             audio_file = request.FILES.get('answer_audio')
             video_frame = request.FILES.get('video_frame')
             question_index = int(request.data.get('question_index', 0))
-            
-            logger.debug(f"Received answer for question {question_index}: {answer_text[:50]}...")
-            logger.debug(f"Audio file received: {bool(audio_file)}, Video frame received: {bool(video_frame)}")
 
             if not answer_text or len(answer_text) < 5:
-                logger.warning("Answer too short")
                 return Response({"error": "Answer is too short (minimum 5 characters)"}, status=status.HTTP_400_BAD_REQUEST)
-            
+
             try:
                 interview = Interview.objects.get(id=interview_id, user=request.user)
             except Interview.DoesNotExist:
-                logger.error(f"Interview not found: {interview_id}")
                 return Response({"error": "Interview not found"}, status=status.HTTP_404_NOT_FOUND)
-            
+
             current_question = interview.questions.filter(order=question_index).first()
             if not current_question:
-                logger.error(f"Question not found at index {question_index}")
                 return Response({"error": f"Question at index {question_index} not found"}, status=status.HTTP_404_NOT_FOUND)
-            
-            answer = Answer.objects.create(question=current_question, text=answer_text, created_at=timezone.now())
-            logger.info(f"Created answer ID: {answer.id}")
-            
-            # --- Emotion Analysis Logic ---
-            audio_emotion, video_emotion = None, None
+
+            # Create answer
+            answer = Answer.objects.create(
+                question=current_question,
+                text=answer_text,
+                created_at=timezone.now()
+            )
+
+            # Emotion analysis
             if audio_file:
                 answer.audio.save(f"answer_{answer.id}.webm", audio_file)
-                audio_emotion, audio_err = predict_audio_emotion(answer.audio)
-                if audio_err:
-                    logger.warning(f"Could not analyze audio emotion: {audio_err}")
-            
+                audio_emotion, _ = predict_audio_emotion(answer.audio)
+                answer.audio_score = emotion_to_score(audio_emotion)
+
             if video_frame:
                 answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
-                video_emotion, video_err = predict_video_emotion(answer.video_frame)
-                if video_err:
-                    logger.warning(f"Could not analyze video emotion: {video_err}")
+                video_emotion, _ = predict_video_emotion(answer.video_frame)
+                answer.video_score = emotion_to_score(video_emotion)
 
-            answer.audio_score = emotion_to_score(audio_emotion)
-            answer.video_score = emotion_to_score(video_emotion)
             answer.save()
-            logger.info(f"Answer media analysis complete. Audio Emotion: {audio_emotion}, Video Emotion: {video_emotion}")
-            # --- End of Emotion Analysis Logic ---
-            
+
+            # Score answer using Groq
             try:
                 scorer = EnhancedGroqScorer()
                 scoring_result = scorer.score_answer(
-                    question=current_question.text, answer=answer_text,
-                    job_description=interview.application.job_description, difficulty=current_question.difficulty
+                    question=current_question.text,
+                    answer=answer_text,
+                    job_description=interview.application.job_description,
+                    difficulty=current_question.difficulty
                 )
-                logger.debug(f"Scoring result: {scoring_result}")
-                
-                if 'overall_score' in scoring_result:
-                    answer.score = scoring_result['overall_score']
-                    answer.feedback = json.dumps({k: v for k, v in scoring_result.items() if k != 'answer_analysis'})
-                    answer.save()
-                    logger.info(f"Answer text scored: {answer.score}")
-                    
-                    all_answers = Answer.objects.filter(question__interview=interview, score__isnull=False)
-                    if all_answers.exists():
-                        avg_score = all_answers.aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
-                        interview.total_score = avg_score
-                        interview.questions_completed = all_answers.count()
-                        interview.save()
-                        logger.debug(f"Updated interview score: {avg_score}")
-                    
-                    if question_index >= 14:
-                        interview.status = 'completed'; interview.end_time = timezone.now(); interview.save()
-                        logger.info("Interview completed")
-                        return Response({"score": answer.score, "completed": True})
-                    
-                    next_question = self._generate_next_question(interview, scoring_result, question_index)
-                    return Response({
-                        "score": answer.score,
-                        "feedback": scoring_result.get('reason', ''),
-                        "next_question": next_question,
-                        "completed": False
-                    })
-                else:
-                    logger.error(f"Scoring failed: {scoring_result}")
-                    return Response({"error": "Failed to score the answer."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-            except Exception as scoring_error:
-                logger.exception(f"Scoring service failed: {str(scoring_error)}")
-                return Response({"error": "Scoring service unavailable. Your answer has been saved."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        except Exception as e:
-            logger.exception(f"Answer submission error: {str(e)}")
-            return Response({"error": "An internal server error occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-    def _generate_next_question(self, interview, scoring_result, current_index):
-        try:
-            previous_scores = list(Answer.objects.filter(question__interview=interview, score__isnull=False).order_by('question__order').values_list('score', flat=True))
-            
-            if not previous_scores: difficulty = "medium"
-            else:
-                avg_recent = sum(previous_scores[-3:]) / len(previous_scores[-3:])
-                if avg_recent >= 8: difficulty = "hard"
-                elif avg_recent >= 5: difficulty = "medium"
-                else: difficulty = "easy"
-            
-            previous_questions = list(interview.questions.values_list('text', flat=True))
-            generator = GroqQuestionGenerator()
-            question_text = generator.generate_question(
-                job_description=interview.application.job_description,
-                difficulty=difficulty, previous_questions=previous_questions, previous_scores=previous_scores
-            )
-            
-            if not question_text or len(question_text) < 10: raise ValueError("Generated question is invalid")
-                
-            order = current_index + 1
-            question = Question.objects.create(
-                interview=interview, text=question_text, difficulty=difficulty, order=order, is_predefined=False
-            )
-            return QuestionSerializer(question).data
-            
-        except Exception as e:
-            logger.exception(f"Question generation failed: {str(e)}")
-            order = current_index + 1
-            fallback_text = "Describe a challenging situation you faced at work and how you handled it."
-            question = Question.objects.create(
-                interview=interview, text=fallback_text, difficulty="medium", order=order, is_predefined=False
-            )
-            return QuestionSerializer(question).data
+                logger.debug(f"Groq scoring result: {scoring_result}")
 
+            except Exception as scoring_err:
+                logger.exception("Groq scoring failed. Using fallback scoring.")
+                scorer = EnhancedGroqScorer()
+                scoring_result = scorer._fallback_scoring(answer_text)
+
+            answer.score = scoring_result.get("overall_score", 5)
+            answer.feedback = json.dumps(scoring_result)
+            answer.save()
+
+            # Update interview scores
+            all_answers = Answer.objects.filter(question__interview=interview, score__isnull=False)
+            avg_score = all_answers.aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
+            interview.total_score = avg_score
+            interview.questions_completed = all_answers.count()
+
+            # If interview complete
+            if question_index >= 14:
+                interview.status = 'completed'
+                interview.end_time = timezone.now()
+                interview.save()
+                return Response({"score": answer.score, "completed": True})
+
+            # Generate next question
+            next_q_data = self._generate_next_question(interview, scoring_result, question_index)
+
+            return Response({
+                "score": answer.score,
+                "feedback": scoring_result.get("reason", ""),
+                "next_question": next_q_data,
+                "completed": False
+            })
+
+        except Exception as e:
+            logger.exception("Unhandled error during answer submission")
+            return Response({"error": "Unexpected error. Please contact support."}, status=500)
+
+    def _generate_next_question(self, interview, scoring_result, question_index):
+        try:
+            generator = GroqQuestionGenerator()
+            previous_qs = list(interview.questions.order_by("order").values_list("text", flat=True))
+            difficulty = self._adjust_difficulty(scoring_result.get("overall_score", 5))
+            job_desc = interview.application.job_description
+
+            next_question_text = generator.generate_question(
+                job_description=job_desc,
+                difficulty=difficulty,
+                previous_questions=previous_qs
+            )
+
+            new_question = Question.objects.create(
+                interview=interview,
+                text=next_question_text,
+                difficulty=difficulty,
+                is_predefined=False,
+                order=question_index + 1
+            )
+            return {
+                "text": new_question.text,
+                "difficulty": new_question.difficulty
+            }
+
+        except Exception as e:
+            logger.exception("Failed to generate next question")
+            return {
+                "text": "Describe a time when you had to learn something quickly for a project.",
+                "difficulty": "medium"
+            }
+
+    def _adjust_difficulty(self, score):
+        if score >= 8:
+            return "hard"
+        elif score >= 5:
+            return "medium"
+        else:
+            return "easy"
+        
 class InterviewResultView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     
