@@ -73,6 +73,7 @@ export function AIInterview() {
   const [applicationData, setApplicationData] =
     useState<ApplicationData | null>(null);
   const [isProcessingAnswer, setIsProcessingAnswer] = useState(false);
+  const [isGeneratingQuestion, setIsGeneratingQuestion] = useState(false);
   const { user } = useAuthStore();
 
   // Media states
@@ -313,6 +314,7 @@ export function AIInterview() {
       handleStartRecording();
     } catch (error) {
       setCanEditAnswer(true);
+      toast.error("Failed to play question. Please record manually.");
     }
   };
 
@@ -553,8 +555,19 @@ export function AIInterview() {
         setCurrentQuestionIndex((prev) => prev + 1);
         setAnswer("");
         setRecordedChunks([]);
+
+        // Show generating question indicator
+        setIsGeneratingQuestion(true);
+
         setTimeout(() => {
-          playQuestionAudio(newQuestion.text);
+          playQuestionAudio(newQuestion.text)
+            .catch((error) => {
+              console.error("Audio playback error:", error);
+              toast.error("Failed to play question. Please read it manually.");
+            })
+            .finally(() => {
+              setIsGeneratingQuestion(false);
+            });
         }, 500);
       } else {
         console.warn(
@@ -755,7 +768,7 @@ export function AIInterview() {
                   Start Interview
                 </Button>
 
-                <p className="text-xs text-gray-500 mt-3 sm:mt-4">
+                <p className="text-xs text-gray-500 mt极客时间 3 sm:mt-4">
                   By continuing, you agree to our terms for automated
                   interviews.
                 </p>
@@ -922,7 +935,7 @@ export function AIInterview() {
                     </div>
                   )}
                   {cameraEnabled && audioEnabled && !showWarning && (
-                    <div className="px-4 py-3 sm:px-5 sm:py-4 bg-green-50 border border-green-200 rounded-xl shadow-sm">
+                    <div className="px-4 py-3 sm:px-5 sm:极客时间py-4 bg-green-50 border border-green-200 rounded-xl shadow-sm">
                       <div className="flex items-start">
                         <div className="flex-shrink-0 pt-0.5">
                           <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
@@ -1003,11 +1016,13 @@ export function AIInterview() {
                         ? "Processing your answer..."
                         : isRecording
                         ? "Recording your answer..."
+                        : isGeneratingQuestion
+                        ? "Generating next question..."
                         : "Ready for your response."}
                     </p>
                   </div>
 
-                  {isSpeaking && (
+                  {(isSpeaking || isGeneratingQuestion) && (
                     <div className="flex justify-center w-full mb-3 sm:mb-4">
                       <div className="flex space-x-1 items-center">
                         {[...Array(5)].map((_, i) => (
@@ -1047,7 +1062,8 @@ export function AIInterview() {
                         disabled={
                           isLoading ||
                           isSpeaking ||
-                          !currentDisplayedQuestion?.text
+                          !currentDisplayedQuestion?.text ||
+                          isGeneratingQuestion
                         }
                         className="ml-2 sm:ml-4 flex-shrink-0 p-1.5 sm:p-2 rounded-full text-indigo-600 hover:bg-indigo-50 disabled:text-gray-400 disabled:hover:bg-transparent transition-colors"
                         title="Repeat Question"
@@ -1080,7 +1096,8 @@ export function AIInterview() {
                           isLoading ||
                           !canEditAnswer ||
                           isRecording ||
-                          isSpeaking
+                          isSpeaking ||
+                          isGeneratingQuestion
                         }
                         rows={5}
                       />
@@ -1091,13 +1108,21 @@ export function AIInterview() {
                             ? handleStopRecording
                             : handleStartRecording
                         }
-                        disabled={isAudioPlaying || !canEditAnswer || isLoading}
+                        disabled={
+                          isAudioPlaying ||
+                          !canEditAnswer ||
+                          isLoading ||
+                          isGeneratingQuestion
+                        }
                         className={`absolute top-2 right-2 p-2 rounded-lg ${
                           isRecording
                             ? "bg-red-500 text-white hover:bg-red-600"
                             : "bg-indigo-500 text-white hover:bg-indigo-600"
                         } ${
-                          isAudioPlaying || !canEditAnswer || isLoading
+                          isAudioPlaying ||
+                          !canEditAnswer ||
+                          isLoading ||
+                          isGeneratingQuestion
                             ? "opacity-50 cursor-not-allowed"
                             : ""
                         }`}
@@ -1118,16 +1143,28 @@ export function AIInterview() {
                         isLoading ||
                         isProcessingAnswer ||
                         isRecording ||
-                        !answer.trim()
+                        !answer.trim() ||
+                        isGeneratingQuestion
                       }
                     >
-                      {isLoading || isProcessingAnswer ? (
+                      {isLoading ||
+                      isProcessingAnswer ||
+                      isGeneratingQuestion ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
                       ) : (
                         <Send className="h-4 w-4 mr-2" />
                       )}
                       Submit Answer
                     </Button>
+
+                    {isGeneratingQuestion && (
+                      <div className="flex justify-center py-2">
+                        <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                        <span className="ml-2 text-indigo-700">
+                          Generating next question based on your performance...
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               </aside>

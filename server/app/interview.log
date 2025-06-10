@@ -36,3 +36,10 @@ File removal attempt 4 failed: [WinError 32] The process cannot access the file 
 File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1zipl7et.wav'
 Could not remove C:\Users\muham\AppData\Local\Temp\tmp1zipl7et.wav after 5 attempts
 Answer submission error for interview 5ae1fb90-c27c-440c-93a7-8268b45cfdc9: 'Application' object has no attribute 'job_description'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpa8063c80.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpa8063c80.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpa8063c80.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpa8063c80.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpa8063c80.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpa8063c80.wav after 5 attempts
+Answer submission error for interview 5ae1fb90-c27c-440c-93a7-8268b45cfdc9: 'Application' object has no attribute 'job_description'

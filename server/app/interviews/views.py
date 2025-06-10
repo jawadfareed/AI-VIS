@@ -230,128 +230,86 @@ class EnhancedGroqScorer:
             "answer_analysis": self._analyze_answer_structure(answer)
         }
 
-class EnhancedQuestionGenerator:
-    """Enhanced question generation with better context awareness"""
-    
+class GroqQuestionGenerator:
     def __init__(self):
-        self.api_url = "https://api-inference.huggingface.co/models/meta-llama/Meta-Llama-3-8B-Instruct"
+        self.api_url = "https://api.groq.com/openai/v1/chat/completions"
         self.headers = {
-            "Authorization": f"Bearer {settings.HF_TOKEN}",
+            "Authorization": f"Bearer {settings.GROQ_API_KEY}",
             "Content-Type": "application/json"
         }
-        
-        # Question templates for fallback
-        self.question_templates = {
-            "easy": [
-                "Tell me about your experience with {skill}.",
-                "How would you explain {concept} to a non-technical person?",
-                "What interests you most about {domain}?",
-                "Describe a project where you used {technology}."
-            ],
-            "medium": [
-                "How would you approach solving {problem_type} problems?",
-                "What are the trade-offs between {option1} and {option2}?",
-                "Describe a challenging situation you faced with {technology} and how you resolved it.",
-                "How do you ensure {quality_aspect} in your work?"
-            ],
-            "hard": [
-                "Design a system that can handle {scale_requirement}.",
-                "How would you optimize {performance_aspect} in a large-scale application?",
-                "Explain the architectural decisions you would make for {complex_scenario}.",
-                "How would you troubleshoot {complex_problem} in a production environment?"
-            ]
-        }
-    
     def generate_question(self, job_description, difficulty, previous_questions, previous_scores=None):
-        """
-        Generate contextually relevant questions based on performance
-        """
         try:
-            # Analyze previous performance to adjust question focus
-            focus_areas = self._analyze_performance_trends(previous_scores) if previous_scores else []
-            
-            # Extract key skills from job description
-            key_skills = self._extract_key_skills(job_description)
-            
+            # Build the prompt
             prompt = self._build_generation_prompt(
-                job_description, difficulty, previous_questions, focus_areas, key_skills
+                job_description, difficulty, previous_questions, previous_scores
             )
             
             payload = {
-                "inputs": prompt,
-                "parameters": {
-                    "max_new_tokens": 150,
-                    "temperature": 0.7,
-                    "top_p": 0.9,
-                    "do_sample": True,
-                    "return_full_text": False,
-                    "repetition_penalty": 1.2
-                }
+                "model": "llama3-70b-8192",
+                "messages": [
+                    {
+                        "role": "system", 
+                        "content": "You are an expert technical interviewer creating interview questions."
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.7,
+                "max_tokens": 150,
+                "response_format": {"type": "json_object"}
             }
             
             response = requests.post(self.api_url, headers=self.headers, json=payload, timeout=30)
             response.raise_for_status()
             result = response.json()
             
-            if isinstance(result, list) and len(result) > 0:
-                generated_text = result[0].get('generated_text', '').strip()
-                question = self._clean_generated_question(generated_text)
+            # Handle potential API errors
+            if "error" in result:
+                logger.error(f"Groq API error: {result['error']}")
+                return self._generate_template_question(job_description, difficulty, [])
+            
+            content = result["choices"][0]["message"]["content"]
+            
+            try:
+                question_data = json.loads(content)
+                return question_data.get("question", "")
+            except json.JSONDecodeError:
+                logger.warning("Groq returned non-JSON response, using raw text")
+                return content
                 
-                if self._validate_question(question, previous_questions):
-                    return question
-            
-            # Fallback to template-based generation
-            return self._generate_template_question(job_description, difficulty, key_skills)
-            
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Groq API request failed: {e}")
+            return self._generate_template_question(job_description, difficulty, [])
         except Exception as e:
-            logger.error(f"Question generation failed: {e}")
+            logger.error(f"Unexpected error in question generation: {e}")
             return self._generate_template_question(job_description, difficulty, [])
     
-    def _build_generation_prompt(self, job_description, difficulty, previous_questions, focus_areas, key_skills):
+    def _build_generation_prompt(self, job_description, difficulty, previous_questions, previous_scores):
         """Build a comprehensive prompt for question generation"""
-        
-        focus_text = f"Focus on: {', '.join(focus_areas)}" if focus_areas else ""
-        skills_text = f"Key skills: {', '.join(key_skills[:5])}" if key_skills else ""
+        # Analyze performance to adjust question focus
+        focus_areas = self._analyze_performance_trends(previous_scores) if previous_scores else []
         
         prompt = f"""
-        <|begin_of_text|>
-        <|start_header_id|>system<|end_header_id|>
-        You are an expert technical interviewer creating {difficulty}-level questions.
+        Create a technical interview question with the following requirements:
         
-        Job Description: {job_description[:800]}
-        {skills_text}
-        {focus_text}
+        Job Context: 
+        {job_description[:1000]}
         
-        Previous questions asked: {', '.join(previous_questions[-3:]) if previous_questions else 'None'}
+        Difficulty Level: {difficulty}
+        Focus Areas: {', '.join(focus_areas) if focus_areas else "General technical skills"}
         
-        Generate ONE unique, specific interview question that:
-        1. Matches {difficulty} difficulty level
-        2. Is relevant to the job requirements
-        3. Hasn't been asked before
-        4. Encourages detailed, thoughtful responses
-        5. Tests practical knowledge and experience
+        Previously Asked Questions:
+        {', '.join(previous_questions[-3:]) if previous_questions else "None"}
         
-        Return ONLY the question text, no additional commentary.
-        <|eot_id|>
-        <|start_header_id|>assistant<|end_header_id|>
+        Requirements:
+        - Must be a single question
+        - Should not repeat previous questions
+        - Should test practical knowledge
+        - Appropriate for {difficulty} difficulty
+        
+        Return your response in JSON format with a single key "question".
         """
         
         return prompt
-    
-    def _extract_key_skills(self, job_description):
-        """Extract key technical skills from job description"""
-        # Common technical skills and technologies
-        skill_keywords = [
-            'python', 'javascript', 'java', 'react', 'node.js', 'sql', 'mongodb',
-            'aws', 'docker', 'kubernetes', 'git', 'agile', 'scrum', 'api',
-            'microservices', 'machine learning', 'data analysis', 'testing',
-            'ci/cd', 'devops', 'cloud', 'security', 'performance', 'scalability'
-        ]
-        
-        job_lower = job_description.lower()
-        found_skills = [skill for skill in skill_keywords if skill in job_lower]
-        
-        return found_skills[:10]  # Return top 10 skills
     
     def _analyze_performance_trends(self, previous_scores):
         """Analyze previous scores to identify focus areas"""
@@ -790,148 +748,219 @@ class SpeechToTextView(APIView):
                 time.sleep(delay)
         logger.error(f"Could not remove {path} after {max_retries} attempts")
 
+
 class SubmitAnswerView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
 
-    # MODIFIED: The method now accepts 'interview_id' from the URL.
     def post(self, request, interview_id):
+        logger.info(f"SubmitAnswerView started for interview {interview_id}")
+        
         try:
             # Extract data from request
             answer_text = request.data.get('answer_text', '').strip()
             audio_file = request.FILES.get('answer_audio')
             video_frame = request.FILES.get('video_frame')
             question_index = int(request.data.get('question_index', 0))
+            
+            logger.debug(f"Received answer for question {question_index}: {answer_text[:50]}...")
+            logger.debug(f"Audio file: {audio_file}, Video frame: {video_frame}")
 
             # Validation
             if not answer_text or len(answer_text) < 5:
-                return Response({"error": "Answer is too short (minimum 5 characters)"}, status=status.HTTP_400_BAD_REQUEST)
+                logger.warning("Answer too short")
+                return Response(
+                    {"error": "Answer is too short (minimum 5 characters)"}, 
+                    status=status.HTTP_400_BAD_REQUEST
+                )
             
             try:
-                # MODIFIED: Find the interview using the ID from the URL.
+                # Find the interview
                 interview = Interview.objects.get(id=interview_id, user=request.user)
+                logger.debug(f"Found interview for user {request.user.id}")
             except Interview.DoesNotExist:
-                return Response({"error": "Interview not found"}, status=status.HTTP_404_NOT_FOUND)
+                logger.error(f"Interview not found: {interview_id}")
+                return Response(
+                    {"error": "Interview not found"}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
             
-            # Get current question using the index provided by the frontend.
+            # Get current question
             current_question = interview.questions.filter(order=question_index).first()
             if not current_question:
-                return Response({"error": f"Question at index {question_index} not found for this interview"}, status=status.HTTP_404_NOT_FOUND)
+                logger.error(f"Question not found at index {question_index}")
+                return Response(
+                    {"error": f"Question at index {question_index} not found"}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
             
+            logger.debug(f"Current question: {current_question.text[:50]}...")
+
             # Create answer record
             answer = Answer.objects.create(
                 question=current_question,
                 text=answer_text,
                 created_at=timezone.now()
             )
+            logger.info(f"Created answer ID: {answer.id}")
             
             # Save media files if they exist
             if audio_file:
                 answer.audio.save(f"answer_{answer.id}.webm", audio_file)
+                logger.debug("Saved audio file")
             
             if video_frame:
                 answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
+                logger.debug("Saved video frame")
             
-            # Use the existing EnhancedGroqScorer for evaluation
-            scorer = EnhancedGroqScorer()
-            scoring_result = scorer.score_answer(
-                question=current_question.text,
-                answer=answer_text,
-                job_description=interview.application.job_description,
-                difficulty=current_question.difficulty
-            )
-            
-            # Save scoring results to the Answer model
-            if 'overall_score' in scoring_result:
-                answer.score = scoring_result['overall_score']
-                answer.feedback = json.dumps({
-                    'detailed_scores': scoring_result.get('detailed_scores', {}),
-                    'strengths': scoring_result.get('strengths', []),
-                    'weaknesses': scoring_result.get('weaknesses', []),
-                    'suggestions': scoring_result.get('suggestions', []),
-                    'reason': scoring_result.get('reason', '')
-                })
+            try:
+                # Score the answer
+                scorer = EnhancedGroqScorer()
+                scoring_result = scorer.score_answer(
+                    question=current_question.text,
+                    answer=answer_text,
+                    job_description=interview.application.job_description,
+                    difficulty=current_question.difficulty
+                )
+                logger.debug(f"Scoring result: {scoring_result}")
                 
-                # Placeholder for media analysis scores
-                if audio_file:
-                    answer.audio_score = min(10, max(1, scoring_result['overall_score'] + (hash(answer_text) % 3 - 1)))
-                if video_frame:
-                    answer.video_score = min(10, max(1, scoring_result['overall_score'] + (hash(answer_text) % 3 - 1)))
-                
-                answer.save()
-                
-                # Update interview's total score based on the average of all answers
-                all_answers = Answer.objects.filter(question__interview=interview, score__isnull=False)
-                if all_answers.exists():
-                    avg_score = all_answers.aggregate(avg_score=models.Avg('score'))['avg_score'] or 0
-                    interview.total_score = avg_score
-                    interview.questions_completed = all_answers.count()
-                    interview.save()
-                
-                # Check if the interview is complete (15 questions, indexed 0-14)
-                if question_index >= 14:
-                    interview.status = 'completed'
-                    interview.end_time = timezone.now()
-                    interview.save()
+                if 'overall_score' in scoring_result:
+                    answer.score = scoring_result['overall_score']
+                    answer.feedback = json.dumps({
+                        'detailed_scores': scoring_result.get('detailed_scores', {}),
+                        'strengths': scoring_result.get('strengths', []),
+                        'weaknesses': scoring_result.get('weaknesses', []),
+                        'suggestions': scoring_result.get('suggestions', []),
+                        'reason': scoring_result.get('reason', '')
+                    })
+                    
+                    # Placeholder for media analysis scores
+                    if audio_file:
+                        answer.audio_score = min(10, max(1, scoring_result['overall_score']))
+                    if video_frame:
+                        answer.video_score = min(10, max(1, scoring_result['overall_score']))
+                    
+                    answer.save()
+                    logger.info(f"Answer scored: {answer.score}")
+                    
+                    # Update interview's total score
+                    all_answers = Answer.objects.filter(
+                        question__interview=interview, 
+                        score__isnull=False
+                    )
+                    
+                    if all_answers.exists():
+                        avg_score = all_answers.aggregate(
+                            avg_score=models.Avg('score')
+                        )['avg_score'] or 0
+                        interview.total_score = avg_score
+                        interview.questions_completed = all_answers.count()
+                        interview.save()
+                        logger.debug(f"Updated interview score: {avg_score}")
+                    
+                    # Check if interview is complete
+                    if question_index >= 14:
+                        interview.status = 'completed'
+                        interview.end_time = timezone.now()
+                        interview.save()
+                        logger.info("Interview completed")
+                        
+                        return Response({
+                            "score": scoring_result['overall_score'],
+                            "feedback": scoring_result.get('reason', ''),
+                            "completed": True,
+                            "total_score": interview.total_score
+                        })
+                    
+                    # Generate next question
+                    logger.info("Generating next question")
+                    next_question = self._generate_next_question(
+                        interview, 
+                        scoring_result,
+                        question_index
+                    )
                     
                     return Response({
                         "score": scoring_result['overall_score'],
+                        "detailed_scores": scoring_result.get('detailed_scores', {}),
                         "feedback": scoring_result.get('reason', ''),
-                        "completed": True,
-                        "total_score": interview.total_score
+                        "next_question": next_question,
+                        "completed": False
                     })
                 
-                # If not complete, generate the next question
-                next_question = self._generate_next_question(interview, scoring_result)
-                
-                return Response({
-                    "score": scoring_result['overall_score'],
-                    "detailed_scores": scoring_result.get('detailed_scores', {}),
-                    "feedback": scoring_result.get('reason', ''),
-                    "next_question": next_question,
-                    "completed": False
-                })
-            
-            else:
-                # Handle cases where scoring API might fail
-                logger.error(f"Scoring failed for interview {interview_id}: {scoring_result.get('error', 'Unknown scoring error')}")
-                return Response({"error": "Failed to score the answer."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                else:
+                    logger.error(f"Scoring failed: {scoring_result}")
+                    return Response(
+                        {"error": "Failed to score the answer. Please try again."},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE
+                    )
+                    
+            except Exception as scoring_error:
+                logger.exception(f"Scoring failed: {str(scoring_error)}")
+                return Response(
+                    {"error": "Scoring service unavailable. Your answer has been saved."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE
+                )
                 
         except Exception as e:
-            logger.error(f"Answer submission error for interview {interview_id}: {e}")
-            return Response({"error": "An internal server error occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logger.exception(f"Answer submission error: {str(e)}")
+            return Response(
+                {"error": "An internal server error occurred. Please try again."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
     
-    def _generate_next_question(self, interview, scoring_result):
+    def _generate_next_question(self, interview, scoring_result, current_index):
         """Generate the next question based on performance"""
         try:
-            # Determine difficulty for next question based on performance
-            current_score = scoring_result.get('overall_score', 5)
-            previous_scores = list(Answer.objects.filter(
+            # Get previous scores
+            previous_answers = Answer.objects.filter(
                 question__interview=interview,
                 score__isnull=False
-            ).order_by('question__order').values_list('score', flat=True))
+            ).order_by('question__order')
             
-            # Adaptive difficulty logic
-            avg_recent = sum(previous_scores[-2:]) / 2 if len(previous_scores) >= 2 else current_score
-            if avg_recent >= 8:
-                difficulty = "hard"
-            elif avg_recent >= 5:
+            previous_scores = list(previous_answers.values_list('score', flat=True))
+            logger.debug(f"Previous scores: {previous_scores}")
+            
+            # Determine difficulty
+            if not previous_scores:
                 difficulty = "medium"
+                logger.debug("No previous scores, using medium difficulty")
             else:
-                difficulty = "easy"
+                # Calculate average of last 2-3 scores
+                num_recent = min(3, len(previous_scores))
+                recent_scores = previous_scores[-num_recent:]
+                avg_recent = sum(recent_scores) / len(recent_scores)
+                logger.debug(f"Recent scores avg: {avg_recent}")
+                
+                if avg_recent >= 8:
+                    difficulty = "hard"
+                elif avg_recent >= 5:
+                    difficulty = "medium"
+                else:
+                    difficulty = "easy"
+                
+                logger.info(f"Selected difficulty: {difficulty}")
 
-            previous_questions_text = list(interview.questions.values_list('text', flat=True))
+            # Get previous questions
+            previous_questions = list(
+                interview.questions.values_list('text', flat=True)
+            )
             
-            # Generate new question using the existing EnhancedQuestionGenerator
-            generator = EnhancedQuestionGenerator()
+            # Generate new question
+            generator = GroqQuestionGenerator()
             question_text = generator.generate_question(
                 job_description=interview.application.job_description,
                 difficulty=difficulty,
-                previous_questions=previous_questions_text,
+                previous_questions=previous_questions,
                 previous_scores=previous_scores
             )
             
-            # Create and save the new question in the database
-            order = interview.questions.count()
+            # Validate question
+            if not question_text or len(question_text) < 10:
+                raise ValueError("Generated question is invalid")
+                
+            # Create question object
+            order = current_index + 1
             question = Question.objects.create(
                 interview=interview,
                 text=question_text,
@@ -939,6 +968,7 @@ class SubmitAnswerView(APIView):
                 order=order,
                 is_predefined=False
             )
+            logger.info(f"Generated new question: {question_text[:50]}...")
             
             return {
                 "id": str(question.id),
@@ -948,12 +978,18 @@ class SubmitAnswerView(APIView):
             }
             
         except Exception as e:
-            logger.error(f"Question generation error for interview {interview.id}: {e}")
-            # Fallback question in case the generation service fails
-            order = interview.questions.count()
+            logger.exception(f"Question generation failed: {str(e)}")
+            
+            # Fallback question
+            order = current_index + 1
+            fallback_text = (
+                "Based on your previous answer, how would you approach a similar "
+                "problem in a more complex scenario?"
+            )
+            
             question = Question.objects.create(
                 interview=interview,
-                text="Tell me about a time you had to learn a new technology quickly. How did you approach it?",
+                text=fallback_text,
                 difficulty="medium",
                 order=order,
                 is_predefined=False
@@ -966,8 +1002,6 @@ class SubmitAnswerView(APIView):
                 "is_predefined": question.is_predefined
             }
 
-# NOTE: The InterviewResultView class that you provided is excellent and requires no changes.
-# It is assumed to be here.
 class InterviewResultView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     
