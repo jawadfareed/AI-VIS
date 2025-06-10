@@ -385,3 +385,41 @@ Traceback (most recent call last):
 AttributeError: 'NoneType' object has no attribute 'lower'
 Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
 Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview dd0a23c7-82dd-44f8-b51e-c6402b02e56e
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpg8qv1wni.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpg8qv1wni.wav'
+SubmitAnswerView started for interview dd0a23c7-82dd-44f8-b51e-c6402b02e56e
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp9f3pk4mk.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp9f3pk4mk.wav'
+SubmitAnswerView started for interview dd0a23c7-82dd-44f8-b51e-c6402b02e56e
+SubmitAnswerView started for interview dd0a23c7-82dd-44f8-b51e-c6402b02e56e
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp2xujbksc.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp2xujbksc.wav'
+SubmitAnswerView started for interview bb493866-917b-4e83-baba-181208e2b950
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
