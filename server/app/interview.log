@@ -87,3 +87,136 @@ Traceback (most recent call last):
   File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
     job_description=interview.application.job_description,
 AttributeError: 'Application' object has no attribute 'job_description'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpup6k_ro9.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpup6k_ro9.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpup6k_ro9.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpup6k_ro9.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpup6k_ro9.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpup6k_ro9.wav after 5 attempts
+SubmitAnswerView started for interview d96cae61-0483-40b4-b18d-c6f5dff752a3
+Created answer ID: 6
+Scoring failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmptc175_3t.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmptc175_3t.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmptc175_3t.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmptc175_3t.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmptc175_3t.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmptc175_3t.wav after 5 attempts
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_ccqrbis.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_ccqrbis.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_ccqrbis.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_ccqrbis.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_ccqrbis.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp_ccqrbis.wav after 5 attempts
+SubmitAnswerView started for interview 2292d566-1f1d-47df-906c-fc529e6f1f77
+Created answer ID: 7
+Scoring failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+SubmitAnswerView started for interview 2292d566-1f1d-47df-906c-fc529e6f1f77
+Created answer ID: 8
+Scoring failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1o6o3dsd.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1o6o3dsd.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1o6o3dsd.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1o6o3dsd.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1o6o3dsd.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp1o6o3dsd.wav after 5 attempts
+SubmitAnswerView started for interview a55c769b-e144-4653-b277-7a2aa61a6e1d
+Created answer ID: 9
+Scoring failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpkx1lffax.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpkx1lffax.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpdybt8ag1.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpdybt8ag1.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp9cce_o84.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp9cce_o84.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpv0tmy7jc.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpv0tmy7jc.wav'
+SubmitAnswerView started for interview 558b1c08-66c1-431a-9d91-893383133295
+Created answer ID: 10
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 694, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 558b1c08-66c1-431a-9d91-893383133295
+Created answer ID: 11
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 694, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 558b1c08-66c1-431a-9d91-893383133295
+Created answer ID: 12
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 541, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 558b1c08-66c1-431a-9d91-893383133295
+Created answer ID: 13
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 519, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+SubmitAnswerView started for interview 558b1c08-66c1-431a-9d91-893383133295
+Created answer ID: 14
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 489, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpaaiwkwpz.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpaaiwkwpz.wav'
+SubmitAnswerView started for interview 302fd117-cb13-4a60-9f30-c8e6a5f95a89
+Created answer ID: 15
+Could not analyze audio emotion: Audio model not loaded
+Could not analyze video emotion: Video model not loaded
+Answer media analysis complete. Audio Emotion: None, Video Emotion: None
+Scoring service failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 489, in post
+    job_description=interview.application.job_description, difficulty=current_question.difficulty
+AttributeError: 'Application' object has no attribute 'job_description'

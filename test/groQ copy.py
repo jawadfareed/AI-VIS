@@ -1,100 +1,52 @@
-import requests
-import json
-from typing import Optional
+import os
+from groq import Groq
 
 class GroqQuestionGenerator:
-    """A class to generate questions using the Groq API."""
+    """A class to generate and score questions using the Groq SDK."""
     
-    def __init__(self, api_key: str):
-        """
-        Initialize the Groq Question Generator.
-        
-        Args:
-            api_key: Groq API key.
-        """
-        self.api_key = api_key
-        if not self.api_key:
+    def __init__(self, api_key: str = None):
+        api_key = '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'
+        if not api_key:
             raise ValueError("Groq API key is required.")
         
-        self.api_url = "https://api.groq.com/openai/v1/chat/completions"
-        self.headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json"
-        }
-    
+        self.client = Groq(api_key=api_key)
+        self.model = "llama3-70b-8192"  # or update to latest available model
+
     def generate_question(self, topic: str, difficulty: str = "medium", question_type: str = "open-ended") -> str:
-        """
-        Generate a question on a specific topic.
-        
-        Args:
-            topic: The subject area for the question
-            difficulty: The difficulty level (easy, medium, hard)
-            question_type: Type of question (multiple-choice, open-ended, true-false)
-            
-        Returns:
-            A generated question as a string
-        """
         prompt = self._create_prompt(topic, difficulty, question_type)
-        
-        payload = {
-            "model": "llama3-70b-8192",  # You can change to other Groq models
-            "messages": [
+
+        chat_completion = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
                 {"role": "system", "content": "You are a helpful educational assistant that generates thoughtful questions."},
                 {"role": "user", "content": prompt}
             ],
-            "temperature": 0.7,
-            "max_tokens": 300
-        }
-        
-        try:
-            response = requests.post(self.api_url, headers=self.headers, json=payload)
-            response.raise_for_status()
-            
-            result = response.json()
-            question = result["choices"][0]["message"]["content"].strip()
-            return question
-            
-        except requests.exceptions.RequestException as e:
-            return f"Error generating question: {str(e)}"
-    
+            temperature=0.7,
+            max_tokens=300
+        )
+
+        return chat_completion.choices[0].message.content.strip()
+
     def _create_prompt(self, topic: str, difficulty: str, question_type: str) -> str:
-        """Create a prompt for the Groq API based on parameters."""
-        return f"""
-        Generate a {difficulty} {question_type} question about {topic}.
-        
-        The question should be:
-        - Clear and concise
-        - Thought-provoking
-        - Appropriate for {difficulty} difficulty level
-        - Formatted as a {question_type} question
-        
-        Return only the question itself without any additional text or explanations.
-        """
+        return (
+            f"Generate a {difficulty} {question_type} question about {topic}.\n"
+            f"The question should be:\n"
+            f"- Clear and concise\n"
+            f"- Thought-provoking\n"
+            f"- Appropriate for {difficulty} difficulty level\n"
+            f"- Formatted as a {question_type} question\n\n"
+            f"Return only the question itself without any additional text or explanations."
+        )
 
     def generate_quiz(self, topic: str, num_questions: int = 5, varying_difficulty: bool = True) -> list:
-        """
-        Generate a quiz with multiple questions on a topic.
-        
-        Args:
-            topic: The subject area for the questions
-            num_questions: Number of questions to generate
-            varying_difficulty: Whether to vary difficulty levels
-            
-        Returns:
-            A list of generated questions
-        """
         difficulties = ["easy", "medium", "hard"]
         question_types = ["multiple-choice", "open-ended", "true-false"]
-        
+
         quiz = []
         for i in range(num_questions):
-            if varying_difficulty:
-                difficulty = difficulties[i % len(difficulties)]
-                q_type = question_types[i % len(question_types)]
-            else:
-                difficulty = "medium"
-                q_type = "open-ended"
-                
+            difficulty = difficulties[i % len(difficulties)] if varying_difficulty else "medium"
+            q_type = question_types[i % len(question_types)] if varying_difficulty else "open-ended"
+
             question = self.generate_question(topic, difficulty, q_type)
             quiz.append({
                 "question_number": i + 1,
@@ -102,30 +54,47 @@ class GroqQuestionGenerator:
                 "difficulty": difficulty,
                 "type": q_type
             })
-            
+
         return quiz
+
+    def score_answer(self, question: str, answer: str) -> float:
+        scoring_prompt = (
+            f"Evaluate the relevance and correctness of the following answer to the given question.\n\n"
+            f"Question: {question}\n"
+            f"Answer: {answer}\n\n"
+            f"Provide a score between 0 and 10 (10 being highly relevant and correct). "
+            f"Respond only with the number, no explanation."
+        )
+
+        chat_completion = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": "You are an expert evaluator that scores answers to questions."},
+                {"role": "user", "content": scoring_prompt}
+            ],
+            temperature=0,
+            max_tokens=10
+        )
+
+        raw_score = chat_completion.choices[0].message.content.strip()
+        try:
+            return float(raw_score)
+        except ValueError:
+            print(f"Invalid score received: {raw_score}")
+            return -1.0
 
 
 # Example usage
 if __name__ == "__main__":
-    # Directly provide your API key here
-    API_KEY = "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"  # Replace with your actual Groq API key
-    
-    generator = GroqQuestionGenerator(api_key=API_KEY)
-    
-    # Generate a single question
-    question = generator.generate_question(
-        topic="machine learning", 
-        difficulty="hard",
-        question_type="open-ended"
-    )
+    generator = GroqQuestionGenerator()  # Reads from GROQ_API_KEY env var
+
+    # Generate a question
+    question = generator.generate_question("quantum computing", "hard", "open-ended")
     print("Generated Question:", question)
-    
-    # Generate a quiz
-    print("\nGenerating...")
-    quiz = generator.generate_quiz(topic="Python programming", num_questions=3)
-    
-    # Print the quiz
-    for q in quiz:
-        print(f"\nQuestion {q['question_number']} ({q['difficulty']}, {q['type']}):")
-        print(q['question'])
+
+    # Sample answer
+    answer = "Quantum computing uses quantum bits to perform computations much faster than classical computers for specific tasks."
+
+    # Score the answer
+    score = generator.score_answer(question, answer)
+    print("Answer Score:", score)
