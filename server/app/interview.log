@@ -56,3 +56,34 @@ Traceback (most recent call last):
   File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
     job_description=interview.application.job_description,
 AttributeError: 'Application' object has no attribute 'job_description'
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpb7woxwzf.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpb7woxwzf.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpb7woxwzf.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpb7woxwzf.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpb7woxwzf.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpb7woxwzf.wav after 5 attempts
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpq_81yb6d.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpq_81yb6d.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpq_81yb6d.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpq_81yb6d.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpq_81yb6d.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpq_81yb6d.wav after 5 attempts
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpraa4infi.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpraa4infi.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpraa4infi.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpraa4infi.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpraa4infi.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpraa4infi.wav after 5 attempts
+File removal attempt 1 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpi4_lcdli.wav'
+File removal attempt 2 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpi4_lcdli.wav'
+File removal attempt 3 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpi4_lcdli.wav'
+File removal attempt 4 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpi4_lcdli.wav'
+File removal attempt 5 failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpi4_lcdli.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpi4_lcdli.wav after 5 attempts
+SubmitAnswerView started for interview 0004e3d4-0e70-4597-8204-4a88841193de
+Created answer ID: 5
+Scoring failed: 'Application' object has no attribute 'job_description'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 822, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
