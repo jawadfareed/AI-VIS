@@ -40,6 +40,7 @@ AZURE_SPEECH_REGION = 'eastus'
 speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_SPEECH_REGION)
 # # Azure Speech Services
 
+DEBUG = True
 
 # Groq API Configuration
 GROQ_API_KEY = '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'

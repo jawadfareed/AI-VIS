@@ -259,3 +259,129 @@ Traceback (most recent call last):
   File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
     job_desc = interview.application.job_description
 AttributeError: 'Application' object has no attribute 'job_description'
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp30a7g1e1.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp30a7g1e1.wav'
+Unexpected error during answer submission
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 209, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp9w6rqapw.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp9w6rqapw.wav'
+[SubmitAnswer] Received submission for interview_id=b15159a2-0fe0-4ce8-b34d-2ba4f6310d7b
+Processing audio file for emotion analysis
+Processing video frame for emotion analysis
+Scoring answer using Groq
+SubmitAnswerView crashed
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 218, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+[SubmitAnswer] Received submission for interview_id=b15159a2-0fe0-4ce8-b34d-2ba4f6310d7b
+Processing audio file for emotion analysis
+Processing video frame for emotion analysis
+Scoring answer using Groq
+SubmitAnswerView crashed: Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 218, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+
+[SubmitAnswer] Received submission for interview_id=b15159a2-0fe0-4ce8-b34d-2ba4f6310d7b
+Processing audio file for emotion analysis
+Processing video frame for emotion analysis
+Scoring answer using Groq
+SubmitAnswerView crashed: Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 218, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+
+[SubmitAnswer] Received submission for interview_id=b15159a2-0fe0-4ce8-b34d-2ba4f6310d7b
+Processing audio file for emotion analysis
+Processing video frame for emotion analysis
+Scoring answer using Groq
+SubmitAnswerView crashed: Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 218, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+File removal failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpu40l0ihn.wav'
+SubmitAnswerView started for interview 7f55855d-9e8e-4da6-9d3e-bddef9763a35
+SubmitAnswerView failed
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 188, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to load audio models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Failed to load video models: [Errno 2] Unable to synchronously open file (unable to open file: name = 'fer_cnn.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+SubmitAnswerView started for interview 7f55855d-9e8e-4da6-9d3e-bddef9763a35
+Answer text: Hello, how are you? My name is I am 16 year old.
+Question index: 0
+Files: <MultiValueDict: {'answer_audio': [<InMemoryUploadedFile: answer.webm (audio/webm)>], 'video_frame': [<InMemoryUploadedFile: frame.jpg (image/jpeg)>]}>
+Groq scoring failed
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 208, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Next question generation failed
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 239, in post
+    context = f"{interview.application.job_title}. {interview.application.job_description}"
+AttributeError: 'Application' object has no attribute 'job_title'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Emotion model loading failed: [Errno 2] No such file or directory: 'SER.pt'
+Emotion model loading failed: [Errno 2] No such file or directory: 'SER.pt'
+Audio emotion prediction failed: 'NoneType' object has no attribute 'predict'
+SubmitAnswerView error
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 263, in post
+    answer.audio_score = emotion_to_score(emotion)
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 143, in emotion_to_score
+    return scores.get(emotion.lower(), 5)
+AttributeError: 'NoneType' object has no attribute 'lower'
+Audio emotion prediction failed: 'NoneType' object has no attribute 'predict'
+SubmitAnswerView error
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 263, in post
+    answer.audio_score = emotion_to_score(emotion)
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 143, in emotion_to_score
+    return scores.get(emotion.lower(), 5)
+AttributeError: 'NoneType' object has no attribute 'lower'
+Audio emotion prediction failed: 'NoneType' object has no attribute 'predict'
+SubmitAnswerView error
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 263, in post
+    answer.audio_score = emotion_to_score(emotion)
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 143, in emotion_to_score
+    return scores.get(emotion.lower(), 5)
+AttributeError: 'NoneType' object has no attribute 'lower'
+File removal failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpoua48_ry.wav'
+File removal failed: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpabvwaeup.wav'
+Audio emotion prediction failed: 'NoneType' object has no attribute 'predict'
+SubmitAnswerView error
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 263, in post
+    answer.audio_score = emotion_to_score(emotion)
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 143, in emotion_to_score
+    return scores.get(emotion.lower(), 5)
+AttributeError: 'NoneType' object has no attribute 'lower'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'

@@ -195,12 +195,12 @@ export function AIInterview() {
           "Invalid interview initialization response from server."
         );
       }
-      // await playAudio(
-      //   `Hello ${user?.name}` +
-      //     `Welcome to your interview at ${appData.job_details.company_name} ` +
-      //     `for the ${appData.job_details.title} position. ` +
-      //     `We will start with the first question.`
-      // );
+      await playAudio(
+        `Hello ${user?.name}` +
+          `Welcome to your interview at ${appData.job_details.company_name} ` +
+          `for the ${appData.job_details.title} position. ` +
+          `We will start with the first question.`
+      );
       setInterviewId(response.data.interview_id);
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
