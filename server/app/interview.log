@@ -920,3 +920,56 @@ Could not remove C:\Users\muham\AppData\Local\Temp\tmp91ggb64z.wav: [WinError 32
 Could not remove C:\Users\muham\AppData\Local\Temp\tmphegx68bh.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmphegx68bh.wav'
 SubmitAnswerView started for interview e896d872-b802-4b16-ba58-a4be300939fd
 Loaded Llama-3.1-8B for question generation.
+Could not remove C:\Users\muham\AppData\Local\Temp\tmph5wx8mq4.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmph5wx8mq4.wav'
+SubmitAnswerView started for interview e896d872-b802-4b16-ba58-a4be300939fd
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpgq7wq2d7.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpgq7wq2d7.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp8dbfbvv9.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp8dbfbvv9.wav'
+SubmitAnswerView started for interview e896d872-b802-4b16-ba58-a4be300939fd
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+SubmitAnswer for 8ade3349-d68b-4df3-b841-e21b786477ef
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Error in SubmitAnswerView: 'Application' object has no attribute 'job_details'
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 385, in post
+    scr    = scorer.score_answer(
+AttributeError: 'Application' object has no attribute 'job_details'
+SubmitAnswerView started for interview 8ade3349-d68b-4df3-b841-e21b786477ef
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+SubmitAnswerView started for interview 8ade3349-d68b-4df3-b841-e21b786477ef
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview 8ade3349-d68b-4df3-b841-e21b786477ef
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Groq scoring failed: Error code: 400 - {'error': {'message': "Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': '{\n   "overall_score": 2,\n   "detailed_scores": {\n      "problem_solving": 1,\n      "technical": 1,\n      "code_quality": 1"\n   },\n   "strengths": [],\n   "weaknesses": ["inability to answer technical questions", "lack of technical knowledge"],\n   "suggestions": ["review technical fundamentals", "practice coding"],\n   "reason": "The candidate failed to answer any technical questions correctly, showing a significant gap in their technical skills."\n}'}}
+SubmitAnswerView started for interview f9f26cc5-ac64-4217-91e8-c9f8f689b8d1
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+SubmitAnswerView started for interview f9f26cc5-ac64-4217-91e8-c9f8f689b8d1
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'audio_model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'model.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
