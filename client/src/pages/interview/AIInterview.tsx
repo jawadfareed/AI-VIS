@@ -195,12 +195,12 @@ export function AIInterview() {
           "Invalid interview initialization response from server."
         );
       }
-      await playAudio(
-        `Hello ${user?.name}` +
-          `Welcome to your interview at ${appData.job_details.company_name} ` +
-          `for the ${appData.job_details.title} position. ` +
-          `We will start with the first question.`
-      );
+      // await playAudio(
+      //   `Hello ${user?.name}` +
+      //     `Welcome to your interview at ${appData.job_details.company_name} ` +
+      //     `for the ${appData.job_details.title} position. ` +
+      //     `We will start with the first question.`
+      // );
       setInterviewId(response.data.interview_id);
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
@@ -506,7 +506,7 @@ export function AIInterview() {
               if (blob) {
                 formData.append("video_frame", blob, "frame.jpg");
               }
-              sendFormData(formData); 
+              sendFormData(formData);
             },
             "image/jpeg",
             0.8
@@ -627,9 +627,10 @@ export function AIInterview() {
 
   const showWarning = !audioEnabled || !cameraEnabled;
 
+  const TOTAL_QUESTIONS = 12;
   const calculateProgress = () => {
     if (questions.length === 0) return 0;
-    return (currentQuestionIndex / 15) * 100;
+    return (currentQuestionIndex / TOTAL_QUESTIONS) * 100;
   };
 
   const currentDisplayedQuestion = questions[currentQuestionIndex];
@@ -697,7 +698,7 @@ export function AIInterview() {
                   <div className="my-4">
                     <div className="mb-2 flex justify-between text-xs text-gray-500">
                       <span>Question 1</span>
-                      <span>Question 15</span>
+                      <span>12 Questions</span>
                     </div>
                     <Progress
                       value={0}

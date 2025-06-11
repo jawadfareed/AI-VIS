@@ -14,16 +14,8 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 
 def generate_questions(job_role: str, num_questions: int = 5) -> list:
-    """
-    Generate technical interview questions using Llama-3.1-8B
-    Args:
-        job_role: Target job role (e.g., "Python developer")
-        num_questions: Number of questions to generate
-    Returns:
-        List of generated questions
-    """
     prompt = f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-    You are a technical interviewer. Generate {num_questions} specific interview questions for a {job_role}.
+    You are a technical interviewer. Generate a specific interview questions for a {job_role}.
     Return ONLY the numbered questions with no additional commentary.<|eot_id|>
     <|start_header_id|>assistant<|end_header_id|>
     1. """
