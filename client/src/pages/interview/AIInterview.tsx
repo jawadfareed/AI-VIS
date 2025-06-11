@@ -1224,7 +1224,7 @@ export function AIInterview() {
                     className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm sm:text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                     onClick={() => {
                       setConfirmExit(false);
-                      navigate("/dashboard");
+                      navigate("/complete");
                     }}
                   >
                     Exit Interview

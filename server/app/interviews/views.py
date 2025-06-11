@@ -22,7 +22,7 @@ from django.utils import timezone
 import time
 import re
 from django.db import models
-from rest_framework.parsers   import MultiPartParser, FormParser, FileUploadParser
+from rest_framework.parsers import MultiPartParser, FormParser, FileUploadParser
 from groq import Groq, APIError, APITimeoutError
 from pydub import AudioSegment
 import tensorflow as tf
@@ -30,6 +30,9 @@ import librosa
 import numpy as np
 import pickle
 import cv2
+from transformers import AutoTokenizer, AutoModelForCausalLM
+from huggingface_hub import login
+import torch
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +42,9 @@ MODELS = {
     "audio_emotion": None,
     "label_encoder": None,
     "video_emotion": None,
-    "face_cascade": None
+    "face_cascade": None,
+    "llama_model": None,
+    "llama_tokenizer": None
 }
 
 def load_emotion_models():
@@ -67,8 +72,28 @@ def load_emotion_models():
         except Exception as e:
             logger.error(f"Could not load video emotion model: {e}")
 
+def load_llama_model():
+    """Load Llama3 model and tokenizer"""
+    if MODELS["llama_model"] is None or MODELS["llama_tokenizer"] is None:
+        try:
+            # Login to Hugging Face
+            login(token=settings.HUGGINGFACE_TOKEN)
+            
+            model_id = "meta-llama/Llama-3.1-8B"
+            MODELS["llama_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
+            MODELS["llama_model"] = AutoModelForCausalLM.from_pretrained(
+                model_id,
+                torch_dtype=torch.float16,
+                device_map="auto",
+                attn_implementation="sdpa"
+            )
+            logger.info("Successfully loaded Llama3 model and tokenizer.")
+        except Exception as e:
+            logger.error(f"Could not load Llama3 model: {e}")
+
 # Load models at Django startup
 load_emotion_models()
+load_llama_model()
 
 def extract_audio_feature(data, sr, **kwargs):
     """
@@ -220,44 +245,118 @@ class EnhancedGroqScorer:
         }
 
 
-class GroqQuestionGenerator:
+class LlamaQuestionGenerator:
     """
-    Generates questions using the Groq SDK, loading the API key from Django settings.
+    Generates questions using Hugging Face Llama3 model with difficulty-based prompts.
     """
     def __init__(self):
-        # This line reads the key from settings.py.
-        if not settings.GROQ_API_KEY:
-            raise ValueError("GROQ_API_KEY is not set in settings.py")
-        self.client = Groq(api_key=settings.GROQ_API_KEY)
-        self.model = "llama3-70b-8192"
+        if MODELS["llama_model"] is None or MODELS["llama_tokenizer"] is None:
+            load_llama_model()
+        self.model = MODELS["llama_model"]
+        self.tokenizer = MODELS["llama_tokenizer"]
 
-    def generate_question(self, job_description, difficulty, previous_questions, **kwargs):
-        previous_qs_str = "\n- ".join(previous_questions[-3:])
-        prompt = f"""
-        You are an expert technical interviewer. Generate the next question in JSON format.
-        Job Context: {job_description[:1000]}
-        Difficulty: {difficulty}
-        Previously Asked Questions (do not repeat): - {previous_qs_str}
-        Respond with a single key "question".
-        """
+    def get_difficulty_prompt(self, difficulty, job_title, job_description, previous_questions):
+        """Generate difficulty-specific prompts"""
+        previous_qs_str = "\n- ".join(previous_questions[-3:]) if previous_questions else "None"
+        
+        base_context = f"""Job Title: {job_title}
+Job Description: {job_description[:800]}
+Previously Asked Questions: {previous_qs_str}"""
+
+        if difficulty == "easy":
+            return f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+You are a technical interviewer conducting an entry-level interview. Generate 1 basic interview question for the following job that focuses on fundamental concepts, basic experience, or general knowledge. The question should be accessible to someone with minimal experience.
+
+{base_context}
+
+Generate a single question that:
+- Tests basic understanding of the role
+- Is suitable for entry-level candidates
+- Focuses on fundamental concepts
+- Avoids complex technical scenarios
+
+Return ONLY the question with no additional text.<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""
+
+        elif difficulty == "medium":
+            return f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+You are a technical interviewer conducting an intermediate-level interview. Generate 1 moderately challenging interview question for the following job that requires practical experience and problem-solving skills.
+
+{base_context}
+
+Generate a single question that:
+- Tests practical application of skills
+- Requires some professional experience
+- Involves problem-solving scenarios
+- Is appropriate for mid-level candidates
+
+Return ONLY the question with no additional text.<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""
+
+        else:  # hard
+            return f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+You are a technical interviewer conducting an advanced-level interview. Generate 1 challenging interview question for the following job that requires deep expertise, complex problem-solving, and senior-level thinking.
+
+{base_context}
+
+Generate a single question that:
+- Tests advanced technical knowledge
+- Requires senior-level expertise
+- Involves complex scenarios or architecture decisions
+- Challenges experienced professionals
+- May include system design or leadership aspects
+
+Return ONLY the question with no additional text.<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>"""
+
+    def generate_question(self, job_title, job_description, difficulty, previous_questions, **kwargs):
+        """Generate a single question using Llama3 based on difficulty level"""
         try:
-            chat_completion = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": "You are an expert interviewer. Respond in JSON."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0.8, max_tokens=200, response_format={"type": "json_object"}
+            prompt = self.get_difficulty_prompt(difficulty, job_title, job_description, previous_questions)
+            
+            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
+            
+            outputs = self.model.generate(
+                **inputs,
+                max_new_tokens=200,
+                temperature=0.7,
+                top_p=0.9,
+                do_sample=True,
+                num_return_sequences=1,
+                pad_token_id=self.tokenizer.eos_token_id,
+                eos_token_id=self.tokenizer.eos_token_id
             )
-            content = chat_completion.choices[0].message.content
-            return json.loads(content).get("question", self._generate_fallback_question(difficulty))
-        except (APIError, APITimeoutError, json.JSONDecodeError, KeyError) as e:
-            logger.error(f"Groq API error during question generation: {e}")
+            
+            generated_text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
+            
+            # Extract the question from the generated text
+            # Remove the prompt part and get only the generated question
+            question_start = generated_text.find("<|start_header_id|>assistant<|end_header_id|>")
+            if question_start != -1:
+                question = generated_text[question_start + len("<|start_header_id|>assistant<|end_header_id|>"):].strip()
+            else:
+                question = generated_text.split(prompt)[-1].strip()
+            
+            # Clean up the question
+            question = question.split('\n')[0].strip()
+            if not question or len(question) < 10:
+                return self._generate_fallback_question(difficulty)
+                
+            return question
+            
+        except Exception as e:
+            logger.error(f"Llama3 question generation failed: {e}")
             return self._generate_fallback_question(difficulty)
 
     def _generate_fallback_question(self, difficulty):
-        templates = {"medium": "Describe a challenging technical problem you recently solved."}
-        return templates.get(difficulty, templates["medium"])
+        """Fallback questions when Llama3 generation fails"""
+        fallback_questions = {
+            "easy": "Tell me about your experience with the technologies mentioned in this job description.",
+            "medium": "Describe a challenging technical problem you solved and your approach to solving it.",
+            "hard": "How would you design and implement a scalable solution for a high-traffic application in your domain?"
+        }
+        return fallback_questions.get(difficulty, fallback_questions["medium"])
+
 
 class EnhancedSpeechService:
     def __init__(self):
@@ -506,8 +605,12 @@ class SubmitAnswerView(APIView):
                 interview.save()
                 return Response({"score": answer.score, "completed": True})
 
-            # Generate next question
-            next_q_data = self._generate_next_question(interview, scoring_result, question_index)
+            # Generate next question using Llama3 (starting from question 3)
+            if question_index >= 2:  # After first two predefined questions
+                next_q_data = self._generate_next_question_llama(interview, scoring_result, question_index)
+            else:
+                # For the first AI-generated question (question 3), start with easy difficulty
+                next_q_data = self._generate_first_ai_question(interview, question_index)
 
             return Response({
                 "score": answer.score,
@@ -520,14 +623,19 @@ class SubmitAnswerView(APIView):
             logger.exception("Unhandled error during answer submission")
             return Response({"error": "Unexpected error. Please contact support."}, status=500)
 
-    def _generate_next_question(self, interview, scoring_result, question_index):
+    def _generate_first_ai_question(self, interview, question_index):
+        """Generate the first AI question (question 3) with easy difficulty"""
         try:
-            generator = GroqQuestionGenerator()
+            generator = LlamaQuestionGenerator()
             previous_qs = list(interview.questions.order_by("order").values_list("text", flat=True))
-            difficulty = self._adjust_difficulty(scoring_result.get("overall_score", 5))
+            
+            # First AI question starts with easy difficulty
+            difficulty = "easy"
+            job_title = getattr(interview.application, 'job_title', 'Software Developer')
             job_desc = interview.application.job_description
 
             next_question_text = generator.generate_question(
+                job_title=job_title,
                 job_description=job_desc,
                 difficulty=difficulty,
                 previous_questions=previous_qs
@@ -546,13 +654,51 @@ class SubmitAnswerView(APIView):
             }
 
         except Exception as e:
-            logger.exception("Failed to generate next question")
+            logger.exception("Failed to generate first AI question")
+            return {
+                "text": "Tell me about your experience with the main technologies required for this role.",
+                "difficulty": "easy"
+            }
+
+    def _generate_next_question_llama(self, interview, scoring_result, question_index):
+        """Generate next question using Llama3 based on previous answer score"""
+        try:
+            generator = LlamaQuestionGenerator()
+            previous_qs = list(interview.questions.order_by("order").values_list("text", flat=True))
+            
+            # Adjust difficulty based on the score of the previous answer
+            difficulty = self._adjust_difficulty(scoring_result.get("overall_score", 5))
+            job_title = getattr(interview.application, 'job_title', 'Software Developer')
+            job_desc = interview.application.job_description
+
+            next_question_text = generator.generate_question(
+                job_title=job_title,
+                job_description=job_desc,
+                difficulty=difficulty,
+                previous_questions=previous_qs
+            )
+
+            new_question = Question.objects.create(
+                interview=interview,
+                text=next_question_text,
+                difficulty=difficulty,
+                is_predefined=False,
+                order=question_index + 1
+            )
+            return {
+                "text": new_question.text,
+                "difficulty": new_question.difficulty
+            }
+
+        except Exception as e:
+            logger.exception("Failed to generate next question with Llama3")
             return {
                 "text": "Describe a time when you had to learn something quickly for a project.",
                 "difficulty": "medium"
             }
 
     def _adjust_difficulty(self, score):
+        """Adjust difficulty based on the score from Groq"""
         if score >= 8:
             return "hard"
         elif score >= 5:

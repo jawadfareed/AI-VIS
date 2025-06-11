@@ -423,3 +423,77 @@ Traceback (most recent call last):
   File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
     job_desc = interview.application.job_description
 AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpxxar0luf.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpxxar0luf.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpm49edg3u.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpm49edg3u.wav'
+Audio emotion load error: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion load error: [Errno 2] No such file or directory: 'emotiondetector.json'
+Audio emotion load error: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion load error: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpnjnjfp1f.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpnjnjfp1f.wav'
+SubmitAnswerView started for interview 306d556c-cdf7-4b55-93cb-ea26f314f243
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpk3tcqg7q.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpk3tcqg7q.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpf0wmqj5g.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpf0wmqj5g.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp4ztf16b6.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp4ztf16b6.wav'
+SubmitAnswerView started for interview 306d556c-cdf7-4b55-93cb-ea26f314f243
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 482, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Failed to generate next question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 528, in _generate_next_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpwxsup7pr.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpwxsup7pr.wav'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp8ns4ew1g.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp8ns4ew1g.wav'
+SubmitAnswerView started for interview 501326b8-790e-4f6b-a907-64067f9dcddf
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 581, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Failed to generate first AI question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 635, in _generate_first_ai_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmpz652g1f_.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmpz652g1f_.wav'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp1d5n856h.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp1d5n856h.wav'
+SubmitAnswerView started for interview 66bbb82f-bd1f-4466-8b4d-8c4f36a598ca
+Groq scoring failed. Using fallback scoring.
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 581, in post
+    job_description=interview.application.job_description,
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Failed to generate first AI question
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 635, in _generate_first_ai_question
+    job_desc = interview.application.job_description
+AttributeError: 'Application' object has no attribute 'job_description'
+Could not remove C:\Users\muham\AppData\Local\Temp\tmp_jqc4oep.wav: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\muham\\AppData\\Local\\Temp\\tmp_jqc4oep.wav'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
+Could not load audio emotion model: [Errno 2] Unable to synchronously open file (unable to open file: name = 'SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Could not load video emotion model: [Errno 2] No such file or directory: 'emotiondetector.json'
+Could not load Llama3 model: 'Settings' object has no attribute 'HUGGINGFACE_TOKEN'
