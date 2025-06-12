@@ -213,7 +213,6 @@ export function AIInterview() {
       setCurrentQuestionIndex(0);
 
       await initializeMediaStream();
-
       if (fetchedQuestions.length > 0) {
         await playQuestionAudio(fetchedQuestions[0].text);
       } else {
@@ -698,7 +697,9 @@ export function AIInterview() {
                   <div className="my-4">
                     <div className="mb-2 flex justify-between text-xs text-gray-500">
                       <span>Question 1</span>
-                      <span>12 Questions</span>
+                      <span className="text-xs sm:text-sm font-medium">
+                        {TOTAL_QUESTIONS} Questions +{" "}
+                      </span>
                     </div>
                     <Progress
                       value={0}
@@ -811,9 +812,8 @@ export function AIInterview() {
 
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="bg-blue-50 px-2 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs sm:text-sm text-blue-700 font-medium border border-blue-100">
-                    Question {currentQuestionIndex + 1}/15
+                    Question {currentQuestionIndex + 1}/{TOTAL_QUESTIONS}
                   </div>
-
                   <button
                     onClick={() => setConfirmExit(true)}
                     className="flex items-center px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-md transition-all"
@@ -1102,7 +1102,6 @@ export function AIInterview() {
                         }
                         rows={5}
                       />
-
                       <button
                         onClick={
                           isRecording

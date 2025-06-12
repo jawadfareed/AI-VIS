@@ -8,7 +8,7 @@ import numpy as np
 import librosa
 from pydub import AudioSegment
 import tensorflow as tf
-from keras.preprocessing.image import load_img, img_to_array
+from tensorflow.keras.utils import load_img, img_to_array
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
@@ -58,11 +58,11 @@ VIDEO_LABELS = {
 }
 
 
-def load_llama_model():
+def load_llm_model():
     """Load Llama3 model & tokenizer once."""
     if MODELS["llama_model"] is None or MODELS["llama_tokenizer"] is None:
         login(token=settings.HF_TOKEN)
-        model_id = "meta-llama/Llama-3.1-8B"
+        model_id = "valhalla/t5-small-qa-qg-hl"
         MODELS["llama_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
         MODELS["llama_model"]     = AutoModelForCausalLM.from_pretrained(
             model_id,
@@ -78,7 +78,7 @@ def predict_audio_emotion(audio_file):
     try:
         # Load model once
         if MODELS["audio_emotion"] is None:
-            MODELS["audio_emotion"] = tf.keras.models.load_model("audio_model.h5")
+            MODELS["audio_emotion"] = tf.keras.models.load_model("server\models\SER\SER.h5")
             logger.info("Loaded audio emotion model from audio_model.h5")
 
         # write upload to temp webm
@@ -134,7 +134,7 @@ def predict_video_emotion(video_frame_file):
 
         # load model once
         if MODELS["video_emotion"] is None:
-            MODELS["video_emotion"] = tf.keras.models.load_model("model.h5")
+            MODELS["video_emotion"] = tf.keras.models.load_model("server\models\FER\emotiondetector.h5")
             logger.info("Loaded video emotion model from model.h5")
 
         x = preprocess_image(img_path)
@@ -194,10 +194,10 @@ class EnhancedGroqScorer:
             }
 
 
-class LlamaQuestionGenerator:
+class LLMQuestionGenerator:
     """Generate one question with Llama-3.1-8B, fallback on error."""
     def __init__(self):
-        load_llama_model()
+        load_llm_model()
         self.tokenizer = MODELS["llama_tokenizer"]
         self.model     = MODELS["llama_model"]
 
@@ -211,11 +211,15 @@ class LlamaQuestionGenerator:
         )
         try:
             inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
-            out    = self.model.generate(
-                **inputs, max_new_tokens=200,
-                temperature=0.7, top_p=0.9, do_sample=True,
+            out = self.model.generate(
+                **inputs,
+                max_new_tokens=200,
+                temperature=0.7,
+                top_p=0.9,
+                do_sample=True,
                 pad_token_id=self.tokenizer.eos_token_id,
-                eos_token_id=self.tokenizer.eos_token_id
+                eos_token_id=self.tokenizer.eos_token_id,
+                legacy=False       
             )
             text = self.tokenizer.decode(out[0], skip_special_tokens=True)
             for line in text.splitlines():
@@ -436,7 +440,7 @@ class SubmitAnswerView(APIView):
                 is_first_ai = (question_index == PREDEF_COUNT - 1)
                 diff = "easy" if is_first_ai else self._adjust_difficulty(answer.score)
 
-                gen = LlamaQuestionGenerator()
+                gen = LLMQuestionGenerator()
                 prev_texts = list(
                     interview.questions
                     .order_by("order")
