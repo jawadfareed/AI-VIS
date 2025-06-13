@@ -7,11 +7,19 @@ import pickle
 import numpy as np
 import librosa
 from pydub import AudioSegment
+
+# 0 = all logs, 1 = filter out INFO, 2 = filter out INFO & WARNING, 3 = filter out INFO/WARNING/ERROR
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
+# disable oneDNN custom ops if you want to force TensorFlow to use its default kernels
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+
 import tensorflow as tf
 from tensorflow.keras.utils import load_img, img_to_array
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
+import cv2
 
 import azure.cognitiveservices.speech as speechsdk
 from azure.cognitiveservices.speech import SpeechConfig, SpeechSynthesizer
@@ -38,9 +46,10 @@ logger = logging.getLogger(__name__)
 MODELS = {
     "audio_emotion": None,
     "label_encoder": None,
-    "video_emotion": None,
-    "llama_model": None,
-    "llama_tokenizer": None
+    "face_emotion_model": None,
+    "face_label_encoder": None,
+    "llm_model": None,
+    "llm_tokenizer": None
 }
 
 # Audio-emotion constants
@@ -61,11 +70,11 @@ VIDEO_LABELS = {
 
 def load_llm_model():
     """Load Llama3 model & tokenizer once."""
-    if MODELS["llama_model"] is None or MODELS["llama_tokenizer"] is None:
+    if MODELS["llm_model"] is None or MODELS["llm_tokenizer"] is None:
         login(token=settings.HF_TOKEN)
         model_id = "meta-llama/Llama-3.1-8B"
-        MODELS["llama_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
-        MODELS["llama_model"]     = AutoModelForCausalLM.from_pretrained(
+        MODELS["llm_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
+        MODELS["llm_model"]     = AutoModelForCausalLM.from_pretrained(
             model_id,
             torch_dtype=torch.float16,
             device_map="auto",
@@ -142,39 +151,74 @@ def predict_audio_emotion(uploaded_file):
         logger.error(f"Audio emotion prediction failed: {e}")
         return None, 0.0
 
-def preprocess_image(image_path, target_size=(48, 48)):
-    """Load & preprocess image for video-emotion model."""
-    img = load_img(image_path, color_mode="grayscale", target_size=target_size)
-    arr = img_to_array(img).astype("float32") / 255.0
-    if arr.ndim == 3 and arr.shape[2] != 1:
-        arr = arr[..., :1]
-    return np.expand_dims(arr, axis=0)
+
+def load_facial_model():
+    """Lazy-load the FER model and its label encoder, with file checks."""
+    if MODELS["face_emotion_model"] is None:
+        # build paths
+        model_path = os.path.join(settings.BASE_DIR, "models", "FER", "emotiondetector.h5")
+        enc_path   = os.path.join(settings.BASE_DIR, "models", "FER", "label_encoder.pkl")
+
+        # 1) existence
+        if not os.path.isfile(model_path):
+            raise FileNotFoundError(f"No FER model found at {model_path}")
+        if not os.path.isfile(enc_path):
+            raise FileNotFoundError(f"No label-encoder found at {enc_path}")
+
+        # 2) non-empty
+        if os.path.getsize(enc_path) == 0:
+            raise ValueError(f"Label-encoder pickle at {enc_path} is empty — re‐export it from your training script")
+
+        # 3) load
+        MODELS["face_emotion_model"] = tf.keras.models.load_model(model_path)
+        with open(enc_path, "rb") as f:
+            MODELS["face_label_encoder"] = pickle.load(f)
+
+        logger.info("✅ Loaded FER.h5 & label_encoder.pkl")
 
 
-def predict_video_emotion(video_frame_file):
-    """Predict emotion from a single frame image via model.h5."""
+def predict_facial_emotion(video_frame_file):
+    """
+    Predict emotion from a single uploaded frame image
+    using your FER.h5 + label_encoder.pkl.
+    """
     try:
-        # save upload
-        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf_img:
+        load_facial_model()
+        model       = MODELS["face_emotion_model"]
+        label_enc   = MODELS["face_label_encoder"]
+        target_size = (48, 48)
+
+        # 1) write incoming upload to a temp JPEG
+        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
             for chunk in video_frame_file.chunks():
-                tf_img.write(chunk)
-            img_path = tf_img.name
+                tmp.write(chunk)
+            img_path = tmp.name
 
-        # load model once
-        if MODELS["video_emotion"] is None:
-            MODELS["video_emotion"] = tf.keras.models.load_model("server\models\FER\emotiondetector.h5")
-            logger.info("Loaded video emotion model from model.h5")
-
-        x = preprocess_image(img_path)
-        preds = MODELS["video_emotion"].predict(x)[0]
-        idx = int(np.argmax(preds))
+        # 2) Read via OpenCV (so we can detect / crop if you wish)
+        img = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
         os.remove(img_path)
-        return VIDEO_LABELS.get(idx, f"Class_{idx}"), float(preds[idx])
+
+        # (optional) run a face detector to crop the face box here…
+        # e.g.
+        # faces = face_cascade.detectMultiScale(img, ...)
+        # if faces: x,y,w,h = faces[0]; img = img[y:y+h, x:x+w]
+
+        # 3) Resize & normalize
+        img = cv2.resize(img, target_size)
+        img = img.astype("float32") / 255.0
+        img = np.expand_dims(img, axis=(0, -1))  # shape (1,48,48,1)
+
+        # 4) Predict
+        preds = model.predict(img)[0]
+        idx   = int(np.argmax(preds))
+        label = label_enc.inverse_transform([idx])[0]
+        conf  = float(preds[idx])
+
+        return label, conf
 
     except Exception as e:
-        logger.error(f"Video emotion prediction failed: {e}")
-        return None, None
-
+        logger.error(f"Facial emotion prediction failed: {e}")
+        return None, 0.0
 
 SCORE_MAP = {
     "neutral": 9,
@@ -227,13 +271,46 @@ class GroqAnswerScorer:
             # use a plain ASCII hyphen here so the Windows console won't choke
             logger.error(f"Groq answer-scoring failed ({e}), falling back to 5.0")
             return 5.0
+        
+class GroqQuestionGenerator:
+    """Generate interview questions using Groq LLaMA model."""
+    def __init__(self):
+        if not settings.GROQ_API_KEY:
+            raise ValueError("GROQ_API_KEY not set")
+        self.client = Groq(api_key=settings.GROQ_API_KEY)
+        self.model  = "llama3-70b-8192"
+
+    def generate_question(self, job_title: str, job_description: str, difficulty: str, previous_questions=None) -> str:
+        prompt = (
+            f"You are a technical interviewer for the role of '{job_title}'.\n"
+            f"Job Description: {job_description[:300]}\n"
+            f"Difficulty: {difficulty.capitalize()}\n\n"
+            f"Generate one clear and concise technical interview question for this role. "
+            f"Do not repeat previous questions if any.\n"
+            "Return only the question, do not include numbering or greetings."
+        )
+        logger.info("Question generation is about to start")
+        try:
+            chat_completion = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": "You are a helpful assistant that creates interview questions."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.7,
+                max_tokens=100
+            )
+            return chat_completion.choices[0].message.content.strip()
+        except Exception as e:
+            logger.error(f"Groq question generation failed: {e}")
+            return "Describe a challenge you’ve faced in a previous role and how you handled it."
 
 class LLMQuestionGenerator:
     """Generate one question with Llama-3.1-8B, fallback on error."""
     def __init__(self):
         load_llm_model()
-        self.tokenizer = MODELS["llama_tokenizer"]
-        self.model     = MODELS["llama_model"]
+        self.tokenizer = MODELS["llm_tokenizer"]
+        self.model     = MODELS["llm_model"]
 
     def generate_question(self, job_title, job_description, difficulty, previous_questions):
         prompt = (
@@ -339,7 +416,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response({
             "interview_id": str(interview.id),
             "questions": serializer.data,
-            "total_questions": 12,
+            "total_questions": 4,
             "current_question": 0
         }, status=201)
 
@@ -419,19 +496,25 @@ class SubmitAnswerView(APIView):
                 # 1) score it from the raw upload blob
                 label, conf = predict_audio_emotion(audio_file)
                 answer.audio_score = emotion_to_score(label)
-                logger.info(f"{answer.audio_score}")
+                logger.info(f"audio score {answer.audio_score}")
                 # 2) now save the actual file in your Answer.audio field
                 answer.audio.save(f"audio_{answer.id}.webm", audio_file)
 
             if video_frame:
-                # answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
-                # emo_label, _ = predict_video_emotion(answer.video_frame)
-                # answer.video_score = emotion_to_score(emo_label)
-                answer.video_score = 5.0  # Placeholder, replace with actual logic
+                # 1) score before saving
+                label, conf = predict_facial_emotion(video_frame)
+                if label:
+                    answer.video_score = emotion_to_score(label)
+                    logger.info(f"Facial emotion: {label} (score: {answer.video_score})")
+                else:
+                    answer.video_score = 0.0
+                    logger.info(f"Facial emotion (score: {answer.video_score})")
+
+                # 2) now save the frame on disk
+                answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
                 
             answer.save()
 
-            # 5) Score with Groq
             # 5) Score answer with simple GroqAnswerScorer → single float
             answer_scorer = GroqAnswerScorer()
             try:
@@ -453,7 +536,7 @@ class SubmitAnswerView(APIView):
             interview.questions_completed = all_ans.count()
 
             # 7) Completion check (12 questions: indexes 0–11)
-            if question_index >= 11:
+            if question_index >= 3:
                 interview.status   = "completed"
                 interview.end_time = timezone.now()
                 interview.save()
@@ -466,25 +549,22 @@ class SubmitAnswerView(APIView):
                 nxt = interview.questions.get(order=question_index + 1)
                 next_data = {"text": nxt.text, "difficulty": nxt.difficulty}
             else:
-                # AI‐generated question
+                # AI‐generated question via Groq
                 is_first_ai = (question_index == PREDEF_COUNT - 1)
                 diff = "easy" if is_first_ai else self._adjust_difficulty(answer.score)
 
-                gen = LLMQuestionGenerator()
-                prev_texts = list(
-                    interview.questions
-                             .order_by("order")
-                             .values_list("text", flat=True)
-                )
+                gen = GroqQuestionGenerator()
                 try:
                     txt = gen.generate_question(
                         job_title=job_title,
                         job_description=job_desc,
                         difficulty=diff,
-                        previous_questions=prev_texts
+                        previous_questions=[
+                            q.text for q in interview.questions.order_by("order")
+                        ]
                     )
                 except Exception:
-                    logger.exception("Llama3 generation failed, using fallback")
+                    logger.exception("Groq question generation failed, falling back")
                     fallback_map = {
                         "easy":   "Tell me about your experience with the main technologies required for this role.",
                         "medium": "Describe a challenging technical problem you solved and your approach.",

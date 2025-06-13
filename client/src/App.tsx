@@ -116,7 +116,14 @@ function App() {
             </PrivateRoute>
           }
         />
-        <Route path="/complete" element={<InterviewProgress />} />
+        <Route
+          path="/interview-result/:interviewId"
+          element={
+            <PrivateRoute allowedRoles={["candidate"]}>
+              <InterviewProgress />
+            </PrivateRoute>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
 
         <Route path="/jobs/:jobId/apply" element={<JobApplicationPage />} />

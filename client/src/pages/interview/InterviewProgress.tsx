@@ -37,55 +37,61 @@ import { Button } from "../../components/ui/Button";
 import toast from "react-hot-toast";
 import { useAuthStore } from "../../store/authStore";
 
+interface QuestionData {
+  question: string;
+  answer: string;
+  score: number; 
+  audio_score: number; 
+  video_score: number; 
+}
+
 interface ResultData {
-  scores: {
-    content: number[];
-    voice: number[];
-    facial: number[];
-  };
-  finalScore: number;
+  questions_data: QuestionData[];
+  total_score: number; // this is your finalScore
 }
 
 const COLORS = ["#4338CA", "#8B5CF6", "#3B82F6"];
 const BAR_COLORS = ["#4F46E5", "#10B981", "#F59E0B"];
 
 const dummyResults: ResultData = {
-  scores: {
-    content: Array(12).fill(70),
-    voice: Array(12).fill(65),
-    facial: Array(12).fill(75),
-  },
-  finalScore: 70,
+  total_score: 70,
+  questions_data: Array(12)
+    .fill(null)
+    .map((_, i) => ({
+      question: `Dummy Q${i + 1}`,
+      answer: "This is a placeholder answer.",
+      score: 70,
+      audio_score: 65,
+      video_score: 75,
+    })),
 };
 
 export function InterviewProgress() {
   const { interviewId } = useParams();
   const { user } = useAuthStore((state) => state);
   const navigate = useNavigate();
-  const [results, setResults] = useState<ResultData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [userFeedback, setUserFeedback] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [results, setResults] = useState<ResultData | null>(null);
 
   useEffect(() => {
     const fetchResults = async () => {
       try {
-        const response = await fetch(`/api/interviews/${interviewId}/results`);
-        if (!response.ok) throw new Error("Failed to fetch results");
-        const data: ResultData = await response.json();
-        setResults(data || dummyResults);
-      } catch (error: any) {
-        console.error("Error fetching results:", error);
-        setError("Error fetching results. Displaying dummy results.");
-        setResults(dummyResults);
+        const res = await fetch(`/interviews/result/${interviewId}`);
+        if (!res.ok) throw new Error();
+        const data: ResultData = await res.json();
+        setResults(data);
+      } catch {
+        toast.error("Couldn’t load real results — showing dummy.");
+        setResults(dummyResults as any);
       } finally {
         setIsLoading(false);
       }
     };
-
     fetchResults();
   }, [interviewId]);
 
@@ -130,33 +136,26 @@ export function InterviewProgress() {
       </div>
     );
   }
-
-  const finalResults = results || dummyResults;
-  const chartData = finalResults.scores.content.map((content, index) => ({
-    question: `Q${index + 1}`,
-    content,
-    voice: finalResults.scores.voice[index],
-    facial: finalResults.scores.facial[index],
+  const chartData = (results?.questions_data || []).map((qd, i) => ({
+    question: `Q${i + 1}`,
+    content: qd.score,
+    voice: qd.audio_score,
+    facial: qd.video_score,
   }));
 
+  const N = chartData.length || 1;
   const pieData = [
     {
       name: "Content",
-      value:
-        finalResults.scores.content.reduce((a, b) => a + b, 0) /
-        finalResults.scores.content.length,
+      value: chartData.reduce((sum, d) => sum + d.content, 0) / N,
     },
     {
       name: "Voice",
-      value:
-        finalResults.scores.voice.reduce((a, b) => a + b, 0) /
-        finalResults.scores.voice.length,
+      value: chartData.reduce((sum, d) => sum + d.voice, 0) / N,
     },
     {
       name: "Facial",
-      value:
-        finalResults.scores.facial.reduce((a, b) => a + b, 0) /
-        finalResults.scores.facial.length,
+      value: chartData.reduce((sum, d) => sum + d.facial, 0) / N,
     },
   ];
 
@@ -180,7 +179,7 @@ export function InterviewProgress() {
     return { label: "Needs Improvement", color: "text-red-600" };
   };
 
-  const scoreGrade = getScoreGrade(Math.round(finalResults.finalScore));
+  const scoreGrade = getScoreGrade(Math.round(results?.total_score || 0));
 
   const getPieChartGradient = (index: number) => {
     const gradients = [
@@ -360,7 +359,7 @@ export function InterviewProgress() {
                           dominantBaseline="middle"
                           className="text-2xl font-bold fill-indigo-600"
                         >
-                          {Math.round(finalResults.finalScore)}%
+                          {Math.round(results?.total_score || 0)}%
                         </text>
                         <text
                           x="50%"
@@ -572,7 +571,7 @@ export function InterviewProgress() {
                   Question-by-Question Analysis
                 </h2>
                 <div className="bg-indigo-50 px-4 py-2 rounded-full text-sm font-medium text-indigo-700">
-                  Performance Score: {Math.round(finalResults.finalScore)}%
+                  Performance Score: {Math.round(results?.total_score || 0)}%
                 </div>
               </div>
               <div className="h-96">
@@ -716,35 +715,22 @@ export function InterviewProgress() {
                   Top Performing Questions
                 </h2>
                 <div className="space-y-5">
-                  {[3, 7, 11].map((qNum) => (
-                    <div
-                      key={qNum}
-                      className="p-5 bg-emerald-50 rounded-2xl border border-emerald-100 hover:shadow-md transition-shadow duration-300"
-                    >
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="font-semibold text-gray-800 text-lg">
-                          Question {qNum + 1}
-                        </span>
-                        <div className="bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-full text-sm">
-                          {chartData[qNum].content}%
+                  {[3, 7, 11].map((qNum) => {
+                    const qd = results!.questions_data[qNum];
+                    return (
+                      <div key={qNum}>
+                        <span>Question {qNum + 1}</span>
+                        <p className="mt-2 text-gray-700">{qd.question}</p>
+                        <div className="mt-3 text-sm text-indigo-700">
+                          <strong>Your Answer:</strong> {qd.answer}
+                        </div>
+                        <div className="mt-2 flex items-center text-emerald-700 text-sm">
+                          <CheckCircle className="h-4 w-4 mr-1.5" />
+                          <span>Score: {qd.score}%</span>
                         </div>
                       </div>
-                      <p className="text-gray-700">
-                        {qNum === 3 &&
-                          "Describe a challenging project and how you overcame obstacles."}
-                        {qNum === 7 &&
-                          "What frameworks have you used for building scalable applications?"}
-                        {qNum === 11 &&
-                          "How do you approach debugging complex issues?"}
-                      </p>
-                      <div className="mt-3 flex items-center text-emerald-700 text-sm">
-                        <CheckCircle className="h-4 w-4 mr-1.5" />
-                        <span>
-                          Strong, detailed response with clear examples
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

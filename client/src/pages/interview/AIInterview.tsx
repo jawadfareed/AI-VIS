@@ -396,7 +396,7 @@ export function AIInterview() {
 
     // Reset state for the new recording
     setRecordedChunks([]);
-    setAnswer("");
+    // setAnswer("");
     setMediaRecorder(recorder);
 
     recorder.start();
@@ -453,7 +453,9 @@ export function AIInterview() {
       const transcribedText = sttResponse.data?.text || "";
 
       // 6) Update state with the result
-      setAnswer(transcribedText);
+      setAnswer((prev) =>
+        prev ? prev + " " + transcribedText : transcribedText
+      );
       setCanEditAnswer(true);
 
       // 7) If empty, prompt the user to type instead
@@ -626,7 +628,7 @@ export function AIInterview() {
 
   const showWarning = !audioEnabled || !cameraEnabled;
 
-  const TOTAL_QUESTIONS = 12;
+  const TOTAL_QUESTIONS = 4;
   const calculateProgress = () => {
     if (questions.length === 0) return 0;
     return (currentQuestionIndex / TOTAL_QUESTIONS) * 100;
@@ -1224,7 +1226,7 @@ export function AIInterview() {
                     className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm sm:text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                     onClick={() => {
                       setConfirmExit(false);
-                      navigate("/complete");
+                      navigate(`/interview-result/${interviewId}`);
                     }}
                   >
                     Exit Interview
