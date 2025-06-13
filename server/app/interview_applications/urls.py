@@ -9,7 +9,7 @@ from .views import (
     ApplicationDeleteView,
     CheckEligibilityView,
     ScheduleInterviewView,
-    UserApplicationsView,
+    ApplicationsByUserIDView,
 )
 
 app_name = 'applications'
@@ -17,7 +17,7 @@ app_name = 'applications'
 urlpatterns = [
     path('create/', ApplicationCreateView.as_view(), name='create_application'),
     path('', ApplicationListView.as_view(), name='application_list'),
-    path('user/', UserApplicationsView.as_view(), name='user_applications'),
+    path('user/<int:user_id>/', ApplicationsByUserIDView.as_view(), name='user_applications_by_id'),
     path('<uuid:pk>/', ApplicationDetailView.as_view(), name='application_detail'),
     path('<uuid:pk>/update/', ApplicationUpdateView.as_view(), name='application_update'),
     path('<uuid:pk>/delete/', ApplicationDeleteView.as_view(), name='application_delete'),

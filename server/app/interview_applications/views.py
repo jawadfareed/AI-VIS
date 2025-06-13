@@ -14,6 +14,10 @@ from jobs.models import Job
 from .cv_analyzer import CVAnalyzer  
 from .matching import SkillMatcher  
 import logging
+from rest_framework.generics import ListAPIView
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 logger = logging.getLogger(__name__)
 
@@ -222,13 +226,13 @@ class ScheduleInterviewView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-class UserApplicationsView(generics.ListAPIView):
-    """View to list all applications for the current user (redundant with ApplicationListView but included for completeness)"""
+class ApplicationsByUserIDView(ListAPIView):
     serializer_class = ApplicationSerializer
-    permission_classes = [IsAuthenticated]
-    
+    permission_classes = [AllowAny]
+
     def get_queryset(self):
-        return Application.objects.filter(user=self.request.user)
+        user_id = self.kwargs.get("user_id")
+        return Application.objects.filter(user__id=user_id)
     
 class AllApplicationsView(generics.ListAPIView):
     serializer_class = ApplicationSerializer

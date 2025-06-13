@@ -424,20 +424,25 @@ export function JobApplicationPage() {
       formData.append("interview_date", date);
       formData.append("interview_time", time);
 
-      await api.post("/applications/schedule-interview/", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      toast.success(
-        `Interview scheduled for ${new Date(
-          date
-        ).toLocaleDateString()} at ${time}`
+      const response = await api.post<Application>(
+        "/applications/schedule-interview/",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
       );
-      navigate(`/candidate/${user?.id}/dashboard`);
+
+      if (response.data?.id) {
+        toast.success(
+          `Interview scheduled for ${new Date(
+            date
+          ).toLocaleDateString()} at ${time}`
+        );
+        navigate(`/candidate/${user?.id}/dashboard`);
+      }
     } catch (error: any) {
       toast.error(error.response?.data?.error || "Scheduling failed");
     } finally {
       setIsProcessing(false);
+      setShowInterviewOptions(false);
     }
   };
 
