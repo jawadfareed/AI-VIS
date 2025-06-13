@@ -3,7 +3,7 @@ import os
 import json
 import tempfile
 from io import BytesIO
-
+import pickle
 import numpy as np
 import librosa
 from pydub import AudioSegment
@@ -37,6 +37,7 @@ logger = logging.getLogger(__name__)
 # In-memory caches
 MODELS = {
     "audio_emotion": None,
+    "label_encoder": None,
     "video_emotion": None,
     "llama_model": None,
     "llama_tokenizer": None
@@ -62,7 +63,7 @@ def load_llm_model():
     """Load Llama3 model & tokenizer once."""
     if MODELS["llama_model"] is None or MODELS["llama_tokenizer"] is None:
         login(token=settings.HF_TOKEN)
-        model_id = "valhalla/t5-small-qa-qg-hl"
+        model_id = "meta-llama/Llama-3.1-8B"
         MODELS["llama_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
         MODELS["llama_model"]     = AutoModelForCausalLM.from_pretrained(
             model_id,
@@ -72,47 +73,74 @@ def load_llm_model():
         )
         logger.info("Loaded Llama-3.1-8B for question generation.")
 
+def extract_feature(data, sr, mfcc=True, chroma=False, mel=False):
+    """
+    exactly the same helper you used in your notebook to build X.npy
+    returns a 1-D numpy array of features
+    """
+    features = np.array([])
+    if mfcc:
+        mfccs = librosa.feature.mfcc(y=data, sr=sr, n_mfcc=N_MFCC)
+        mfccs = np.mean(mfccs.T, axis=0)
+        features = np.hstack((features, mfccs))
+    # if you trained with chroma or mel, re-add those here exactly as in your Run.ipynb
+    return features
 
-def predict_audio_emotion(audio_file):
-    """Predict emotion from audio using audio_model.h5 + MFCCs."""
+
+def predict_audio_emotion(uploaded_file):
+    """
+    Predict emotion from incoming .webm using your SER.h5 + label_encoder.pkl.
+    """
     try:
-        # Load model once
+        # 1) lazy-load the model & encoder once
         if MODELS["audio_emotion"] is None:
-            MODELS["audio_emotion"] = tf.keras.models.load_model("server\models\SER\SER.h5")
-            logger.info("Loaded audio emotion model from audio_model.h5")
+            ser_path = os.path.join(settings.BASE_DIR,
+                                    "models","SER","SER.h5")
+            enc_path = os.path.join(settings.BASE_DIR,
+                                    "models","SER","label_encoder.pkl")
+            MODELS["audio_emotion"] = tf.keras.models.load_model(ser_path)
+            with open(enc_path, "rb") as f:
+                MODELS["label_encoder"] = pickle.load(f)
+            logger.info("✅ Loaded SER.h5 & label_encoder.pkl")
 
-        # write upload to temp webm
-        with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as tf_webm:
-            for chunk in audio_file.chunks():
-                tf_webm.write(chunk)
-            webm_path = tf_webm.name
+        model = MODELS["audio_emotion"]
+        expected_len = model.input_shape[1]  # e.g. 2816
 
-        # convert to wav
+        # —2) write upload to .webm & convert to wav—
+        with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as tmp:
+            for chunk in uploaded_file.chunks():
+                tmp.write(chunk)
+            webm_path = tmp.name
+
         audio = AudioSegment.from_file(webm_path)
         os.remove(webm_path)
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf_wav:
-            wav_path = tf_wav.name
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            wav_path = tmp.name
             audio.export(wav_path, format="wav")
 
-        # load, extract MFCC
+        # —3) load + compute MFCC matrix—
         y, sr = librosa.load(wav_path, sr=TARGET_SR)
         os.remove(wav_path)
-        mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC)
-        if mfcc.shape[1] < MAX_PAD_LEN:
-            pad = MAX_PAD_LEN - mfcc.shape[1]
-            mfcc = np.pad(mfcc, ((0, 0), (0, pad)), mode="constant")
-        else:
-            mfcc = mfcc[:, :MAX_PAD_LEN]
-        x = mfcc[np.newaxis, ..., np.newaxis]
+        mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC)  # shape: (40, T)
 
-        preds = MODELS["audio_emotion"].predict(x)[0]
-        idx = int(np.argmax(preds))
-        return AUDIO_LABELS.get(idx, f"Class_{idx}"), float(preds[idx])
+        # —4) flatten & pad/truncate to expected length—
+        flat = mfcc.flatten()  # length = 40 * T
+        if flat.size < expected_len:
+            flat = np.pad(flat, (0, expected_len - flat.size), mode="constant")
+        else:
+            flat = flat[:expected_len]
+
+        # —5) reshape into (1, expected_len, 1) & predict—
+        x = flat.reshape(1, expected_len, 1).astype("float32")
+        preds = model.predict(x)[0]
+        idx   = int(np.argmax(preds))
+        label = MODELS["label_encoder"].inverse_transform([idx])[0]
+        conf  = float(preds[idx])
+        return label, conf
 
     except Exception as e:
         logger.error(f"Audio emotion prediction failed: {e}")
-        return None, None
-
+        return None, 0.0
 
 def preprocess_image(image_path, target_size=(48, 48)):
     """Load & preprocess image for video-emotion model."""
@@ -148,51 +176,57 @@ def predict_video_emotion(video_frame_file):
         return None, None
 
 
+SCORE_MAP = {
+    "neutral": 9,
+    "calm":    10,
+    "happy":   10,
+    "surprise":7,
+    "sad":     5,
+    "fear":    4,
+    "angry":   6,
+    "disgust": 5
+}
+
 def emotion_to_score(label):
-    """Map emotion label → numeric score 0–10."""
-    score_map = {
-        "Happy": 9, "Neutral": 8, "Surprise": 7,
-        "Sad": 4, "Fear": 3, "Angry": 2, "Disgust": 1, "Calm": 8
-    }
-    return score_map.get(label, 5)
+    return SCORE_MAP.get(label.lower(), 5)
 
-
-class EnhancedGroqScorer:
-    """Invoke Groq to score answer; fallback on error."""
+class GroqAnswerScorer:
+    """Very simple Groq‐based answer scorer: returns a float 0–10."""
     def __init__(self):
         if not settings.GROQ_API_KEY:
             raise ValueError("GROQ_API_KEY not set")
         self.client = Groq(api_key=settings.GROQ_API_KEY)
         self.model  = "llama3-70b-8192"
 
-    def score_answer(self, question, answer, job_description, difficulty):
-        prompt = (
-            f"You are an expert technical interviewer. Evaluate strictly in JSON.\n"
-            f"Job: {job_description[:300]}\nQ: {question}\nA: {answer}\n"
-            "Return keys: overall_score, detailed_scores, strengths, weaknesses, suggestions, reason."
+    def score_answer(self, question: str, answer: str) -> float:
+        scoring_prompt = (
+            "Evaluate the relevance and correctness of the following answer to the given question.\n\n"
+            f"Question: {question}\n"
+            f"Answer: {answer}\n\n"
+            "Provide a score between 0 and 10 (10 being highly relevant and correct). "
+            "Respond only with the number, no explanation."
         )
+
         try:
-            res = self.client.chat.completions.create(
+            chat_completion = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are a fair technical hiring expert."},
-                    {"role": "user",   "content": prompt}
+                    {"role": "system", "content": "You are an expert evaluator that scores answers to questions."},
+                    {"role": "user",   "content": scoring_prompt}
                 ],
-                temperature=0.3,
-                max_tokens=1024,
-                response_format={"type": "json_object"}
+                temperature=0.0,
+                max_tokens=5
             )
-            return json.loads(res.choices[0].message.content)
-        except (APIError, APITimeoutError, json.JSONDecodeError) as e:
-            logger.error(f"Groq scoring failed: {e}")
-            score = 5 if len(answer.split()) > 10 else 2
-            return {
-                "overall_score": score,
-                "detailed_scores": dict.fromkeys(
-                    ["relevance","completeness","clarity","technical_depth"], score),
-                "strengths": [], "weaknesses": [], "suggestions": [], "reason": "fallback"
-            }
-
+            raw = chat_completion.choices[0].message.content.strip()
+            logger.info(f"Groq scoring result: {raw!r}")  # log the raw string
+            return float(raw)
+        except ValueError:
+            logger.error(f"Invalid score received from Groq: {raw!r}, defaulting to 5.0")
+            return 5.0
+        except Exception as e:
+            # use a plain ASCII hyphen here so the Windows console won't choke
+            logger.error(f"Groq answer-scoring failed ({e}), falling back to 5.0")
+            return 5.0
 
 class LLMQuestionGenerator:
     """Generate one question with Llama-3.1-8B, fallback on error."""
@@ -211,15 +245,11 @@ class LLMQuestionGenerator:
         )
         try:
             inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
-            out = self.model.generate(
-                **inputs,
-                max_new_tokens=200,
-                temperature=0.7,
-                top_p=0.9,
-                do_sample=True,
+            out    = self.model.generate(
+                **inputs, max_new_tokens=200,
+                temperature=0.7, top_p=0.9, do_sample=True,
                 pad_token_id=self.tokenizer.eos_token_id,
-                eos_token_id=self.tokenizer.eos_token_id,
-                legacy=False       
+                eos_token_id=self.tokenizer.eos_token_id
             )
             text = self.tokenizer.decode(out[0], skip_special_tokens=True)
             for line in text.splitlines():
@@ -376,42 +406,42 @@ class SubmitAnswerView(APIView):
                     status=status.HTTP_404_NOT_FOUND
                 )
 
+            job_title = interview.application.job.title
+            job_desc  = interview.application.job.description
+
             # 3) Create Answer record
             answer = Answer.objects.create(
                 question=current_q,
                 text=answer_text
             )
 
-            # 4) Save media and compute emotion scores
             if audio_file:
+                # 1) score it from the raw upload blob
+                label, conf = predict_audio_emotion(audio_file)
+                answer.audio_score = emotion_to_score(label)
+                logger.info(f"{answer.audio_score}")
+                # 2) now save the actual file in your Answer.audio field
                 answer.audio.save(f"audio_{answer.id}.webm", audio_file)
-                emo_label, _ = predict_audio_emotion(answer.audio)
-                answer.audio_score = emotion_to_score(emo_label)
 
             if video_frame:
-                answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
-                emo_label, _ = predict_video_emotion(answer.video_frame)
-                answer.video_score = emotion_to_score(emo_label)
-
+                # answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
+                # emo_label, _ = predict_video_emotion(answer.video_frame)
+                # answer.video_score = emotion_to_score(emo_label)
+                answer.video_score = 5.0  # Placeholder, replace with actual logic
+                
             answer.save()
 
             # 5) Score with Groq
-            scorer   = EnhancedGroqScorer()
-            jd       = getattr(interview.application, "job_details", {}) or {}
-            job_desc = jd.get("description", "")
+            # 5) Score answer with simple GroqAnswerScorer → single float
+            answer_scorer = GroqAnswerScorer()
             try:
-                scoring = scorer.score_answer(
-                    question        = current_q.text,
-                    answer          = answer_text,
-                    job_description = job_desc,
-                    difficulty      = current_q.difficulty
+                numeric_score = answer_scorer.score_answer(
+                    question = current_q.text,
+                    answer   = answer_text
                 )
             except Exception:
-                logger.exception("Groq scoring failed, using fallback")
-                scoring = scorer._fallback_scoring(answer_text)
-
-            answer.score    = scoring.get("overall_score", 0)
-            answer.feedback = json.dumps(scoring)
+                numeric_score = 5.0
+            answer.score = numeric_score
             answer.save()
 
             # 6) Update Interview aggregates
@@ -432,26 +462,26 @@ class SubmitAnswerView(APIView):
             # 8) Determine next question
             PREDEF_COUNT = 2
             if question_index < PREDEF_COUNT - 1:
-                # Still have predefined questions left
+                # still have a predefined question
                 nxt = interview.questions.get(order=question_index + 1)
                 next_data = {"text": nxt.text, "difficulty": nxt.difficulty}
             else:
-                # AI-driven questions
+                # AI‐generated question
                 is_first_ai = (question_index == PREDEF_COUNT - 1)
                 diff = "easy" if is_first_ai else self._adjust_difficulty(answer.score)
 
                 gen = LLMQuestionGenerator()
                 prev_texts = list(
                     interview.questions
-                    .order_by("order")
-                    .values_list("text", flat=True)
+                             .order_by("order")
+                             .values_list("text", flat=True)
                 )
                 try:
                     txt = gen.generate_question(
-                        job_title          = jd.get("title", ""),
-                        job_description    = job_desc,
-                        difficulty         = diff,
-                        previous_questions = prev_texts
+                        job_title=job_title,
+                        job_description=job_desc,
+                        difficulty=diff,
+                        previous_questions=prev_texts
                     )
                 except Exception:
                     logger.exception("Llama3 generation failed, using fallback")
@@ -460,18 +490,18 @@ class SubmitAnswerView(APIView):
                         "medium": "Describe a challenging technical problem you solved and your approach.",
                         "hard":   "How would you design a scalable solution for a high-traffic application?"
                     }
-                    txt = fallback_map.get(diff, fallback_map["easy"])
+                    txt = fallback_map[diff]
 
                 q = Question.objects.create(
-                    interview     = interview,
-                    text          = txt,
-                    difficulty    = diff,
-                    is_predefined = False,
-                    order         = question_index + 1
+                    interview=interview,
+                    text=txt,
+                    difficulty=diff,
+                    is_predefined=False,
+                    order=question_index + 1
                 )
                 next_data = {"text": q.text, "difficulty": q.difficulty}
 
-            # 9) Save and respond
+            # 9) Persist and respond
             interview.status = "in_progress"
             interview.save()
             return Response({
@@ -481,16 +511,12 @@ class SubmitAnswerView(APIView):
             })
 
         except Interview.DoesNotExist:
-            return Response(
-                {"error": "Interview not found"},
-                status=status.HTTP_404_NOT_FOUND
-            )
+            return Response({"error": "Interview not found"},
+                            status=status.HTTP_404_NOT_FOUND)
         except Exception:
             logger.exception("Unhandled error in SubmitAnswerView")
-            return Response(
-                {"error": "Internal server error"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+            return Response({"error": "Internal server error"},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def _adjust_difficulty(self, score: float) -> str:
         if score >= 8:

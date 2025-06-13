@@ -1,0 +1,112 @@
+SubmitAnswerView started for interview 0e19b45a-60a4-4d85-a78b-ce321d53809d
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'server\models\SER\SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Video emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'server\models\FER\emotiondetector.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+SubmitAnswerView started for interview 0e19b45a-60a4-4d85-a78b-ce321d53809d
+Unhandled error in SubmitAnswerView
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 445, in post
+    gen = LLMQuestionGenerator()
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 200, in __init__
+    load_llm_model()
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 67, in load_llm_model
+    MODELS["llama_model"]     = AutoModelForCausalLM.from_pretrained(
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\auto_factory.py", line 576, in from_pretrained
+    raise ValueError(
+ValueError: Unrecognized configuration class <class 'transformers.models.t5.configuration_t5.T5Config'> for this kind of AutoModel: AutoModelForCausalLM.
+Model type should be one of AriaTextConfig, BambaConfig, BartConfig, BertConfig, BertGenerationConfig, BigBirdConfig, BigBirdPegasusConfig, BioGptConfig, BlenderbotConfig, BlenderbotSmallConfig, BloomConfig, CamembertConfig, LlamaConfig, CodeGenConfig, CohereConfig, Cohere2Config, CpmAntConfig, CTRLConfig, Data2VecTextConfig, DbrxConfig, DiffLlamaConfig, ElectraConfig, Emu3Config, ErnieConfig, FalconConfig, FalconMambaConfig, FuyuConfig, GemmaConfig, Gemma2Config, Gemma3Config, Gemma3TextConfig, GitConfig, GlmConfig, GotOcr2Config, GPT2Config, GPT2Config, GPTBigCodeConfig, GPTNeoConfig, GPTNeoXConfig, GPTNeoXJapaneseConfig, GPTJConfig, GraniteConfig, GraniteMoeConfig, GraniteMoeSharedConfig, HeliumConfig, JambaConfig, JetMoeConfig, LlamaConfig, MambaConfig, Mamba2Config, MarianConfig, MBartConfig, MegaConfig, MegatronBertConfig, MistralConfig, MixtralConfig, MllamaConfig, MoshiConfig, MptConfig, MusicgenConfig, MusicgenMelodyConfig, MvpConfig, NemotronConfig, OlmoConfig, Olmo2Config, OlmoeConfig, OpenLlamaConfig, OpenAIGPTConfig, OPTConfig, PegasusConfig, PersimmonConfig, PhiConfig, Phi3Config, PhimoeConfig, PLBartConfig, ProphetNetConfig, QDQBertConfig, Qwen2Config, Qwen2MoeConfig, RecurrentGemmaConfig, ReformerConfig, RemBertConfig, RobertaConfig, RobertaPreLayerNormConfig, RoCBertConfig, RoFormerConfig, RwkvConfig, Speech2Text2Config, StableLmConfig, Starcoder2Config, TransfoXLConfig, TrOCRConfig, WhisperConfig, XGLMConfig, XLMConfig, XLMProphetNetConfig, XLMRobertaConfig, XLMRobertaXLConfig, XLNetConfig, XmodConfig, ZambaConfig, Zamba2Config.
+SubmitAnswerView started for interview 0e19b45a-60a4-4d85-a78b-ce321d53809d
+ChatCompletion(id='chatcmpl-c02b26c3-ef31-4294-9cb7-b53a26786054', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n   "overall_score": 0,\n   "detailed_scores": {\n      "communication": 0,\n      "problem_solving": 0,\n      "teamwork": 0,\n      "motivation": 0\n   },\n   "strengths": [],\n   "weaknesses": ["Lack of motivation", "Unwillingness to learn"],\n   "reason": "The candidate failed to demonstrate any interest in the position or the company, and instead made a statement that raises concerns about their attitude and motivation."\n}', role='assistant', executed_tools=None, function_call=None, reasoning=None, tool_calls=None))], created=1749752540, model='llama3-70b-8192', object='chat.completion', system_fingerprint='fp_dd4ae1c591', usage=CompletionUsage(completion_tokens=110, prompt_tokens=91, total_tokens=201, completion_time=0.314285714, prompt_time=0.002792671, queue_time=0.21968658600000002, total_time=0.317078385), usage_breakdown=None, x_groq={'id': 'req_01jxjp1vcje4jtg6qpzbw0z1r3'})
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview fd7f7af4-b2f5-454d-b2f8-02e8f27af08f
+SubmitAnswerView started for interview fd7f7af4-b2f5-454d-b2f8-02e8f27af08f
+Groq scoring result: '0'
+Loaded Llama-3.1-8B for question generation.
+Llama3 generation failed, using fallback
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 444, in post
+    job_title          = jd.get("title", ""),
+NameError: name 'jd' is not defined
+SubmitAnswerView started for interview 73510114-6db2-4bea-984a-e5198edc60dc
+Groq scoring result: '10'
+SubmitAnswerView started for interview 73510114-6db2-4bea-984a-e5198edc60dc
+Groq scoring result: '10'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview c0ff5dcc-3098-44b0-95a7-02074b0eff96
+Groq scoring result: '8'
+SubmitAnswerView started for interview ba40d30f-9899-4226-8662-bd65e4638e96
+Audio emotion prediction failed: Could not find SER.h5 at C:\Users\muham\OneDrive\Desktop\AI-VIS\models\SER\SER.h5
+Groq scoring result: '8'
+SubmitAnswerView started for interview ba40d30f-9899-4226-8662-bd65e4638e96
+Audio emotion prediction failed: Exception encountered when calling Sequential.call().
+
+[1mInput 0 of layer "conv1d" is incompatible with the layer: expected axis -1 of input shape to have value 1, but received input with shape (1, 40, 173)[0m
+
+Arguments received by Sequential.call():
+  • inputs=tf.Tensor(shape=(1, 40, 173, 1), dtype=float32)
+  • training=False
+  • mask=None
+Groq scoring result: '2'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview 3957492f-b31b-4a89-bda7-28d0e50eeef1
+Audio emotion prediction failed: Label-encoder not at C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\server\models\SER\label_encoder.pkl
+Groq scoring result: '8'
+SubmitAnswerView started for interview b3f53912-7e88-4d1a-aa8d-ca21a8e98af0
+Audio emotion prediction failed: Exception encountered when calling Sequential.call().
+
+[1mInput 0 of layer "dense" is incompatible with the layer: expected axis -1 of input shape to have value 2816, but received input with shape (1, 640)[0m
+
+Arguments received by Sequential.call():
+  • inputs=tf.Tensor(shape=(1, 40), dtype=float32)
+  • training=False
+  • mask=None
+Groq scoring result: '8'
+SubmitAnswerView started for interview b3f53912-7e88-4d1a-aa8d-ca21a8e98af0
+Audio emotion prediction failed: [Errno 2] Unable to synchronously open file (unable to open file: name = 'C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\server\models\SER\SER.h5', errno = 2, error message = 'No such file or directory', flags = 0, o_flags = 0)
+Groq scoring result: '0'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview b3f53912-7e88-4d1a-aa8d-ca21a8e98af0
+Audio emotion prediction failed: Exception encountered when calling Sequential.call().
+
+[1mInput 0 of layer "dense" is incompatible with the layer: expected axis -1 of input shape to have value 2816, but received input with shape (1, 640)[0m
+
+Arguments received by Sequential.call():
+  • inputs=tf.Tensor(shape=(1, 40, 1), dtype=float32)
+  • training=False
+  • mask=None
+Groq scoring result: '0'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview cd5aeb3d-4948-4168-aa79-d3a53dd585c4
+Audio emotion prediction failed: Exception encountered when calling Sequential.call().
+
+[1mInput 0 of layer "dense" is incompatible with the layer: expected axis -1 of input shape to have value 2816, but received input with shape (1, 640)[0m
+
+Arguments received by Sequential.call():
+  • inputs=tf.Tensor(shape=(1, 40, 1), dtype=float32)
+  • training=False
+  • mask=None
+Groq scoring result: '6'
+SubmitAnswerView started for interview 2fcfe30e-6dc4-4c1d-b642-b80fb024ad0a
+Groq scoring result: '8'
+SubmitAnswerView started for interview 2fcfe30e-6dc4-4c1d-b642-b80fb024ad0a
+Audio emotion prediction: disgust (1.00)
+Groq scoring result: '0'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview 6890bdd9-ef17-43ed-98aa-63cdf57f5131
+Audio emotion prediction: sad (1.00)
+Groq scoring result: '8'
+SubmitAnswerView started for interview 6890bdd9-ef17-43ed-98aa-63cdf57f5131
+Audio emotion prediction: disgust (1.00)
+Groq scoring result: '2'
+SubmitAnswerView started for interview 7463c250-a91a-4ce4-b899-f53adf599868
+Audio emotion prediction: calm (1.00)
+Groq scoring result: '2'
+SubmitAnswerView started for interview 2963eb3c-0d64-45ef-a165-c2669eff4d42
+Audio emotion: calm (score: 5)
+Groq scoring result: '2'
+SubmitAnswerView started for interview 2963eb3c-0d64-45ef-a165-c2669eff4d42
+Audio emotion: disgust (score: 1)
+Groq scoring result: '0'
+Loaded Llama-3.1-8B for question generation.
+SubmitAnswerView started for interview 2920111a-f459-40ac-8fcf-783a541ab06e
+Audio emotion: sad (score: 4)
+Groq scoring result: '0'
