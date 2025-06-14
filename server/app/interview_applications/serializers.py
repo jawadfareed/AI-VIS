@@ -7,12 +7,13 @@ from jobs.serializers import JobSerializer
 class ApplicationSerializer(serializers.ModelSerializer):
     job_details = JobSerializer(source='job', read_only=True)
     missing_skills = serializers.SerializerMethodField()
-    user_name = serializers.SerializerMethodField()  # ✅ Add this line
+    user_name = serializers.SerializerMethodField() 
 
     class Meta:
         model = Application
-        fields = '__all__'  # This includes `user_name` now
-        read_only_fields = ['id', 'user', 'status', 'match_score', 'missing_skills', 'feedback']
+        fields = '__all__'
+        read_only_fields = ['id', 'user', 'match_score', 'missing_skills', 'feedback'] 
+
 
     def get_missing_skills(self, obj):
         if obj.missing_skills:

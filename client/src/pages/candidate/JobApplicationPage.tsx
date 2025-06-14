@@ -81,7 +81,7 @@ const InterviewOptionsModal = ({
     const today = new Date();
     for (let i = 1; i <= 7; i++) {
       const nextDay = new Date(today);
-      nextDay.setDate((today.getDate() + i)-1);
+      nextDay.setDate(today.getDate() + i - 1);
       days.push({
         value: nextDay.toISOString().split("T")[0],
         label: nextDay.toLocaleDateString("en-US", {
@@ -98,10 +98,19 @@ const InterviewOptionsModal = ({
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",
+    "12:00 PM",
     "01:00 PM",
     "02:00 PM",
     "03:00 PM",
     "04:00 PM",
+    "05:00 PM",
+    "06:00 PM",
+    "07:00 PM",
+    "08:00 PM",
+    "09:00 PM",
+    "10:00 PM",
+    "11:00 PM",
+    "12:00 PM",
   ];
 
   const handleSchedule = () => {
@@ -419,10 +428,10 @@ export function JobApplicationPage() {
     try {
       setIsProcessing(true);
       const formData = new FormData();
-      formData.append("cv", cvFile); 
-      formData.append("job", jobId.toString()); 
+      formData.append("cv", cvFile);
+      formData.append("job", jobId.toString());
       formData.append("interview_date", date);
-      formData.append("interview_time", time); 
+      formData.append("interview_time", time);
 
       const response = await api.post(
         "/applications/schedule-interview/",

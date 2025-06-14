@@ -51,7 +51,7 @@ class Interview(models.Model):
     
     def calculate_completion_percentage(self):
         """Calculate interview completion percentage"""
-        total_questions = 15
+        total_questions = 12
         return min(100, (self.questions_completed / total_questions) * 100)
     
     def get_average_score(self):

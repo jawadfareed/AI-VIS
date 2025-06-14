@@ -7,13 +7,8 @@ import pickle
 import numpy as np
 import librosa
 from pydub import AudioSegment
-
-# 0 = all logs, 1 = filter out INFO, 2 = filter out INFO & WARNING, 3 = filter out INFO/WARNING/ERROR
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-
-# disable oneDNN custom ops if you want to force TensorFlow to use its default kernels
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
-
 import tensorflow as tf
 from tensorflow.keras.utils import load_img, img_to_array
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -67,19 +62,19 @@ VIDEO_LABELS = {
     3: "Happy", 4: "Sad", 5: "Surprise", 6: "Neutral"
 }
 
-def load_llm_model():
-    """Load Llama3 model & tokenizer once."""
-    if MODELS["llm_model"] is None or MODELS["llm_tokenizer"] is None:
-        login(token=settings.HF_TOKEN)
-        model_id = "meta-llama/Llama-3.1-8B"
-        MODELS["llm_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
-        MODELS["llm_model"]     = AutoModelForCausalLM.from_pretrained(
-            model_id,
-            torch_dtype=torch.float16,
-            device_map="auto",
-            attn_implementation="sdpa"
-        )
-        logger.info("Loaded Llama-3.1-8B for question generation.")
+# def load_llm_model():
+#     """Load Llama3 model & tokenizer once."""
+#     if MODELS["llm_model"] is None or MODELS["llm_tokenizer"] is None:
+#         login(token=settings.HF_TOKEN)
+#         model_id = "meta-llama/Llama-3.1-8B"
+#         MODELS["llm_tokenizer"] = AutoTokenizer.from_pretrained(model_id)
+#         MODELS["llm_model"]     = AutoModelForCausalLM.from_pretrained(
+#             model_id,
+#             torch_dtype=torch.float16,
+#             device_map="auto",
+#             attn_implementation="sdpa"
+#         )
+#         logger.info("Loaded Llama-3.1-8B for question generation.")
 
 def extract_feature(data, sr, mfcc=True, chroma=False, mel=False):
     """
@@ -270,71 +265,50 @@ class GroqAnswerScorer:
             # use a plain ASCII hyphen here so the Windows console won't choke
             logger.error(f"Groq answer-scoring failed ({e}), falling back to 5.0")
             return 5.0
-        
-class GroqQuestionGenerator:
-    """Generate interview questions using Groq LLaMA model."""
+
+class EnhancedLLMQuestionGenerator:
+    """Use Phi-2 model (offline) to generate progressively harder questions."""
     def __init__(self):
-        if not settings.GROQ_API_KEY:
-            raise ValueError("GROQ_API_KEY not set")
-        self.client = Groq(api_key=settings.GROQ_API_KEY)
-        self.model  = "llama3-70b-8192"
+        model_id = "microsoft/phi-2"
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        print(f"✅ Using device: {self.device}")
 
-    def generate_question(self, job_title: str, job_description: str, difficulty: str, previous_questions=None) -> str:
-        prompt = (
-            f"You are a technical interviewer for the role of '{job_title}'.\n"
-            f"Job Description: {job_description[:300]}\n"
-            f"Difficulty: {difficulty.capitalize()}\n\n"
-            f"Generate one clear and concise technical interview question for this role. "
-            f"Do not repeat previous questions if any.\n"
-            "Return only the question, do not include numbering or greetings."
+        self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        self.tokenizer.pad_token = self.tokenizer.eos_token  # Fix pad error
+
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            torch_dtype=torch.float16 if self.device.type == "cuda" else torch.float32,
+            trust_remote_code=True
+        ).to(self.device)
+
+    def generate_question(self, job_title, job_description, difficulty, previous_questions=None):
+        prompt = f"""Generate 1 technical interview question for a Python developer based on the following job description:
+
+{job_description}
+
+Difficulty: {difficulty.capitalize()}
+
+Only return the question, starting with '1.'
+1."""
+
+        inputs = self.tokenizer(prompt, return_tensors="pt", padding=True, truncation=True).to(self.device)
+
+        outputs = self.model.generate(
+            **inputs,
+            max_new_tokens=150,
+            do_sample=True,
+            temperature=0.7,
+            top_p=0.95,
+            pad_token_id=self.tokenizer.pad_token_id
         )
-        logger.info("Question generation is about to start")
-        try:
-            chat_completion = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": "You are a helpful assistant that creates interview questions."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0.7,
-                max_tokens=100
-            )
-            return chat_completion.choices[0].message.content.strip()
-        except Exception as e:
-            logger.error(f"Groq question generation failed: {e}")
-            return "Describe a challenge you’ve faced in a previous role and how you handled it."
 
-class LLMQuestionGenerator:
-    """Generate one question with Llama-3.1-8B, fallback on error."""
-    def __init__(self):
-        load_llm_model()
-        self.tokenizer = MODELS["llm_tokenizer"]
-        self.model     = MODELS["llm_model"]
+        text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
+        for line in text.splitlines():
+            if line.strip().startswith("1."):
+                return line.strip()[2:].strip()
 
-    def generate_question(self, job_title, job_description, difficulty, previous_questions):
-        prompt = (
-            "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n"
-            "You are a technical interviewer. Generate a single numbered question.\n"
-            f"Role: {job_title}\nDesc: {job_description[:300]}\nDiff: {difficulty}\n\n"
-            "Return only “1. …”\n<|eot_id|>\n"
-            "<|start_header_id|>assistant<|end_header_id|>\n1. "
-        )
-        try:
-            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
-            out    = self.model.generate(
-                **inputs, max_new_tokens=200,
-                temperature=0.7, top_p=0.9, do_sample=True,
-                pad_token_id=self.tokenizer.eos_token_id,
-                eos_token_id=self.tokenizer.eos_token_id
-            )
-            text = self.tokenizer.decode(out[0], skip_special_tokens=True)
-            for line in text.splitlines():
-                if line.strip().startswith("1."):
-                    return line.strip()[2:].strip()
-            return text.split("1.",1)[-1].splitlines()[0].strip()
-        except Exception as e:
-            logger.error(f"Llama generation failed: {e}")
-            return "Tell me about your experience with the key technologies."
+        return "Describe a time you solved a difficult bug in a Python project."
 
 
 class EnhancedSpeechService:
@@ -415,7 +389,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response({
             "interview_id": str(interview.id),
             "questions": serializer.data,
-            "total_questions": 4,
+            "total_questions": 12,
             "current_question": 0
         }, status=201)
 
@@ -456,15 +430,15 @@ class SpeechToTextView(APIView):
 
 class SubmitAnswerView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-    parser_classes   = [MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, interview_id):
         logger.info(f"SubmitAnswerView started for interview {interview_id}")
         try:
             # 1) Pull in data
-            answer_text    = request.data.get("answer_text", "").strip()
-            audio_file     = request.FILES.get("answer_audio")
-            video_frame    = request.FILES.get("video_frame")
+            answer_text = request.data.get("answer_text", "").strip()
+            audio_file = request.FILES.get("answer_audio")
+            video_frame = request.FILES.get("video_frame")
             question_index = int(request.data.get("question_index", 0))
 
             if len(answer_text) < 5:
@@ -483,7 +457,7 @@ class SubmitAnswerView(APIView):
                 )
 
             job_title = interview.application.job.title
-            job_desc  = interview.application.job.description
+            job_desc = interview.application.job.description
 
             # 3) Create Answer record
             answer = Answer.objects.create(
@@ -491,85 +465,64 @@ class SubmitAnswerView(APIView):
                 text=answer_text
             )
 
+            # 4) Handle Audio
             if audio_file:
-                # 1) score it from the raw upload blob
                 label, conf = predict_audio_emotion(audio_file)
                 answer.audio_score = emotion_to_score(label)
-                logger.info(f"audio score {answer.audio_score}")
-                # 2) now save the actual file in your Answer.audio field
+                logger.info(f"Audio score: {answer.audio_score}")
                 answer.audio.save(f"audio_{answer.id}.webm", audio_file)
 
+            # 5) Handle Video Frame
             if video_frame:
-                # 1) score before saving
                 label, conf = predict_facial_emotion(video_frame)
                 if label:
                     answer.video_score = emotion_to_score(label)
                     logger.info(f"Facial emotion: {label} (score: {answer.video_score})")
                 else:
                     answer.video_score = 0.0
-                    logger.info(f"Facial emotion (score: {answer.video_score})")
-
-                # 2) now save the frame on disk
+                    logger.info(f"Facial emotion not detected.")
                 answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
-                
+
             answer.save()
 
-            # 5) Score answer with simple GroqAnswerScorer → single float
+            # 6) Score answer with Groq
             answer_scorer = GroqAnswerScorer()
             try:
                 numeric_score = answer_scorer.score_answer(
-                    question = current_q.text,
-                    answer   = answer_text
+                    question=current_q.text,
+                    answer=answer_text
                 )
             except Exception:
                 numeric_score = 5.0
             answer.score = numeric_score
             answer.save()
 
-            # 6) Update Interview aggregates
+            # 7) Update Interview aggregates
             all_ans = Answer.objects.filter(
                 question__interview=interview,
                 score__isnull=False
             )
-            interview.total_score         = all_ans.aggregate(avg=models.Avg("score"))["avg"] or 0
+            interview.total_score = all_ans.aggregate(avg=models.Avg("score"))["avg"] or 0
             interview.questions_completed = all_ans.count()
 
-            # 7) Completion check (12 questions: indexes 0–11)
-            if question_index >= 3:
-                interview.status   = "completed"
+            # 8) Completion Check
+            if question_index >= 11:  # 12 questions total, index 0-11
+                interview.status = "completed"
                 interview.end_time = timezone.now()
                 interview.save()
                 return Response({"completed": True})
 
-            # 8) Determine next question
+            # 9) Determine Next Question
             PREDEF_COUNT = 2
             if question_index < PREDEF_COUNT - 1:
-                # still have a predefined question
                 nxt = interview.questions.get(order=question_index + 1)
                 next_data = {"text": nxt.text, "difficulty": nxt.difficulty}
             else:
-                # AI‐generated question via Groq
                 is_first_ai = (question_index == PREDEF_COUNT - 1)
                 diff = "easy" if is_first_ai else self._adjust_difficulty(answer.score)
 
-                gen = GroqQuestionGenerator()
-                try:
-                    txt = gen.generate_question(
-                        job_title=job_title,
-                        job_description=job_desc,
-                        difficulty=diff,
-                        previous_questions=[
-                            q.text for q in interview.questions.order_by("order")
-                        ]
-                    )
-                except Exception:
-                    logger.exception("Groq question generation failed, falling back")
-                    fallback_map = {
-                        "easy":   "Tell me about your experience with the main technologies required for this role.",
-                        "medium": "Describe a challenging technical problem you solved and your approach.",
-                        "hard":   "How would you design a scalable solution for a high-traffic application?"
-                    }
-                    txt = fallback_map[diff]
+                gen = EnhancedLLMQuestionGenerator()
+                txt = gen.generate_question(job_title, job_desc, diff, [])
 
                 q = Question.objects.create(
                     interview=interview,
@@ -580,13 +533,13 @@ class SubmitAnswerView(APIView):
                 )
                 next_data = {"text": q.text, "difficulty": q.difficulty}
 
-            # 9) Persist and respond
-            interview.status = "in_progress"
+            # 10) Final Return for Ongoing Interview
             interview.save()
             return Response({
-                "score": answer.score,
+                "completed": False,
                 "next_question": next_data,
-                "completed": False
+                "current_question": question_index + 1,
+                "total_questions": 12,
             })
 
         except Interview.DoesNotExist:
@@ -603,6 +556,7 @@ class SubmitAnswerView(APIView):
         if score >= 5:
             return "medium"
         return "easy"
+
 
 class InterviewResultView(APIView):
     permission_classes = [permissions.IsAuthenticated]

@@ -526,6 +526,9 @@ export function AIInterview() {
     }
   };
 
+  const [currentDisplayedQuestion, setCurrentDisplayedQuestion] =
+    useState<QuestionData | null>(null);
+
   const sendFormData = async (formData: FormData) => {
     try {
       const response = await api.post(
@@ -538,8 +541,18 @@ export function AIInterview() {
         }
       );
 
-      if (response.data.completed || currentQuestionIndex >= 14) {
+      if (response.data.completed || currentQuestionIndex >= 11) {
         toast.success("Interview completed!");
+
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          setMediaStream(null);
+        }
+        if (videoStream) {
+          videoStream.getTracks().forEach((track) => track.stop());
+          setVideoStream(null);
+        }
+
         navigate(`/interview-result/${interviewId}`);
         return;
       }
@@ -552,14 +565,18 @@ export function AIInterview() {
           is_predefined: false,
         };
 
+        const nextIndex = currentQuestionIndex + 1;
+
+        // ✅ Set state first before playing audio
         setQuestions((prev) => [...prev, newQuestion]);
-        setCurrentQuestionIndex((prev) => prev + 1);
+        setCurrentQuestionIndex(nextIndex);
+        setCurrentDisplayedQuestion(newQuestion);
+
         setAnswer("");
         setRecordedChunks([]);
-
-        // Show generating question indicator
         setIsGeneratingQuestion(true);
 
+        // ✅ Wait a tick to ensure state updates, then play audio
         setTimeout(() => {
           playQuestionAudio(newQuestion.text)
             .catch((error) => {
@@ -569,7 +586,7 @@ export function AIInterview() {
             .finally(() => {
               setIsGeneratingQuestion(false);
             });
-        }, 500);
+        }, 300);
       } else {
         console.warn(
           "No next question received, but interview not marked as completed. Navigating to results."
@@ -628,13 +645,12 @@ export function AIInterview() {
 
   const showWarning = !audioEnabled || !cameraEnabled;
 
-  const TOTAL_QUESTIONS = 4;
+  const TOTAL_QUESTIONS = 12;
   const calculateProgress = () => {
     if (questions.length === 0) return 0;
     return (currentQuestionIndex / TOTAL_QUESTIONS) * 100;
   };
 
-  const currentDisplayedQuestion = questions[currentQuestionIndex];
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-sky-50 flex flex-col">
       <AnimatePresence mode="wait">
@@ -666,7 +682,7 @@ export function AIInterview() {
 
                 <div className="space-y-4 text-gray-600">
                   <p className="text-md sm:text-lg">
-                    This AI-powered interview will contain 15 questions to
+                    This AI-powered interview will contain 12 questions to
                     assess your skills.
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 my-4 sm:my-6">
@@ -683,7 +699,7 @@ export function AIInterview() {
                         <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
                       </div>
                       <span className="text-xs sm:text-sm font-medium">
-                        15 Questions
+                        1 Questions
                       </span>
                     </div>
                     <div className="flex flex-col items-center">

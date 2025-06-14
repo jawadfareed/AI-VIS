@@ -103,13 +103,14 @@ class ApplicationDetailView(generics.RetrieveAPIView):
     lookup_field = 'pk'
     permission_classes = [AllowAny]
 
+# interview_applications/views.py
+
 class ApplicationUpdateView(generics.UpdateAPIView):
+    queryset = Application.objects.all()
     serializer_class = ApplicationSerializer
-    permission_classes = [IsAuthenticated]
-    lookup_field = 'pk'
-    
-    def get_queryset(self):
-        return Application.objects.filter(user=self.request.user)
+    permission_classes = [AllowAny]
+    lookup_field = 'pk'  # UUID field
+
 
 class ApplicationDeleteView(generics.DestroyAPIView):
     serializer_class = ApplicationSerializer

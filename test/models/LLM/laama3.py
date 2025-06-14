@@ -2,26 +2,40 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
 
-login(token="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") 
+# Authenticate with Hugging Face Hub
+login(token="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")
 
+# ✅ Explicit device setup
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+if device.type == "cuda":
+    print(f"Running on GPU: {torch.cuda.get_device_name(0)}")
+else:
+    print("Running on CPU")
+
+# Load model and tokenizer
 model_id = "meta-llama/Llama-3.1-8B"
 tokenizer = AutoTokenizer.from_pretrained(model_id)
+tokenizer.pad_token = tokenizer.eos_token  # ✅ Fix padding issue
+
 model = AutoModelForCausalLM.from_pretrained(
     model_id,
-    torch_dtype=torch.float16, 
-    device_map="auto",          
-    attn_implementation="sdpa" 
+    torch_dtype=torch.float16,
+    device_map={"": device},
+    attn_implementation="sdpa"
 )
 
-def generate_questions(job_role: str, num_questions: int = 5) -> list:
+# Function to generate interview questions
+def generate_questions_by_difficulty(job_role: str, difficulty: str, num_questions: int = 5) -> list:
     prompt = f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-    You are a technical interviewer. Generate a specific interview questions for a {job_role}.
-    Return ONLY the numbered questions with no additional commentary.<|eot_id|>
-    <|start_header_id|>assistant<|end_header_id|>
-    1. """
-    
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-    
+You are an expert technical interviewer. Generate {num_questions} {difficulty}-level interview questions for the position of {job_role}.
+Return ONLY the numbered questions, without any extra explanation or commentary.<|eot_id|>
+<|start_header_id|>assistant<|end_header_id|>
+1."""
+
+    # Tokenize and move input to the same device
+    inputs = tokenizer(prompt, return_tensors="pt", padding=True, truncation=True).to(device)
+
+    # Generate output
     outputs = model.generate(
         **inputs,
         max_new_tokens=300,
@@ -32,115 +46,29 @@ def generate_questions(job_role: str, num_questions: int = 5) -> list:
         pad_token_id=tokenizer.eos_token_id,
         eos_token_id=tokenizer.eos_token_id
     )
-    
+
+    # Decode result
     generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+
+    # Extract numbered questions
     questions = [
-        q.strip() for q in generated_text.split("\n") 
-        if q.strip() and (q.strip().startswith(tuple(str(i) for i in range(1, num_questions+1))))
+        q.strip() for q in generated_text.split("\n")
+        if q.strip() and q.strip()[0].isdigit()
     ]
-    
+
     return questions[:num_questions]
 
+# Main logic with dictionary storage
 if __name__ == "__main__":
-    questions = generate_questions("Python developer with Django experience")
-    for i, question in enumerate(questions, 1):
-        print(f"{i}. {question}")
+    job_title = "Python Developer with Django experience"
+    difficulties = ["easy", "medium", "hard"]
+    questions_dict = {}
 
+    for level in difficulties:
+        questions_dict[level] = generate_questions_by_difficulty(job_title, difficulty=level)
 
-
-
-# from transformers import AutoTokenizer, AutoModelForCausalLM
-# from huggingface_hub import login
-# import torch
-
-
-# login(token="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")
-
-# model_id = "meta-llama/Llama-3.1-8B"
-
-# # Load model with updated configuration handling
-# model = AutoModelForCausalLM.from_pretrained(
-#     model_id,
-#     torch_dtype=torch.float16,
-#     device_map="auto",
-#     attn_implementation="eager"
-# )
-
-# tokenizer = AutoTokenizer.from_pretrained(model_id)
-
-# prompt = "Generate 5 technical interview questions for a Python developer role:\n1."
-# inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-
-# outputs = model.generate(
-#     inputs.input_ids,
-#     max_new_tokens=200,
-#     temperature=0.7,
-#     top_p=0.9,
-#     do_sample=True
-# )
-
-# print(tokenizer.decode(outputs[0], skip_special_tokens=True))
-
-# # from transformers import AutoTokenizer, AutoModelForCausalLM
-# # from huggingface_hub import login
-# # import torch
-
-# # # 1. Hugging Face Login (replace with your token)
-# # HF_TOKEN = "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"  # Get this from https://huggingface.co/settings/tokens
-# # login(token=HF_TOKEN)
-
-# # # 2. Load Model with Optimizations
-# # model_name = "meta-llama/Llama-3.1-8B"
-# # tokenizer = AutoTokenizer.from_pretrained(model_name)
-# # model = AutoModelForCausalLM.from_pretrained(
-# #     model_name,
-# #     torch_dtype=torch.float16,  # FP16 for faster inference
-# #     device_map="auto",          # Auto-select GPU/CPU
-# #     load_in_4bit=True,          # 4-bit quantization
-# #     token=HF_TOKEN              # Pass token here as well
-# # )
-
-# # # 3. Question Generation Function
-# # def generate_question(job_description: str, difficulty: str = "medium") -> str:
-# #     """
-# #     Generates interview questions with Llama-3.1-8B
-# #     Args:
-# #         job_description: Job requirements text
-# #         difficulty: 'easy', 'medium', or 'hard'
-# #     Returns:
-# #         Generated question string
-# #     """
-# #     prompt = f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-# #     You are a technical interviewer. Generate one {difficulty}-level question about:
-# #     {job_description.strip()}
-# #     Return ONLY the question with no additional commentary.<|eot_id|>
-# #     <|start_header_id|>assistant<|end_header_id|>"""
-    
-# #     inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-    
-# #     outputs = model.generate(
-# #         **inputs,
-# #         max_new_tokens=80,
-# #         temperature=0.7,
-# #         top_p=0.9,
-# #         do_sample=True,
-# #         num_return_sequences=1,
-# #         pad_token_id=tokenizer.eos_token_id
-# #     )
-    
-# #     # Clean output
-# #     question = tokenizer.decode(outputs[0], skip_special_tokens=True)
-# #     question = question.split("<|eot_id|>")[-1].strip()
-    
-# #     # Ensure proper formatting
-# #     if not question.endswith("?"):
-# #         question = question.split("?")[0] + "?" if "?" in question else question + "?"
-    
-# #     return question
-
-# # # 4. Example Usage
-# # if __name__ == "__main__":
-# #     job_desc = "Python backend developer with FastAPI and AWS experience"
-# #     print(generate_question(job_desc, "hard"))
-# #     # Example output: "How would you implement autoscaling for a FastAPI 
-# #     #                  application deployed on AWS ECS?"
+    # Display the result
+    for level, questions in questions_dict.items():
+        print(f"\n--- {level.capitalize()} Questions ---")
+        for i, question in enumerate(questions, 1):
+            print(f"{i}. {question}")

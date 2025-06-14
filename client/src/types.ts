@@ -1,5 +1,6 @@
 // src/types.ts
 export interface Job {
+    application_count: number;
     status: any;
     id: number;
     title: string;

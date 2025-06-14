@@ -142,24 +142,42 @@ export function CandidateDashboard() {
     fetchScheduledInterviews();
   }, [user?.id]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      scheduledInterviews.forEach((interview) => {
-        const interviewTime = new Date(interview.dateTime);
-        if (Math.abs(now.getTime() - interviewTime.getTime()) < 60000) {
-          navigate(`/interview/${interview.id}`);
-          toast.success("Redirecting to your interview...");
-        }
-      });
-    }, 30000);
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     const now = new Date();
 
-    return () => clearInterval(interval);
-  }, [scheduledInterviews]);
+  //     scheduledInterviews.forEach(async (interview) => {
+  //       const interviewTime = new Date(interview.dateTime);
+  //       const isStarting =
+  //         Math.abs(now.getTime() - interviewTime.getTime()) < 60000;
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
+  //       if (isStarting) {
+  //         // try {
+  //         //   // Auto-update status to "pending"
+  //         //   await api.patch(`/applications/${interview.id}/`, {
+  //         //     status: "pending",
+  //         //   });
+  //         //   console.log(`Updated interview ${interview.id} to pending`);
+  //         // } catch (err) {
+  //         //   console.error(
+  //         //     `Failed to update status for interview ${interview.id}`,
+  //         //     err
+  //         //   );
+  //         // }
+
+  //         // Redirect to interview screen
+  //         navigate(`/interview/${interview.id}`);
+  //         toast.success("Redirecting to your interview...");
+  //       }
+  //     });
+  //   }, 30000); // Check every 30 seconds
+
+  //   return () => clearInterval(interval);
+  // }, [scheduledInterviews]);
+
+  // useEffect(() => {
+  //   window.scrollTo({ top: 0, behavior: "instant" });
+  // }, []);
 
   // Mock data for dashboard stats
   const dashboardStats = {
@@ -496,8 +514,25 @@ export function CandidateDashboard() {
                     <div className="mt-4 flex gap-2">
                       <Button
                         className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                        onClick={() => navigate(`/interview/${interview.id}`)}
                         disabled={new Date() < new Date(interview.dateTime)}
+                        onClick={async () => {
+                          try {
+                            await api.patch(
+                              `/applications/update/${interview.id}/`,
+                              {
+                                status: "pending",
+                              }
+                            );
+                            toast.success("Interview marked as pending");
+                            navigate(`/interview/${interview.id}`);
+                          } catch (err) {
+                            console.error(
+                              "Error updating application status:",
+                              err
+                            );
+                            toast.error("Failed to start interview");
+                          }
+                        }}
                       >
                         Start
                       </Button>

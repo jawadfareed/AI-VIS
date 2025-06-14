@@ -1,120 +1,147 @@
-SubmitAnswerView started for interview 85cb45fa-fe6d-4991-b1c6-e866474ddc26
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 338d84af-6675-4be4-8b1d-8e8a261dbca2
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '0'
+Unhandled error in SubmitAnswerView
+Traceback (most recent call last):
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 557, in post
+    txt = gen.generate_question(job_title, job_desc, diff, [])
+  File "C:\Users\muham\OneDrive\Desktop\AI-VIS\server\app\interviews\views.py", line 329, in generate_question
+    inputs = self.tokenizer(prompt, return_tensors="pt", padding=True, truncation=True).to(self.device)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2887, in __call__
+    encodings = self._call_one(text=text, text_pair=text_pair, **all_kwargs)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2997, in _call_one
+    return self.encode_plus(
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 3064, in encode_plus
+    padding_strategy, truncation_strategy, max_length, kwargs = self._get_padding_truncation_strategies(
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2789, in _get_padding_truncation_strategies
+    raise ValueError(
+ValueError: Asking to pad but the tokenizer does not have a padding token. Please select a token to use as `pad_token` `(tokenizer.pad_token = tokenizer.eos_token e.g.)` or add a new pad token via `tokenizer.add_special_tokens({'pad_token': '[PAD]'})`.
+SubmitAnswerView started for interview 338d84af-6675-4be4-8b1d-8e8a261dbca2
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '0'
+SubmitAnswerView started for interview 338d84af-6675-4be4-8b1d-8e8a261dbca2
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 338d84af-6675-4be4-8b1d-8e8a261dbca2
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '0'
+SubmitAnswerView started for interview c801e60e-e99a-4f2c-b034-40ba829d5ab1
+Facial emotion not detected.
 Groq scoring result: '8'
-SubmitAnswerView started for interview 85cb45fa-fe6d-4991-b1c6-e866474ddc26
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview c801e60e-e99a-4f2c-b034-40ba829d5ab1
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 6a1a9493-e7a0-4046-a4d8-403333919d83
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '6'
-SubmitAnswerView started for interview 6a1a9493-e7a0-4046-a4d8-403333919d83
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview c801e60e-e99a-4f2c-b034-40ba829d5ab1
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 4dca879e-7713-4923-bbef-1cb9caa9d35e
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview c801e60e-e99a-4f2c-b034-40ba829d5ab1
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Facial emotion not detected.
 Groq scoring result: '8'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '8'
-Question generation is about to start
-SubmitAnswerView started for interview 8b1e562a-af59-4a4c-9d86-0df70b0b69b0
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-SubmitAnswerView started for interview 751cbf75-50e2-43f8-92a4-cef5daf51982
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-SubmitAnswerView started for interview 751cbf75-50e2-43f8-92a4-cef5daf51982
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '8'
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 751cbf75-50e2-43f8-92a4-cef5daf51982
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '9'
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 751cbf75-50e2-43f8-92a4-cef5daf51982
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 43e16153-f418-4b97-97f8-392f871139c6
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview 751cbf75-50e2-43f8-92a4-cef5daf51982
-audio score 10
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 77d0526c-2062-4cf8-ab87-bc2cf1a23672
+Facial emotion not detected.
+Groq scoring result: '7'
+SubmitAnswerView started for interview 77d0526c-2062-4cf8-ab87-bc2cf1a23672
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview e50855f5-59ee-45df-b16b-2b1cd805b7a5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Facial emotion not detected.
+Groq scoring result: '8'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '2'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '9'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '8'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
+Groq scoring result: '10'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-SubmitAnswerView started for interview e50855f5-59ee-45df-b16b-2b1cd805b7a5
-audio score 5
-Facial emotion (score: 0.0)
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 5
+Facial emotion not detected.
 Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview e50855f5-59ee-45df-b16b-2b1cd805b7a5
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
-Question generation is about to start
-SubmitAnswerView started for interview e50855f5-59ee-45df-b16b-2b1cd805b7a5
-audio score 5
-Facial emotion (score: 0.0)
-Groq scoring result: '0'
+SubmitAnswerView started for interview 9b2e9fae-4e6d-4f85-922b-37721f71ae2e
+Audio score: 10
+Facial emotion not detected.
+Groq scoring result: '10'

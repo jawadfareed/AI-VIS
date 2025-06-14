@@ -1,5 +1,4 @@
 // src/pages/company/CompanyDashboard.tsx
-
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
@@ -66,11 +65,11 @@ export function CompanyDashboard() {
   const { user } = useAuthStore();
   const { companyId } = useParams();
   const [isLoading, setIsLoading] = useState(true);
-  const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [companyName, setCompanyName] = useState("");
   const [applicationCount, setApplicationCount] = useState(0);
   const [interviewCount, setInterviewCount] = useState(0);
+  const [jobs, setJobs] = useState<Job[]>([]);
 
   useEffect(() => {
     const fetchRecentApplications = async () => {
@@ -84,7 +83,7 @@ export function CompanyDashboard() {
               new Date(b.created_at).getTime() -
               new Date(a.created_at).getTime()
           )
-          .slice(0, 3) 
+          .slice(0, 3)
           .map((a: any) => ({
             id: a.id,
             user_name: a.user_name || "Candidate",
@@ -164,7 +163,7 @@ export function CompanyDashboard() {
       }
     };
 
-    fetchCompanyJobs();
+    if (user?.id) fetchCompanyJobs();
   }, [companyId, user?.id]);
 
   // Simulate loading state
@@ -211,45 +210,45 @@ export function CompanyDashboard() {
     },
   ];
 
-  const activeJobs = [
-    {
-      id: "1",
-      title: "Senior Frontend Developer",
-      applications: 45,
-      deadline: "May 20, 2025",
-      department: "Engineering",
-      location: "Remote",
-      posted: "May 1, 2025",
-    },
-    {
-      id: "2",
-      title: "UX Designer",
-      applications: 32,
-      deadline: "May 25, 2025",
-      department: "Design",
-      location: "New York, NY",
-      posted: "May 3, 2025",
-    },
-  ];
+  // const activeJobs = [
+  //   {
+  //     id: "1",
+  //     title: "Senior Frontend Developer",
+  //     applications: 45,
+  //     deadline: "May 20, 2025",
+  //     department: "Engineering",
+  //     location: "Remote",
+  //     posted: "May 1, 2025",
+  //   },
+  //   {
+  //     id: "2",
+  //     title: "UX Designer",
+  //     applications: 32,
+  //     deadline: "May 25, 2025",
+  //     department: "Design",
+  //     location: "New York, NY",
+  //     posted: "May 3, 2025",
+  //   },
+  // ];
 
-  const todayInterviews = [
-    {
-      id: "1",
-      name: "Jane Smith",
-      position: "UX Designer",
-      time: "10:30 AM - 11:15 AM",
-      type: "Video Call",
-      status: "Upcoming",
-    },
-    {
-      id: "2",
-      name: "Mike Johnson",
-      position: "Backend Developer",
-      time: "2:00 PM - 2:45 PM",
-      type: "In-Person",
-      status: "Upcoming",
-    },
-  ];
+  // const todayInterviews = [
+  //   {
+  //     id: "1",
+  //     name: "Jane Smith",
+  //     position: "UX Designer",
+  //     time: "10:30 AM - 11:15 AM",
+  //     type: "Video Call",
+  //     status: "Upcoming",
+  //   },
+  //   {
+  //     id: "2",
+  //     name: "Mike Johnson",
+  //     position: "Backend Developer",
+  //     time: "2:00 PM - 2:45 PM",
+  //     type: "In-Person",
+  //     status: "Upcoming",
+  //   },
+  // ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -268,19 +267,19 @@ export function CompanyDashboard() {
     }
   };
 
-  const renderInterviewIcon = (type: string) => {
-    if (type === "Video Call") {
-      return <Video className="w-5 h-5 text-blue-500" />;
-    }
-    return <Users className="w-5 h-5 text-green-500" />;
-  };
+  // const renderInterviewIcon = (type: string) => {
+  //   if (type === "Video Call") {
+  //     return <Video className="w-5 h-5 text-blue-500" />;
+  //   }
+  //   return <Users className="w-5 h-5 text-green-500" />;
+  // };
 
-  const renderInterviewStatus = (status: string) => {
-    if (status === "Completed") {
-      return <CheckCircle2 className="w-4 h-4 text-green-500" />;
-    }
-    return <Clock className="w-4 h-4 text-blue-500" />;
-  };
+  // const renderInterviewStatus = (status: string) => {
+  //   if (status === "Completed") {
+  //     return <CheckCircle2 className="w-4 h-4 text-green-500" />;
+  //   }
+  //   return <Clock className="w-4 h-4 text-blue-500" />;
+  // };
 
   if (isLoading) {
     return (
@@ -462,7 +461,7 @@ export function CompanyDashboard() {
                     <div
                       key={app.id}
                       className="p-4 hover:bg-blue-50 transition-colors cursor-pointer"
-                      onClick={() => navigate(`/company/application/${app.id}`)}
+                      onClick={() => navigate(`/company/${user?.id}/dashboard`)}
                     >
                       <div className="flex items-start">
                         <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center font-medium mr-4 shadow-sm">
@@ -513,9 +512,7 @@ export function CompanyDashboard() {
                   <Button
                     variant="ghost"
                     className="text-blue-600 hover:text-blue-800 flex items-center"
-                    onClick={() =>
-                      navigate(`/company/${user?.id}/applications`)
-                    }
+                    onClick={() => navigate(`/company/${user?.id}/dashboard`)}
                   >
                     View All Applications
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -688,11 +685,11 @@ export function CompanyDashboard() {
                   </Button>
                 </div>
                 <div className="divide-y divide-gray-100">
-                  {activeJobs.map((job) => (
+                  {jobs.slice(0, 2).map((job) => (
                     <div
                       key={job.id}
                       className="p-4 hover:bg-blue-50 transition-colors cursor-pointer"
-                      onClick={() => navigate(`/company/job/${job.id}`)}
+                      onClick={() => navigate(`/jobs/company/${user?.id}`)}
                     >
                       <div className="flex justify-between mb-2">
                         <h4 className="font-medium text-gray-900">
@@ -705,20 +702,20 @@ export function CompanyDashboard() {
                       <div className="flex justify-between text-sm">
                         <div className="flex items-center text-gray-600">
                           <Building2 className="w-4 h-4 mr-1" />
-                          {job.department}
+                          {job.department || "Department"}
                         </div>
                         <span className="inline-flex items-center text-blue-600">
                           <Users className="w-4 h-4 mr-1" />
-                          {job.applications} applicants
+                          {job.application_count || 0} applicants
                         </span>
                       </div>
                       <div className="flex justify-between mt-3">
                         <div className="flex text-xs text-gray-500 items-center">
                           <Calendar className="w-3 h-3 mr-1" />
-                          <span>Deadline: {job.deadline}</span>
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          Posted: {job.posted}
+                          <span>
+                            Posted:{" "}
+                            {new Date(job.created_at).toLocaleDateString()}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -728,7 +725,7 @@ export function CompanyDashboard() {
                   <Button
                     variant="ghost"
                     className="text-blue-600 hover:text-blue-800 flex items-center justify-center"
-                    onClick={() => navigate("/company/post-job")}
+                    onClick={() => navigate(`/company/post-job/${user?.id}`)}
                   >
                     <Plus className="w-4 h-4 mr-1" />
                     Post New Job
