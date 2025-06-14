@@ -27,8 +27,9 @@ class EligibilityCheckSerializer(serializers.Serializer):
     cv = serializers.FileField()
     job = serializers.IntegerField(min_value=1) 
     
+# serializers.py
 class ScheduleInterviewSerializer(serializers.Serializer):
     cv = serializers.FileField()
-    job = serializers.IntegerField()  
+    job = serializers.IntegerField()
     interview_date = serializers.DateField()
     interview_time = serializers.CharField()

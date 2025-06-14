@@ -59,7 +59,7 @@ class ApplicationCreateView(generics.CreateAPIView):
             missing_skills = match_result['missing_skills']
             
             # Check if the match score meets the threshold
-            if match_score < 60:
+            if match_score < 50:
                 return Response({
                     "error": "Your profile doesn't match the job requirements",
                     "match_score": round(match_score, 2),
@@ -150,7 +150,7 @@ class CheckEligibilityView(APIView):
             
             response_data = {
                 "match_score": round(match_score, 2),
-                "eligible": match_score >= 60,
+                "eligible": match_score >= 50,
                 "missing_skills": missing_skills if missing_skills else []
             }
             
@@ -194,7 +194,7 @@ class ScheduleInterviewView(APIView):
             missing_skills = match_result['missing_skills']
             
             # Check if the match score meets the threshold
-            if match_score < 70:
+            if match_score < 50:
                 return Response({
                     "error": "Your profile doesn't match the job requirements",
                     "match_score": round(match_score, 2),

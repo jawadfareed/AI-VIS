@@ -419,15 +419,19 @@ export function JobApplicationPage() {
     try {
       setIsProcessing(true);
       const formData = new FormData();
-      formData.append("cv", cvFile);
-      formData.append("job", jobId);
+      formData.append("cv", cvFile); 
+      formData.append("job", jobId.toString()); 
       formData.append("interview_date", date);
-      formData.append("interview_time", time);
+      formData.append("interview_time", time); 
 
-      const response = await api.post<Application>(
+      const response = await api.post(
         "/applications/schedule-interview/",
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
 
       if (response.data?.id) {

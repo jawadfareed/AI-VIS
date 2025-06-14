@@ -10,7 +10,6 @@ import {
   DollarSign,
   CheckCircle,
   Bell,
-  Settings,
   ChevronRight,
   Filter,
   Star,
@@ -18,7 +17,6 @@ import {
   Zap,
   AlertCircle,
   TrendingUp,
-  Shield,
   ChevronDown,
   BookOpen,
   ClipboardList,
@@ -86,31 +84,7 @@ const jobCategories = [
   "Education",
 ];
 
-// scheduledInterviews mock data
-const scheduledInterviews: ScheduledInterview[] = [
-  {
-    id: "interview-1",
-    jobTitle: "Senior Frontend Developer",
-    companyName: "TechCorp Inc.",
-    dateTime: new Date(
-      new Date().getTime() + 2 * 24 * 60 * 60 * 1000
-    ).toISOString(),
-  },
-  // {
-  //   id: "interview-2",
-  //   jobTitle: "React Developer",
-  //   companyName: "InnoSoft Solutions",
-  //   dateTime: new Date(
-  //     new Date().getTime() + 5 * 24 * 60 * 60 * 1000
-  //   ).toISOString(),
-  // },
-];
-
 export function CandidateDashboard() {
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
-
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -119,13 +93,80 @@ export function CandidateDashboard() {
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Jobs");
   const [showFilters, setShowFilters] = useState(false);
+  const [scheduledInterviews, setScheduledInterviews] = useState<
+    ScheduledInterview[]
+  >([]);
+  const [applicationStats, setApplicationStats] = useState({
+    total: 0,
+    pending: 0,
+    scheduled: 0,
+  });
+
+  useEffect(() => {
+    const fetchScheduledInterviews = async () => {
+      if (!user?.id) return;
+
+      try {
+        const res = await api.get(`/applications/user/${user.id}`);
+        const data = Array.isArray(res.data.results)
+          ? res.data.results
+          : res.data;
+
+        const total = data.length;
+        const pending = data.filter(
+          (a: any) => a.status?.toLowerCase() === "pending"
+        ).length;
+        const scheduledApps = data.filter(
+          (a: any) => a.status?.toLowerCase() === "scheduled"
+        );
+
+        const scheduled = scheduledApps.map((a: any) => ({
+          id: a.id,
+          jobTitle: a.job_details?.title || "Untitled",
+          companyName: a.job_details?.company_name || "Unknown",
+          dateTime: new Date(`${a.interview_date} ${a.interview_time}`),
+        }));
+
+        setApplicationStats({
+          total,
+          pending,
+          scheduled: scheduled.length,
+        });
+
+        setScheduledInterviews(scheduled);
+      } catch (err) {
+        console.error("Failed to fetch interviews", err);
+      }
+    };
+
+    fetchScheduledInterviews();
+  }, [user?.id]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      scheduledInterviews.forEach((interview) => {
+        const interviewTime = new Date(interview.dateTime);
+        if (Math.abs(now.getTime() - interviewTime.getTime()) < 60000) {
+          navigate(`/interview/${interview.id}`);
+          toast.success("Redirecting to your interview...");
+        }
+      });
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [scheduledInterviews]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
 
   // Mock data for dashboard stats
   const dashboardStats = {
-    applicationsSubmitted: 3,
-    interviewsScheduled: 2,
+    applicationsSubmitted: applicationStats.total,
+    interviewsScheduled: applicationStats.pending,
     savedJobs: 0,
-    profileViews: 2,
+    profileViews: applicationStats.scheduled,
   };
 
   useEffect(() => {
@@ -198,13 +239,7 @@ export function CandidateDashboard() {
   };
 
   const handleApplyNow = (jobId: string) => {
-    navigate(`/jobs/${jobId}/apply/`); 
-  };
-
-  const getMatchColor = (percentage: number) => {
-    if (percentage >= 80) return "text-green-600";
-    if (percentage >= 60) return "text-blue-600";
-    return "text-orange-500";
+    navigate(`/jobs/${jobId}/apply/`);
   };
 
   if (error) {
@@ -365,7 +400,7 @@ export function CandidateDashboard() {
                 },
                 {
                   icon: TrendingUp,
-                  label: "Profile Views",
+                  label: "Upcoming Interviews",
                   value: dashboardStats.profileViews,
                   color: "orange",
                 },
@@ -459,9 +494,14 @@ export function CandidateDashboard() {
                     </div>
 
                     <div className="mt-4 flex gap-2">
-                      <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+                      <Button
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                        onClick={() => navigate(`/interview/${interview.id}`)}
+                        disabled={new Date() < new Date(interview.dateTime)}
+                      >
                         Start
                       </Button>
+
                       <Button
                         variant="outline"
                         className="flex-1 border-blue-200 text-blue-600"
