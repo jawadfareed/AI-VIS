@@ -310,7 +310,7 @@ export function CandidateDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-200 via-indigo-100 to-white overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-blue-100 via-indigo-100 to-white overflow-x-hidden">
       {/* Fixed Header with glass effect */}
       <motion.nav
         initial={{ y: -100 }}
