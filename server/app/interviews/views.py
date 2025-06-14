@@ -67,7 +67,6 @@ VIDEO_LABELS = {
     3: "Happy", 4: "Sad", 5: "Surprise", 6: "Neutral"
 }
 
-
 def load_llm_model():
     """Load Llama3 model & tokenizer once."""
     if MODELS["llm_model"] is None or MODELS["llm_tokenizer"] is None:

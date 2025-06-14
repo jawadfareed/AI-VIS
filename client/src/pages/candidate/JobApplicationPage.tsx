@@ -81,7 +81,7 @@ const InterviewOptionsModal = ({
     const today = new Date();
     for (let i = 1; i <= 7; i++) {
       const nextDay = new Date(today);
-      nextDay.setDate(today.getDate() + i);
+      nextDay.setDate((today.getDate() + i)-1);
       days.push({
         value: nextDay.toISOString().split("T")[0],
         label: nextDay.toLocaleDateString("en-US", {
