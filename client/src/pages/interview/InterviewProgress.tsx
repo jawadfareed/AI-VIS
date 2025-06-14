@@ -40,9 +40,14 @@ import { useAuthStore } from "../../store/authStore";
 interface QuestionData {
   question: string;
   answer: string;
-  score: number; 
-  audio_score: number; 
-  video_score: number; 
+  score: number;
+  audio_score: number;
+  video_score: number;
+  difficulty: string;
+  strengths: string[];
+  weaknesses: string[];
+  suggestions: string[];
+  detailed_scores?: Record<string, number>;
 }
 
 interface ResultData {
@@ -82,12 +87,15 @@ export function InterviewProgress() {
     const fetchResults = async () => {
       try {
         const res = await fetch(`/interviews/result/${interviewId}`);
-        if (!res.ok) throw new Error();
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData?.error || "Failed to fetch results");
+        }
         const data: ResultData = await res.json();
         setResults(data);
-      } catch {
-        toast.error("Couldn’t load real results — showing dummy.");
-        setResults(dummyResults as any);
+      } catch (err: any) {
+        toast.error(err.message || "Couldn’t load interview results");
+        setError(err.message);
       } finally {
         setIsLoading(false);
       }
@@ -236,11 +244,6 @@ export function InterviewProgress() {
                 id: "overview",
                 label: "Overview",
                 icon: <Award className="h-4 w-4" />,
-              },
-              {
-                id: "detailed",
-                label: "Detailed Analysis",
-                icon: <BarChart3 className="h-4 w-4" />,
               },
               {
                 id: "feedback",
@@ -469,97 +472,6 @@ export function InterviewProgress() {
               </div>
             </motion.div>
 
-            {/* Strengths & Improvements */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
-            >
-              <div className="bg-white rounded-2xl shadow-lg border border-indigo-100 overflow-hidden">
-                <div className="bg-gradient-to-r from-emerald-600 to-green-500 px-6 py-3 flex items-center">
-                  <BadgeCheck className="h-5 w-5 text-white mr-2" />
-                  <h3 className="text-white font-semibold">Key Strengths</h3>
-                </div>
-                <div className="p-5">
-                  <ul className="space-y-3">
-                    {strengths.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-center justify-between"
-                      >
-                        <div className="flex items-center">
-                          <div className="w-1.5 h-1.5 bg-green-500 rounded-full mr-2"></div>
-                          <span className="text-sm text-gray-700">
-                            {item.title}
-                          </span>
-                        </div>
-                        <div className="flex items-center">
-                          <span className="font-semibold text-green-600">
-                            {item.score}%
-                          </span>
-                          <div className="ml-2 w-12 h-1.5 bg-gray-100 rounded-full">
-                            <div
-                              className="h-1.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-400"
-                              style={{ width: `${item.score}%` }}
-                            />
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                    These are your top performing areas based on the interview
-                    assessment.
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-2xl shadow-lg border border-indigo-100 overflow-hidden">
-                <div className="bg-gradient-to-r from-amber-600 to-amber-500 px-6 py-3 flex items-center">
-                  <AlertTriangle className="h-5 w-5 text-white mr-2" />
-                  <h3 className="text-white font-semibold">Areas for Growth</h3>
-                </div>
-                <div className="p-5">
-                  <ul className="space-y-3">
-                    {improvements.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-center justify-between"
-                      >
-                        <div className="flex items-center">
-                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mr-2"></div>
-                          <span className="text-sm text-gray-700">
-                            {item.title}
-                          </span>
-                        </div>
-                        <div className="flex items-center">
-                          <span className="font-semibold text-amber-600">
-                            {item.score}%
-                          </span>
-                          <div className="ml-2 w-12 h-1.5 bg-gray-100 rounded-full">
-                            <div
-                              className="h-1.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-400"
-                              style={{ width: `${item.score}%` }}
-                            />
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                    Focus on these areas to improve your overall interview
-                    performance.
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-
-        {/* Detailed Analysis Tab */}
-        {activeTab === "detailed" && (
-          <div className="space-y-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -688,106 +600,6 @@ export function InterviewProgress() {
                     />
                   </BarChart>
                 </ResponsiveContainer>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-            >
-              <div className="bg-white/95 backdrop-blur-md p-7 rounded-3xl shadow-xl border border-indigo-100">
-                <h2 className="text-xl font-bold mb-5 text-gray-800 flex items-center">
-                  <svg
-                    className="w-6 h-6 mr-3 text-emerald-600"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M5 11l7-7 7 7M5 19l7-7 7 7"
-                    />
-                  </svg>
-                  Top Performing Questions
-                </h2>
-                <div className="space-y-5">
-                  {[3, 7, 11].map((qNum) => {
-                    const qd = results!.questions_data[qNum];
-                    return (
-                      <div key={qNum}>
-                        <span>Question {qNum + 1}</span>
-                        <p className="mt-2 text-gray-700">{qd.question}</p>
-                        <div className="mt-3 text-sm text-indigo-700">
-                          <strong>Your Answer:</strong> {qd.answer}
-                        </div>
-                        <div className="mt-2 flex items-center text-emerald-700 text-sm">
-                          <CheckCircle className="h-4 w-4 mr-1.5" />
-                          <span>Score: {qd.score}%</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="bg-white/95 backdrop-blur-md p-7 rounded-3xl shadow-xl border border-indigo-100">
-                <h2 className="text-xl font-bold mb-5 text-gray-800 flex items-center">
-                  <svg
-                    className="w-6 h-6 mr-3 text-amber-600"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                  Areas for Improvement
-                </h2>
-                <div className="space-y-5">
-                  {[1, 5, 9].map((qNum) => (
-                    <div
-                      key={qNum}
-                      className="p-5 bg-amber-50 rounded-2xl border border-amber-100 hover:shadow-md transition-shadow duration-300"
-                    >
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="font-semibold text-gray-800 text-lg">
-                          Question {qNum + 1}
-                        </span>
-                        <div className="bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm">
-                          {chartData[qNum].voice}%
-                        </div>
-                      </div>
-                      <p className="text-gray-700">
-                        {qNum === 1 &&
-                          "Explain your approach to learning new technologies."}
-                        {qNum === 5 &&
-                          "Describe your experience with cloud platforms."}
-                        {qNum === 9 &&
-                          "How do you manage conflicting priorities?"}
-                      </p>
-                      <div className="mt-3 pt-3 border-t border-amber-200">
-                        <div className="flex items-start text-amber-800">
-                          <Lightbulb className="h-5 w-5 mr-2 flex-shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-medium mb-1">Improvement Tip:</p>
-                            <p className="text-sm">
-                              Be more concise and provide specific real-world
-                              examples that highlight your skills.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
             </motion.div>
           </div>

@@ -37,7 +37,7 @@ class Interview(models.Model):
     # Enhanced fields for better tracking
     duration_minutes = models.IntegerField(default=0)
     questions_completed = models.IntegerField(default=0)
-    average_response_time = models.FloatField(default=0)  # in seconds
+    average_response_time = models.FloatField(default=0)  
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -187,3 +187,24 @@ class InterviewAnalytics(models.Model):
     
     def __str__(self):
         return f"Analytics for Interview {self.interview.id}"
+
+class InterviewResult(models.Model):
+    interview = models.OneToOneField(Interview, on_delete=models.CASCADE, related_name="result")
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="interview_results")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="interview_results")
+
+    # Scores
+    avg_content_score = models.FloatField(default=0)
+    avg_voice_score = models.FloatField(default=0)
+    avg_facial_score = models.FloatField(default=0)
+    final_combined_score = models.FloatField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "interviews_interview_result"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Result for Interview {self.interview.id} ({self.user.username})"
