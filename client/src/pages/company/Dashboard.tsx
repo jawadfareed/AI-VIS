@@ -28,9 +28,11 @@ import {
 import { DashboardLayout } from "../../components/layout/DashboardLayout";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { Job } from "../../types";
+import api from "../../api";
+import toast from "react-hot-toast";
 
 // Animation variants
 const fadeInUp = {
@@ -46,9 +48,66 @@ const sectionVariants = {
 export function CompanyDashboard() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const { companyId } = useParams();
   const [isLoading, setIsLoading] = useState(true);
   const [jobs, setJobs] = useState<Job[]>([]);
-  
+  const [loading, setLoading] = useState(true);
+  const [companyName, setCompanyName] = useState("");
+  const [applicationCount, setApplicationCount] = useState(0);
+  const [interviewCount, setInterviewCount] = useState(0);
+
+  useEffect(() => {
+    const fetchScheduledInterviews = async () => {
+      try {
+        const res = await api.get(
+          `/applications/company/${user?.id}/interviews/scheduled/`
+        );
+        setInterviewCount(res.data.count);
+      } catch (error) {
+        console.error("Error fetching scheduled interviews:", error);
+      }
+    };
+
+    if (user?.id) {
+      fetchScheduledInterviews();
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        const res = await api.get(`/applications/company/${user?.id}`);
+        const apps = res.data.results || res.data;
+        setApplicationCount(apps.length);
+      } catch (error) {
+        console.error("Error fetching applications by company:", error);
+      }
+    };
+
+    if (user?.id) {
+      fetchApplications();
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    const fetchCompanyJobs = async () => {
+      try {
+        const response = await api.get(`/jobs/company/${user?.id}`);
+        const responseData = response.data.results || response.data;
+        setJobs(responseData);
+        if (responseData.length > 0) {
+          setCompanyName(responseData[0].company_name);
+        }
+      } catch (error) {
+        console.error("Error fetching company jobs:", error);
+        toast.error("Failed to load job postings");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCompanyJobs();
+  }, [companyId, user?.id]);
 
   // Simulate loading state
   useEffect(() => {
@@ -62,15 +121,15 @@ export function CompanyDashboard() {
   const stats = [
     {
       label: "Total Applications",
-      value: "2",
+      value: applicationCount.toString(),
       icon: Users,
-      change: "+12%",
+      change: "+4%",
       color: "bg-blue-600",
       trend: "up",
     },
     {
       label: "Active Jobs",
-      value: "3",
+      value: jobs.length.toString(),
       icon: Briefcase,
       change: "+5%",
       color: "bg-green-500",
@@ -78,7 +137,7 @@ export function CompanyDashboard() {
     },
     {
       label: "Interviews Scheduled",
-      value: "8",
+      value: interviewCount.toString(),
       icon: MessageSquare,
       change: "+2",
       color: "bg-purple-500",

@@ -234,6 +234,23 @@ class ApplicationsByUserIDView(ListAPIView):
         user_id = self.kwargs.get("user_id")
         return Application.objects.filter(user__id=user_id)
     
+class ScheduledInterviewsByCompany(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, company_id):
+        scheduled = Application.objects.filter(
+            status="scheduled",
+            job__company_id=company_id
+        )
+        return Response({"count": scheduled.count()})
+class ApplicationsByCompanyView(ListAPIView):
+    serializer_class = ApplicationSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        company_id = self.kwargs["company_id"]
+        return Application.objects.filter(job__company_id=company_id)
+    
 class AllApplicationsView(generics.ListAPIView):
     serializer_class = ApplicationSerializer
     queryset = Application.objects.all()
