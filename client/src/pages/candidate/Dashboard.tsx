@@ -310,7 +310,7 @@ export function CandidateDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-blue-200 via-indigo-100 to-white overflow-x-hidden">
       {/* Fixed Header with glass effect */}
       <motion.nav
         initial={{ y: -100 }}
@@ -437,14 +437,14 @@ export function CandidateDashboard() {
               <h2 className="text-2xl font-bold text-gray-900">
                 Upcoming Interviews
               </h2>
-              <Button
+              {/* <Button
                 variant="outline"
                 className="border-blue-200 text-blue-600 flex items-center space-x-1"
                 onClick={() => navigate("/interviews")}
               >
                 <span>View All</span>
                 <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
+              </Button> */}
             </div>
 
             {scheduledInterviews.length > 0 ? (
@@ -502,12 +502,12 @@ export function CandidateDashboard() {
                         Start
                       </Button>
 
-                      <Button
+                      {/* <Button
                         variant="outline"
                         className="flex-1 border-blue-200 text-blue-600"
                       >
                         Reschedule
-                      </Button>
+                      </Button> */}
                     </div>
                   </motion.div>
                 ))}
