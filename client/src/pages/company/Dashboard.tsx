@@ -45,7 +45,23 @@ const sectionVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
+interface RecentApplication {
+  id: string;
+  user_name: string;
+  position: string;
+  status: string;
+  created_at: string;
+  match_score: string;
+  skills: string[];
+  job_details: {
+    title: string;
+  };
+}
+
 export function CompanyDashboard() {
+  const [recentApplications, setRecentApplications] = useState<
+    RecentApplication[]
+  >([]);
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { companyId } = useParams();
@@ -55,6 +71,48 @@ export function CompanyDashboard() {
   const [companyName, setCompanyName] = useState("");
   const [applicationCount, setApplicationCount] = useState(0);
   const [interviewCount, setInterviewCount] = useState(0);
+
+  useEffect(() => {
+    const fetchRecentApplications = async () => {
+      try {
+        const res = await api.get(`/applications/company/${user?.id}`);
+        const apps = res.data.results || res.data;
+
+        const formatted = apps
+          .sort(
+            (a: any, b: any) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime()
+          )
+          .slice(0, 3) 
+          .map((a: any) => ({
+            id: a.id,
+            user_name: a.user_name || "Candidate",
+            position: a.job_details?.title || "N/A",
+            status: a.status || "Pending Review",
+            created_at: new Date(a.created_at).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            match_score: `${a.match_score}%`,
+            skills: Array.isArray(a.missing_skills)
+              ? a.missing_skills
+              : (a.missing_skills || "")
+                  .split(",")
+                  .map((s: string) => s.trim())
+                  .filter(Boolean),
+            job_details: a.job_details,
+          }));
+
+        setRecentApplications(formatted);
+      } catch (error) {
+        console.error("Failed to fetch recent applications", error);
+        toast.error("Unable to load recent applications");
+      }
+    };
+
+    if (user?.id) fetchRecentApplications();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchScheduledInterviews = async () => {
@@ -150,29 +208,6 @@ export function CompanyDashboard() {
       change: "+3%",
       color: "bg-yellow-500",
       trend: "up",
-    },
-  ];
-
-  const recentApplications = [
-    {
-      id: "1",
-      name: "John Doe",
-      position: "Senior Frontend Developer",
-      status: "Pending Review",
-      date: "2h ago",
-      avatar: "JD",
-      skills: ["React", "TypeScript", "Tailwind CSS"],
-      match: "92%",
-    },
-    {
-      id: "2",
-      name: "Jane Smith",
-      position: "UX Designer",
-      status: "Interview Scheduled",
-      date: "5h ago",
-      avatar: "JS",
-      skills: ["Figma", "User Research", "Prototyping"],
-      match: "88%",
     },
   ];
 
@@ -314,20 +349,20 @@ export function CompanyDashboard() {
                     Welcome back, {user?.name || "Company"}!
                   </h2>
                   <p className="text-blue-100 mt-2 max-w-xl">
-                    Your recruitment dashboard is showing positive trends. You
-                    have 8 interviews scheduled today and 156 new applications
-                    this week.
+                    Your dashboard reflects your company’s momentum. Keep
+                    leading with vision every decision here drives growth,
+                    innovation, and success.
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  <Button
+                  {/* <Button
                     variant="outline"
                     className="text-white border-white/30 hover:bg-white/10 hover:border-white"
                     // onClick={() => navigate("/company/reports")}
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Export
-                  </Button>
+                  </Button> */}
                   <Button
                     className="bg-white text-blue-600 hover:bg-blue-50"
                     onClick={() => navigate(`/company/post-job/${user?.id}`)}
@@ -410,7 +445,7 @@ export function CompanyDashboard() {
                       <Filter className="w-4 h-4 mr-1" />
                       Filter
                     </Button>
-                    <Button
+                    {/* <Button
                       variant="ghost"
                       size="sm"
                       className="text-blue-600 hover:bg-blue-50"
@@ -419,7 +454,7 @@ export function CompanyDashboard() {
                       }
                     >
                       View All
-                    </Button>
+                    </Button> */}
                   </div>
                 </div>
                 <div className="divide-y divide-gray-100">
@@ -431,16 +466,16 @@ export function CompanyDashboard() {
                     >
                       <div className="flex items-start">
                         <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center font-medium mr-4 shadow-sm">
-                          {app.avatar}
+                          {app.user_name.charAt(0)}
                         </div>
                         <div className="flex-grow">
                           <div className="flex justify-between">
                             <h4 className="font-medium text-gray-900">
-                              {app.name}
+                              {app.user_name}
                             </h4>
                             <div className="flex items-center">
                               <span className="text-sm text-gray-500 mr-3">
-                                {app.date}
+                                {app.created_at}
                               </span>
                               <span
                                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
@@ -456,7 +491,7 @@ export function CompanyDashboard() {
                               {app.position}
                             </p>
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                              {app.match} Match
+                              {app.match_score} Match
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap gap-1">
@@ -489,7 +524,7 @@ export function CompanyDashboard() {
               </Card>
 
               {/* Additional Card - Analytics Overview */}
-              <motion.div
+              {/* <motion.div
                 variants={fadeInUp}
                 transition={{ delay: 0.3 }}
                 className="mt-8"
@@ -623,7 +658,7 @@ export function CompanyDashboard() {
                     </Button>
                   </div>
                 </Card>
-              </motion.div>
+              </motion.div> */}
             </motion.div>
 
             {/* Right Column */}
@@ -702,7 +737,7 @@ export function CompanyDashboard() {
               </Card>
 
               {/* Upcoming Interviews Card */}
-              <Card className="border border-gray-100 shadow-sm overflow-hidden">
+              {/* <Card className="border border-gray-100 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                   <div className="flex items-center">
                     <MessageSquare className="w-5 h-5 text-blue-600 mr-2" />
@@ -776,7 +811,7 @@ export function CompanyDashboard() {
                     Join
                   </Button>
                 </div>
-              </Card>
+              </Card> */}
             </motion.div>
           </div>
         </div>

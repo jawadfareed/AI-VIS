@@ -86,23 +86,23 @@ export function CompanyProfile() {
   };
 
   // Company Stats (sample data)
-  const companyStats = [
-    {
-      label: "Active Jobs",
-      value: "2",
-      icon: Briefcase,
-    },
-    {
-      label: "Total Applications",
-      value: "3",
-      icon: Users,
-    },
-    {
-      label: "Avg. Time to Hire",
-      value: "7 days",
-      icon: Clock,
-    },
-  ];
+  // const companyStats = [
+  //   {
+  //     label: "Active Jobs",
+  //     value: "2",
+  //     icon: Briefcase,
+  //   },
+  //   {
+  //     label: "Total Applications",
+  //     value: "3",
+  //     icon: Users,
+  //   },
+  //   {
+  //     label: "Avg. Time to Hire",
+  //     value: "7 days",
+  //     icon: Clock,
+  //   },
+  // ];
 
   if (isLoading) {
     return (
@@ -210,7 +210,7 @@ export function CompanyProfile() {
           </motion.div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {companyStats.map((stat, i) => (
               <motion.div
                 key={stat.label}
@@ -237,7 +237,7 @@ export function CompanyProfile() {
                 </Card>
               </motion.div>
             ))}
-          </div>
+          </div> */}
 
           {/* Main Content */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
