@@ -276,3 +276,55 @@ LINE 1: ..., "interviews_interview_result"."updated_at" FROM "interview...
 SubmitAnswerView started for interview 8fcddfa3-ab5f-42ab-8a19-6c6e2734e035
 Audio score: 5
 Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Audio score: 5
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Audio score: 5
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Audio score: 5
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Audio score: 5
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '4'
+SubmitAnswerView started for interview b8526763-cabf-43dd-b45b-2bd35341c6e1
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '10'
+Facial emotion prediction failed: 'NoneType' object has no attribute 'lower'
+Groq scoring result: '0'

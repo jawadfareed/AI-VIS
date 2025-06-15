@@ -1,6 +1,6 @@
 # interviews/serializers.py
 from rest_framework import serializers
-from .models import Interview, Question, Answer
+from .models import Interview, InterviewResult, Question, Answer
 
 class QuestionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -22,3 +22,17 @@ class InterviewSerializer(serializers.ModelSerializer):
         model = Interview
         fields = ['interview_id', 'application', 'user', 'start_time', 'questions']
         read_only_fields = ('user', 'start_time', 'status', 'total_score')
+
+class InterviewResultSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InterviewResult
+        fields = [
+            "interview_id",
+            "application_id",
+            "question_results",
+            "avg_content_score",
+            "avg_voice_score",
+            "avg_facial_score",
+            "final_combined_score",
+            "created_at",
+        ]

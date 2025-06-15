@@ -40,19 +40,14 @@ import { useAuthStore } from "../../store/authStore";
 interface QuestionData {
   question: string;
   answer: string;
-  score: number;
-  audio_score: number;
-  video_score: number;
-  difficulty: string;
-  strengths: string[];
-  weaknesses: string[];
-  suggestions: string[];
-  detailed_scores?: Record<string, number>;
+  score: number; // as percent 0–100
+  audio_score: number; // as percent
+  video_score: number; // as percent
 }
 
 interface ResultData {
   questions_data: QuestionData[];
-  total_score: number; // this is your finalScore
+  total_score: number; // 0–100 (we’ll map it from final_combined_score*10)
 }
 
 const COLORS = ["#4338CA", "#8B5CF6", "#3B82F6"];
@@ -86,13 +81,25 @@ export function InterviewProgress() {
   useEffect(() => {
     const fetchResults = async () => {
       try {
-        const res = await fetch(`/interviews/result/${interviewId}`);
+        const res = await fetch(`/interviews/result/${interviewId}/`);
         if (!res.ok) {
           const errorData = await res.json();
           throw new Error(errorData?.error || "Failed to fetch results");
         }
-        const data: ResultData = await res.json();
-        setResults(data);
+        const srv = await res.json();
+
+        const mapped: ResultData = {
+          total_score: Math.round((srv.final_combined_score || 0) * 10),
+          questions_data: srv.question_results.map((qr: any) => ({
+            question: qr.question,
+            answer: qr.answer,
+            score: Math.round((qr.content_score || 0) * 10),
+            audio_score: Math.round((qr.audio_score || 0) * 10),
+            video_score: Math.round((qr.video_score || 0) * 10),
+          })),
+        };
+
+        setResults(mapped);
       } catch (err: any) {
         toast.error(err.message || "Couldn’t load interview results");
         setError(err.message);

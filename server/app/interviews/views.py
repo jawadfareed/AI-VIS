@@ -31,8 +31,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 import time
-from .models import Interview, Question, Answer
-from .serializers import InterviewSerializer, QuestionSerializer, AnswerSerializer
+from .models import Interview, Question, Answer, InterviewResult
+from .serializers import InterviewResultSerializer, InterviewSerializer, QuestionSerializer, AnswerSerializer
 from interview_applications.models import Application
 from groq import Groq, APIError, APITimeoutError
 
@@ -420,52 +420,47 @@ class SubmitAnswerView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, interview_id):
-        logger.info(f"SubmitAnswerView started for interview {interview_id}")
         try:
             # 1) Parse request data
-            answer_text = request.data.get("answer_text", "").strip()
-            audio_file = request.FILES.get("answer_audio")
-            video_frame = request.FILES.get("video_frame")
+            answer_text    = request.data.get("answer_text", "").strip()
+            audio_file     = request.FILES.get("answer_audio")
+            video_frame    = request.FILES.get("video_frame")
             question_index = int(request.data.get("question_index", 0))
 
             if len(answer_text) < 5:
                 return Response({"error": "Answer must be at least 5 characters"},
                                 status=status.HTTP_400_BAD_REQUEST)
 
-            # 2) Fetch interview and current question
+            # 2) Fetch interview & question
             interview = Interview.objects.get(id=interview_id, user=request.user)
             current_q = interview.questions.filter(order=question_index).first()
             if not current_q:
                 return Response({"error": f"Question #{question_index} not found"},
                                 status=status.HTTP_404_NOT_FOUND)
 
-            job_title = interview.application.job.title
-            job_desc = interview.application.job.description
-
-            # 3) Create answer record
+            # 3) Create Answer record
             answer = Answer.objects.create(
                 question=current_q,
                 text=answer_text
             )
 
-            # 4) Predict audio emotion score
+            # 4) Audio emotion scoring
             try:
                 if audio_file:
                     label, conf = predict_audio_emotion(audio_file)
                     answer.audio_score = emotion_to_score(label)
                     answer.audio.save(f"audio_{answer.id}.webm", audio_file)
-                    logger.info(f"Audio score: {answer.audio_score}")
                 else:
                     answer.audio_score = 5.0
             except Exception as e:
                 logger.warning(f"Audio emotion prediction failed: {e}")
                 answer.audio_score = 5.0
 
-            # 5) Predict facial emotion score
+            # 5) Facial emotion scoring
             try:
                 if video_frame:
                     label, conf = predict_facial_emotion(video_frame)
-                    answer.video_score = emotion_to_score(label) if label else 5.0
+                    answer.video_score = emotion_to_score(label)
                     answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
                 else:
                     answer.video_score = 5.0
@@ -473,54 +468,71 @@ class SubmitAnswerView(APIView):
                 logger.warning(f"Facial emotion prediction failed: {e}")
                 answer.video_score = 5.0
 
-            # 6) Score answer with Groq
+            # 6) Content scoring via Groq
             try:
                 scorer = GroqAnswerScorer()
                 answer.score = scorer.score_answer(current_q.text, answer_text)
             except Exception:
                 answer.score = 5.0
+
             answer.save()
 
-            # 7) Completion check — last question = index 11
+            # 7) Check completion (12 questions)
             if question_index >= 11:
-                interview.status = "completed"
+                interview.status   = "completed"
                 interview.end_time = timezone.now()
 
+                # Gather all valid answers
                 answers = Answer.objects.filter(
                     question__interview=interview,
                     score__isnull=False,
                     audio_score__isnull=False,
                     video_score__isnull=False
+                ).order_by('question__order')
+
+                # Compute averages
+                total_content = sum(a.score for a in answers)
+                total_audio   = sum(a.audio_score for a in answers)
+                total_video   = sum(a.video_score for a in answers)
+                count         = answers.count() or 1
+
+                avg_content = total_content / count
+                avg_audio   = total_audio   / count
+                avg_video   = total_video   / count
+                combined_avg= (avg_content + avg_audio + avg_video) / 3
+
+                interview.total_score = round(combined_avg, 2)
+                interview.save(update_fields=["status", "end_time", "total_score"])
+
+                # Build per-question breakdown
+                question_results = []
+                for ans in answers:
+                    question_results.append({
+                        "order": ans.question.order,
+                        "question": ans.question.text,
+                        "answer": ans.text,
+                        "content_score": round(ans.score or 0, 2),
+                        "audio_score":   round(ans.audio_score or 0, 2),
+                        "video_score":   round(ans.video_score or 0, 2),
+                    })
+
+                # Upsert InterviewResult
+                InterviewResult.objects.update_or_create(
+                    interview=interview,
+                    defaults={
+                        "application": interview.application,
+                        "user": request.user,
+                        "question_results": question_results,
+                        "avg_content_score": round(avg_content, 2),
+                        "avg_voice_score":   round(avg_audio, 2),
+                        "avg_facial_score":  round(avg_video, 2),
+                        "final_combined_score": round(combined_avg, 2),
+                    }
                 )
-
-                if answers.count() == 12:
-                    avg_content = answers.aggregate(avg=models.Avg("score"))["avg"] or 0
-                    avg_voice = answers.aggregate(avg=models.Avg("audio_score"))["avg"] or 0
-                    avg_facial = answers.aggregate(avg=models.Avg("video_score"))["avg"] or 0
-                    combined_avg = (avg_content + avg_voice + avg_facial) / 3
-
-                    interview.total_score = round(combined_avg, 2)
-                    interview.save(update_fields=["status", "end_time", "total_score"])
-
-                    # ✅ Save InterviewResult
-                    from .models import InterviewResult
-                    InterviewResult.objects.update_or_create(
-                        interview=interview,
-                        defaults={
-                            "application": interview.application,
-                            "user": interview.user,
-                            "avg_content_score": round(avg_content, 2),
-                            "avg_voice_score": round(avg_voice, 2),
-                            "avg_facial_score": round(avg_facial, 2),
-                            "final_combined_score": round(combined_avg, 2),
-                        }
-                    )
-                else:
-                    interview.save(update_fields=["status", "end_time"])
 
                 return Response({"completed": True})
 
-            # 8) Generate next question
+            # 8) Otherwise generate next question
             PREDEF_COUNT = 2
             if question_index < PREDEF_COUNT - 1:
                 nxt = interview.questions.get(order=question_index + 1)
@@ -528,7 +540,11 @@ class SubmitAnswerView(APIView):
             else:
                 diff = self._adjust_difficulty(answer.score)
                 generator = EnhancedLLMQuestionGenerator()
-                txt = generator.generate_question(job_title, job_desc, diff, [])
+                txt = generator.generate_question(
+                    interview.application.job.title,
+                    interview.application.job.description,
+                    diff
+                )
                 q = Question.objects.create(
                     interview=interview,
                     text=txt,
@@ -547,10 +563,10 @@ class SubmitAnswerView(APIView):
             })
 
         except Interview.DoesNotExist:
-            return Response({"error": "Interview not found"}, status=404)
+            return Response({"error": "Interview not found"}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             logger.exception("Unhandled error in SubmitAnswerView")
-            return Response({"error": "Internal server error"}, status=500)
+            return Response({"error": "Internal server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def _adjust_difficulty(self, score: float) -> str:
         if score >= 8:
@@ -561,65 +577,55 @@ class SubmitAnswerView(APIView):
 
 
 class InterviewResultView(APIView):
-    permission_classes = [AllowAny]  # Allow any user to view results
+    permission_classes = [AllowAny]
+    serializer_class = InterviewResultSerializer
 
     def get(self, request, interview_id):
         try:
-            interview = Interview.objects.get(id=interview_id, user=request.user)
-            answers = Answer.objects.filter(
-                question__interview=interview
-            ).select_related("question").order_by("question__order")
+            # Only allow the candidate who owns this interview to view it
+            result = InterviewResult.objects.get(
+                interview__id=interview_id,
+                user=request.user
+            )
+        except InterviewResult.DoesNotExist:
+            return Response(
+                {"error": "Interview result not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
 
-            result = {
-                "interview_id": str(interview.id),
-                "status": interview.status,
-                "duration": (
-                    (interview.end_time - interview.start_time).total_seconds() / 60
-                    if interview.end_time else 0
-                ),
-                "questions_data": []
-            }
+        return Response({
+            "interview_id": str(result.interview_id),
+            "application_id": str(result.application_id),
+            "question_results": result.question_results,
+            "avg_content_score": result.avg_content_score,
+            "avg_voice_score": result.avg_voice_score,
+            "avg_facial_score": result.avg_facial_score,
+            "final_combined_score": result.final_combined_score,
+            "created_at": result.created_at,
+        })
+    
 
-            total_content_score = 0
-            total_voice_score = 0
-            total_facial_score = 0
-            count = 0
+class AllInterviewResultsView(APIView):
+    permission_classes = [AllowAny]
 
-            for ans in answers:
-                if ans.score is not None and ans.audio_score is not None and ans.video_score is not None:
-                    total_content_score += ans.score
-                    total_voice_score += ans.audio_score
-                    total_facial_score += ans.video_score
-                    count += 1
+    def get(self, request):
+        # remove the user filter so *every* result is returned
+        results = InterviewResult.objects.all().order_by('-created_at')
 
-                result["questions_data"].append({
-                    "question": ans.question.text,
-                    "answer": ans.text,
-                    "score": ans.score or 0,
-                    "audio_score": ans.audio_score or 0,
-                    "video_score": ans.video_score or 0,
-                })
+        serializer = InterviewResultSerializer(results, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+# views.py
+class InterviewResultsByInterviewView(APIView):
+    permission_classes = [AllowAny]
 
-            if count > 0:
-                avg_content = total_content_score / count
-                avg_voice = total_voice_score / count
-                avg_facial = total_facial_score / count
-                combined_avg = (avg_content + avg_voice + avg_facial) / 3
+    def get(self, request, interview_id):
+        results = InterviewResult.objects.filter(interview__id=interview_id)
+        if not results.exists():
+            return Response(
+                {"detail": "No results found for that interview."},
+                status=status.HTTP_404_NOT_FOUND
+            )
 
-                interview.total_score = round(combined_avg, 2)
-                interview.save(update_fields=["total_score"])
-
-                result["avg_content_score"] = round(avg_content, 2)
-                result["avg_voice_score"] = round(avg_voice, 2)
-                result["avg_facial_score"] = round(avg_facial, 2)
-                result["final_combined_score"] = round(combined_avg, 2)
-                result["total_score"] = round(combined_avg, 2)
-
-            return Response(result)
-
-        except Interview.DoesNotExist:
-            return Response({"error": "Interview not found"}, status=404)
-        except Exception as e:
-            logger.exception("Unhandled exception in InterviewResultView")
-            return Response({"error": "Failed to retrieve results"}, status=500)
-
+        serializer = InterviewResultSerializer(results, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)

@@ -310,7 +310,7 @@ export function AIInterview() {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setCanEditAnswer(true);
-      handleStartRecording();
+      // handleStartRecording();
     } catch (error) {
       setCanEditAnswer(true);
       toast.error("Failed to play question. Please record manually.");
@@ -1068,7 +1068,7 @@ export function AIInterview() {
                           {currentDisplayedQuestion?.text ||
                             (isLoading && !isProcessingAnswer
                               ? "Loading interview..."
-                              : "Waiting for question...")}
+                              : "Please Introduce Yourself")}
                         </p>
                       </div>
 
