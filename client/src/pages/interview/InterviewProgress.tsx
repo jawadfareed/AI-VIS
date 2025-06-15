@@ -1,5 +1,4 @@
-// src/pages/InterviewProgress.tsx
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -20,121 +19,171 @@ import {
   ChevronLeft,
   Award,
   BarChart3,
-  MessageSquare,
   Clock,
-  TrendingUp,
-  BadgeCheck,
-  AlertTriangle,
-  BookOpen,
-  CheckCircle,
-  Lightbulb,
-  FileCheck,
+  MessageSquare,
   Mic,
   Video,
-  Briefcase,
+  FileText,
+  Smile,
+  Star,
+  CheckCircle,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import toast from "react-hot-toast";
-import { useAuthStore } from "../../store/authStore";
+import api from "../../api";
 
-interface QuestionData {
+interface QuestionResult {
+  order: number;
   question: string;
   answer: string;
-  score: number; // as percent 0–100
-  audio_score: number; // as percent
-  video_score: number; // as percent
+  content_score: number; // 0–10
+  audio_score: number; // 0–10
+  video_score: number; // 0–10
 }
 
-interface ResultData {
-  questions_data: QuestionData[];
-  total_score: number; // 0–100 (we’ll map it from final_combined_score*10)
+interface InterviewResultData {
+  interview_id: string;
+  application_id: string;
+  question_results: QuestionResult[];
+  avg_content_score: number; // 0–10
+  avg_voice_score: number; // 0–10
+  avg_facial_score: number; // 0–10
+  final_combined_score: number; // 0–10
+  created_at: string;
 }
 
 const COLORS = ["#4338CA", "#8B5CF6", "#3B82F6"];
-const BAR_COLORS = ["#4F46E5", "#10B981", "#F59E0B"];
 
-const dummyResults: ResultData = {
-  total_score: 70,
-  questions_data: Array(12)
-    .fill(null)
-    .map((_, i) => ({
-      question: `Dummy Q${i + 1}`,
-      answer: "This is a placeholder answer.",
-      score: 70,
-      audio_score: 65,
-      video_score: 75,
-    })),
+// Enhanced color palette for the bar chart
+const BAR_COLORS = {
+  content: {
+    primary: "#6366F1",
+    secondary: "#8B5CF6",
+    light: "#C7D2FE",
+    bg: "#F0F4FF",
+  },
+  voice: {
+    primary: "#059669",
+    secondary: "#10B981",
+    light: "#A7F3D0",
+    bg: "#ECFDF5",
+  },
+  facial: {
+    primary: "#DC2626",
+    secondary: "#F59E0B",
+    light: "#FED7AA",
+    bg: "#FEF3C7",
+  },
 };
 
 export function InterviewProgress() {
-  const { interviewId } = useParams();
-  const { user } = useAuthStore((state) => state);
+  const { interviewId } = useParams<{ interviewId: string }>();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userFeedback, setUserFeedback] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [selectedRating, setSelectedRating] = useState<number | null>(null);
-  const [results, setResults] = useState<ResultData | null>(null);
+  const [results, setResults] = useState<InterviewResultData | null>(null);
+  const [activeTab, setActiveTab] = useState<"overview" | "details">(
+    "overview"
+  );
+  const [selectedFeedbacks, setSelectedFeedbacks] = useState<string[]>([]);
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
 
   useEffect(() => {
-    const fetchResults = async () => {
+    async function fetchResult() {
       try {
-        const res = await fetch(`/interviews/result/${interviewId}/`);
-        if (!res.ok) {
-          const errorData = await res.json();
-          throw new Error(errorData?.error || "Failed to fetch results");
-        }
-        const srv = await res.json();
-
-        const mapped: ResultData = {
-          total_score: Math.round((srv.final_combined_score || 0) * 10),
-          questions_data: srv.question_results.map((qr: any) => ({
-            question: qr.question,
-            answer: qr.answer,
-            score: Math.round((qr.content_score || 0) * 10),
-            audio_score: Math.round((qr.audio_score || 0) * 10),
-            video_score: Math.round((qr.video_score || 0) * 10),
-          })),
-        };
-
-        setResults(mapped);
+        const res = await api.get<InterviewResultData>(
+          `/interviews/${interviewId}/result/`,
+          { withCredentials: true }
+        );
+        setResults(res.data);
       } catch (err: any) {
-        toast.error(err.message || "Couldn’t load interview results");
-        setError(err.message);
+        console.error(err);
+        setError(
+          err.response?.data?.error || "Failed to load interview results"
+        );
+        toast.error("Could not fetch results");
       } finally {
         setIsLoading(false);
       }
-    };
-    fetchResults();
+    }
+    fetchResult();
   }, [interviewId]);
 
+  // Convert scores 0–10 into percentages
+  const pct = (val: number) => Math.round(val * 10);
+
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return "text-green-600";
+    if (score >= 80) return "text-emerald-500";
+    if (score >= 70) return "text-amber-500";
+    return "text-red-500";
+  };
+
+  // Custom tooltip for the bar chart
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-4 rounded-xl shadow-2xl border border-gray-200 backdrop-blur-sm">
+          <p className="font-semibold text-gray-800 mb-2">{`Question ${label.replace(
+            "Q",
+            ""
+          )}`}</p>
+          <div className="space-y-2">
+            {payload.map((entry: any, index: number) => (
+              <div
+                key={index}
+                className="flex items-center justify-between min-w-[120px]"
+              >
+                <div className="flex items-center">
+                  <div
+                    className="w-3 h-3 rounded-full mr-2"
+                    style={{ backgroundColor: entry.color }}
+                  />
+                  <span className="text-sm font-medium text-gray-600">
+                    {entry.dataKey}
+                  </span>
+                </div>
+                <span className="text-sm font-bold text-gray-800">
+                  {entry.value}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const toggleFeedback = (feedback: string) => {
+    if (selectedFeedbacks.includes(feedback)) {
+      setSelectedFeedbacks(selectedFeedbacks.filter((f) => f !== feedback));
+    } else {
+      setSelectedFeedbacks([...selectedFeedbacks, feedback]);
+    }
+  };
+
   const handleFeedbackSubmit = async () => {
-    if (!userFeedback.trim()) {
-      toast.error("Please provide feedback before submitting");
+    if (selectedFeedbacks.length === 0) {
+      toast.error("Please select at least one feedback option");
       return;
     }
 
-    setIsSubmitting(true);
+    setIsSubmittingFeedback(true);
     try {
-      const response = await fetch(`/api/feedback/${interviewId}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ feedback: userFeedback }),
-      });
-
-      if (!response.ok) throw new Error("Feedback submission failed");
-
+      await api.post(
+        `/interviews/${interviewId}/feedback/`,
+        { feedbacks: selectedFeedbacks },
+        { withCredentials: true }
+      );
       toast.success("Feedback submitted successfully!");
-      navigate("/candidate/dashboard");
-    } catch (error) {
-      console.error("Feedback submission error:", error);
-      toast.error("Failed to submit feedback");
+      setSelectedFeedbacks([]);
+    } catch (err: any) {
+      console.error("Feedback submission error:", err);
+      toast.error(err.response?.data?.error || "Failed to submit feedback");
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingFeedback(false);
     }
   };
 
@@ -151,50 +200,30 @@ export function InterviewProgress() {
       </div>
     );
   }
-  const chartData = (results?.questions_data || []).map((qd, i) => ({
+
+  if (error || !results) {
+    return (
+      <div className="p-8">
+        <p className="text-red-600">{error || "No data available."}</p>
+        <Button onClick={() => navigate(-1)} className="mt-4">
+          <ChevronLeft className="mr-2 h-4 w-4" /> Back
+        </Button>
+      </div>
+    );
+  }
+
+  const overviewPie = [
+    { name: "Content", value: pct(results.avg_content_score) },
+    { name: "Voice", value: pct(results.avg_voice_score) },
+    { name: "Facial", value: pct(results.avg_facial_score) },
+  ];
+
+  const chartData = results.question_results.map((qr, i) => ({
     question: `Q${i + 1}`,
-    content: qd.score,
-    voice: qd.audio_score,
-    facial: qd.video_score,
+    content: pct(qr.content_score),
+    voice: pct(qr.audio_score),
+    facial: pct(qr.video_score),
   }));
-
-  const N = chartData.length || 1;
-  const pieData = [
-    {
-      name: "Content",
-      value: chartData.reduce((sum, d) => sum + d.content, 0) / N,
-    },
-    {
-      name: "Voice",
-      value: chartData.reduce((sum, d) => sum + d.voice, 0) / N,
-    },
-    {
-      name: "Facial",
-      value: chartData.reduce((sum, d) => sum + d.facial, 0) / N,
-    },
-  ];
-
-  const strengths = [
-    { title: "Excellent technical knowledge", score: 92 },
-    { title: "Strong communication skills", score: 87 },
-    { title: "Positive body language", score: 85 },
-  ];
-
-  const improvements = [
-    { title: "Improve answer conciseness", score: 63 },
-    { title: "Reduce filler words", score: 58 },
-    { title: "Enhance eye contact", score: 65 },
-  ];
-
-  const getScoreGrade = (score: number) => {
-    if (score >= 90) return { label: "Exceptional", color: "text-green-600" };
-    if (score >= 80) return { label: "Excellent", color: "text-emerald-600" };
-    if (score >= 70) return { label: "Good", color: "text-blue-600" };
-    if (score >= 60) return { label: "Satisfactory", color: "text-amber-600" };
-    return { label: "Needs Improvement", color: "text-red-600" };
-  };
-
-  const scoreGrade = getScoreGrade(Math.round(results?.total_score || 0));
 
   const getPieChartGradient = (index: number) => {
     const gradients = [
@@ -205,8 +234,26 @@ export function InterviewProgress() {
     return gradients[index % gradients.length];
   };
 
+  const getScoreLabel = (score: number) => {
+    if (score >= 90) return "Exceptional";
+    if (score >= 80) return "Excellent";
+    if (score >= 70) return "Good";
+    if (score >= 60) return "Satisfactory";
+    return "Needs Improvement";
+  };
+
+  const QUICK_FEEDBACK_OPTIONS = [
+    "The questions were relevant",
+    "Technical issues during interview",
+    "Needed more time for answers",
+    "Clear instructions provided",
+    "Good pacing throughout",
+    "Would recommend to others",
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-blue-50 to-white relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-50 relative overflow-hidden">
+      {/* Background elements */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
         <div className="absolute top-20 left-20 w-48 h-48 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-float"></div>
         <div className="absolute bottom-20 right-20 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-float-delayed"></div>
@@ -217,21 +264,23 @@ export function InterviewProgress() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg shadow-sm border-border-gray-200 bg-indigo-50">
-                <Briefcase className="h-7 w-7 text-blue-600" />
+              <div className="p-2 rounded-lg shadow-sm border border-gray-200 bg-indigo-50">
+                <FileText className="h-7 w-7 text-blue-600" />
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-blue-700">
-                  AI-VIS Interview Results
+                  Interview Results
                 </h1>
                 <div className="flex items-center text-xs text-gray-500">
                   <Clock className="h-3 w-3 mr-1" />
-                  <span>Completed Apr 27, 2025</span>
+                  <span>
+                    Completed {new Date(results.created_at).toLocaleString()}
+                  </span>
                 </div>
               </div>
             </div>
             <Button
-              onClick={() => navigate(`/candidate/${user?.id}/dashboard`)}
+              onClick={() => navigate(`/candidate/dashboard`)}
               variant="outline"
               className="flex items-center bg-white hover:bg-gray-50 border border-gray-200 text-blue-700 shadow-sm"
             >
@@ -246,611 +295,725 @@ export function InterviewProgress() {
       <div className="sticky top-16 z-40 bg-white/80 backdrop-blur-md border-b border-indigo-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-6">
           <nav className="flex space-x-1">
-            {[
-              {
-                id: "overview",
-                label: "Overview",
-                icon: <Award className="h-4 w-4" />,
-              },
-              {
-                id: "feedback",
-                label: "Feedback",
-                icon: <MessageSquare className="h-4 w-4" />,
-              },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center px-4 py-3 text-sm font-medium transition-all
-                  ${
-                    activeTab === tab.id
-                      ? "text-blue-700 border-b-2 border-blur-700"
-                      : "text-gray-600 hover:text-indigo-600 hover:bg-indigo-50/50"
-                  }`}
-              >
-                <span className="mr-2">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
+            <button
+              onClick={() => setActiveTab("overview")}
+              className={`flex items-center px-4 py-3 text-sm font-medium transition-all
+                ${
+                  activeTab === "overview"
+                    ? "text-blue-700 border-b-2 border-blue-700"
+                    : "text-gray-600 hover:text-indigo-600 hover:bg-indigo-50/50"
+                }`}
+            >
+              <Award className="h-4 w-4 mr-2" />
+              Overview
+            </button>
+            <button
+              onClick={() => setActiveTab("details")}
+              className={`flex items-center px-4 py-3 text-sm font-medium transition-all
+                ${
+                  activeTab === "details"
+                    ? "text-blue-700 border-b-2 border-blue-700"
+                    : "text-gray-600 hover:text-indigo-600 hover:bg-indigo-50/50"
+                }`}
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Detailed Analysis
+            </button>
           </nav>
         </div>
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        {error && (
+        {activeTab === "overview" && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center space-x-3"
+            className="space-y-8"
           >
-            <div className="flex-shrink-0 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            <span className="text-amber-700 font-medium">{error}</span>
+            {/* Overall Score Card */}
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-xl p-6 text-white">
+              <div className="flex flex-col md:flex-row items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold flex items-center">
+                    <Star className="h-6 w-6 mr-2" fill="white" />
+                    Final Score
+                  </h2>
+                  <p className="text-blue-100 mt-2">
+                    Your overall performance score
+                  </p>
+                </div>
+                <div className="mt-4 md:mt-0 text-center">
+                  <div className="text-5xl font-bold">
+                    {pct(results.final_combined_score)}%
+                  </div>
+                  <div
+                    className={`mt-1 text-sm font-medium ${getScoreColor(
+                      pct(results.final_combined_score)
+                    )}`}
+                  >
+                    {getScoreLabel(pct(results.final_combined_score))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white p-6 rounded-xl shadow border border-indigo-100">
+                <div className="flex items-center mb-3">
+                  <BookOpen className="h-5 w-5 text-indigo-600 mr-2" />
+                  <h3 className="text-lg font-semibold text-gray-800">
+                    Content
+                  </h3>
+                </div>
+                <div className="flex items-baseline">
+                  <div
+                    className={`text-3xl font-bold ${getScoreColor(
+                      pct(results.avg_content_score)
+                    )}`}
+                  >
+                    {pct(results.avg_content_score)}%
+                  </div>
+                  <div className="ml-2 text-sm text-gray-500">
+                    Average Score
+                  </div>
+                </div>
+                <p className="mt-2 text-gray-600 text-sm">
+                  Quality of your answers and technical accuracy
+                </p>
+              </div>
+
+              <div className="bg-white p-6 rounded-xl shadow border border-indigo-100">
+                <div className="flex items-center mb-3">
+                  <Mic className="h-5 w-5 text-emerald-600 mr-2" />
+                  <h3 className="text-lg font-semibold text-gray-800">Voice</h3>
+                </div>
+                <div className="flex items-baseline">
+                  <div
+                    className={`text-3xl font-bold ${getScoreColor(
+                      pct(results.avg_voice_score)
+                    )}`}
+                  >
+                    {pct(results.avg_voice_score)}%
+                  </div>
+                  <div className="ml-2 text-sm text-gray-500">
+                    Average Score
+                  </div>
+                </div>
+                <p className="mt-2 text-gray-600 text-sm">
+                  Speech clarity, tone, and articulation
+                </p>
+              </div>
+
+              <div className="bg-white p-6 rounded-xl shadow border border-indigo-100">
+                <div className="flex items-center mb-3">
+                  <Video className="h-5 w-5 text-amber-600 mr-2" />
+                  <h3 className="text-lg font-semibold text-gray-800">
+                    Facial
+                  </h3>
+                </div>
+                <div className="flex items-baseline">
+                  <div
+                    className={`text-3xl font-bold ${getScoreColor(
+                      pct(results.avg_facial_score)
+                    )}`}
+                  >
+                    {pct(results.avg_facial_score)}%
+                  </div>
+                  <div className="ml-2 text-sm text-gray-500">
+                    Average Score
+                  </div>
+                </div>
+                <p className="mt-2 text-gray-600 text-sm">
+                  Eye contact, expressions, and engagement
+                </p>
+              </div>
+            </div>
+
+            {/* Performance Overview */}
+            <div className="bg-white rounded-2xl shadow-lg border border-indigo-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 border-b border-indigo-200">
+                <h2 className="text-lg font-semibold text-white flex items-center">
+                  <Award className="h-5 w-5 mr-2" />
+                  Performance Breakdown
+                </h2>
+              </div>
+              <div className="p-8 flex flex-col lg:flex-row items-center">
+                <div className="w-full lg:w-1/2 h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <defs>
+                        {overviewPie.map((_, idx) => {
+                          const [start, end] = getPieChartGradient(idx);
+                          return (
+                            <linearGradient
+                              key={`gradient-${idx}`}
+                              id={`gradient-${idx}`}
+                              x1="0"
+                              y1="0"
+                              x2="0"
+                              y2="1"
+                            >
+                              <stop
+                                offset="5%"
+                                stopColor={start}
+                                stopOpacity={0.9}
+                              />
+                              <stop
+                                offset="95%"
+                                stopColor={end}
+                                stopOpacity={0.7}
+                              />
+                            </linearGradient>
+                          );
+                        })}
+                      </defs>
+                      <Pie
+                        data={overviewPie}
+                        dataKey="value"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={80}
+                        paddingAngle={2}
+                        label={({ name, percent }) =>
+                          `${name}: ${(percent * 100).toFixed(0)}%`
+                        }
+                        labelLine={false}
+                      >
+                        {overviewPie.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={`url(#gradient-${index})`}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(value) => [`${value}%`, "Score"]}
+                        contentStyle={{
+                          borderRadius: "8px",
+                          border: "1px solid #e5e7eb",
+                        }}
+                      />
+                      <Legend
+                        verticalAlign="bottom"
+                        formatter={(value) => (
+                          <span className="text-gray-700">{value}</span>
+                        )}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="w-full lg:w-1/2 mt-8 lg:mt-0 lg:pl-8">
+                  <h3 className="text-xl font-bold text-gray-800 mb-4">
+                    Performance Insights
+                  </h3>
+
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700">
+                          Content Quality
+                        </span>
+                        <span
+                          className={`text-sm font-bold ${getScoreColor(
+                            pct(results.avg_content_score)
+                          )}`}
+                        >
+                          {pct(results.avg_content_score)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2.5">
+                        <div
+                          className="h-2.5 rounded-full bg-indigo-600"
+                          style={{
+                            width: `${pct(results.avg_content_score)}%`,
+                          }}
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700">
+                          Voice Clarity
+                        </span>
+                        <span
+                          className={`text-sm font-bold ${getScoreColor(
+                            pct(results.avg_voice_score)
+                          )}`}
+                        >
+                          {pct(results.avg_voice_score)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2.5">
+                        <div
+                          className="h-2.5 rounded-full bg-emerald-500"
+                          style={{ width: `${pct(results.avg_voice_score)}%` }}
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700">
+                          Facial Engagement
+                        </span>
+                        <span
+                          className={`text-sm font-bold ${getScoreColor(
+                            pct(results.avg_facial_score)
+                          )}`}
+                        >
+                          {pct(results.avg_facial_score)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2.5">
+                        <div
+                          className="h-2.5 rounded-full bg-amber-500"
+                          style={{ width: `${pct(results.avg_facial_score)}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                    <div className="flex">
+                      <CheckCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5 mr-2" />
+                      <p className="text-blue-700 text-sm">
+                        <span className="font-medium">Recommendation:</span>{" "}
+                        Focus on improving your facial expressions and
+                        maintaining consistent eye contact for better
+                        engagement.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </motion.div>
         )}
 
-        {activeTab === "overview" && (
-          <div className="space-y-8">
-            {/* Score Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-lg border border-indigo-100 overflow-hidden"
-            >
-              <div className="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 border-b border-indigo-200">
-                <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-semibold text-white flex items-center">
-                    <Award className="h-5 w-5 mr-2" />
-                    Performance Overview
-                  </h2>
-                  <div className="bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-white text-sm font-medium">
-                    Interview ID: {interviewId}
+        {activeTab === "details" && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-8"
+          >
+            {/* Enhanced Question-by-Question Bar Chart */}
+            <div className="bg-gradient-to-br from-white to-gray-50/50 p-8 rounded-3xl shadow-2xl border border-gray-100 backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center">
+                  <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg mr-4">
+                    <BarChart3 className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-3xl font-bold text-gray-800">
+                      Question Analysis
+                    </h2>
+                    <p className="text-gray-600 mt-1">
+                      Performance breakdown across all interview questions
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
+                    {results.question_results.length} Questions
+                  </div>
+                  <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-gray-700 border border-gray-200 shadow-sm">
+                    Average:{" "}
+                    {Math.round(
+                      (pct(results.avg_content_score) +
+                        pct(results.avg_voice_score) +
+                        pct(results.avg_facial_score)) /
+                        3
+                    )}
+                    %
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-col md:flex-row p-10">
-                <div className="elative w-52 h-52 mx-auto md:mx-0 mb-6 md:mb-0">
-                  <div className="h-64 relative">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={pieData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={70}
-                          outerRadius={90}
-                          paddingAngle={2}
-                          dataKey="value"
-                          labelLine={false}
-                          strokeWidth={3}
-                        >
-                          {pieData.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={`url(#gradient-${index})`}
-                              stroke="#fff"
-                            />
-                          ))}
-                        </Pie>
-
-                        <defs>
-                          {pieData.map((_, index) => {
-                            const [startColor, endColor] =
-                              getPieChartGradient(index);
-                            return (
-                              <linearGradient
-                                key={`gradient-${index}`}
-                                id={`gradient-${index}`}
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                              >
-                                <stop
-                                  offset="5%"
-                                  stopColor={startColor}
-                                  stopOpacity={0.9}
-                                />
-                                <stop
-                                  offset="95%"
-                                  stopColor={endColor}
-                                  stopOpacity={0.7}
-                                />
-                              </linearGradient>
-                            );
-                          })}
-                        </defs>
-
-                        <text
-                          x="52%"
-                          y="42%"
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          className="text-2xl font-bold fill-indigo-600"
-                        >
-                          {Math.round(results?.total_score || 0)}%
-                        </text>
-                        <text
-                          x="50%"
-                          y="52%"
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          className="text-l fill-indigo-500 text-bold"
-                        >
-                          OVERALL
-                        </text>
-
-                        <Tooltip
-                          content={({ payload }) => (
-                            <div className="bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                              <p className="font-medium text-indigo-600">
-                                {payload?.[0]?.name}:{" "}
-                                {(Number(payload?.[0]?.value) || 0).toFixed(1)}%
-                              </p>
-                            </div>
-                          )}
-                        />
-
-                        <Legend
-                          verticalAlign="bottom"
-                          height={36}
-                          formatter={(value) => (
-                            <span className="text-gray-600 text-sm">
-                              {value}
-                            </span>
-                          )}
-                          iconSize={10}
-                          iconType="circle"
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                <div className="md:ml-8 flex-1 space-y-4">
-                  <div className="flex items-baseline">
-                    <h3 className="text-2xl font-bold text-gray-800">
-                      {scoreGrade.label}
-                    </h3>
-                    <span
-                      className={`ml-2 ${scoreGrade.color} text-sm font-medium`}
-                    >
-                      Performance Level
+              {/* Legend with enhanced styling */}
+              <div className="flex justify-center mb-8">
+                <div className="flex items-center gap-8 bg-white/70 backdrop-blur-sm px-6 py-3 rounded-2xl border border-gray-200 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 shadow-sm"></div>
+                    <span className="text-sm font-medium text-gray-700">
+                      Content Score
                     </span>
                   </div>
-
-                  <p className="text-gray-600 text-sm leading-relaxed">
-                    Your interview performance was{" "}
-                    <span className="font-medium">above average</span>, placing
-                    you in the <span className="font-medium">top 25%</span> of
-                    candidates for this position. You demonstrated strong
-                    technical knowledge and communication skills, with notable
-                    strengths in problem-solving and analytical thinking.
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                    {pieData.map((category, index) => {
-                      const [gradStart, gradEnd] = getPieChartGradient(index);
-                      return (
-                        <div
-                          key={category.name}
-                          className="p-4 rounded-xl bg-white border shadow-sm"
-                          style={{ borderColor: gradStart + "40" }}
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <span
-                              className="text-sm font-medium"
-                              style={{ color: gradStart }}
-                            >
-                              {category.name}
-                            </span>
-                            <span
-                              className="text-sm font-bold"
-                              style={{ color: gradStart }}
-                            >
-                              {Math.round(category.value)}%
-                            </span>
-                          </div>
-                          <div className="relative pt-1">
-                            <div className="overflow-hidden h-2 bg-gray-100 rounded-full">
-                              <div
-                                className="h-2 rounded-full transition-all ease-out duration-1000"
-                                style={{
-                                  width: `${category.value}%`,
-                                  background: `linear-gradient(to right, ${gradStart}, ${gradEnd})`,
-                                }}
-                              />
-                            </div>
-                          </div>
-                          <p className="mt-2 text-xs text-gray-500">
-                            {index === 0 &&
-                              "Quality of technical answers and problem-solving"}
-                            {index === 1 &&
-                              "Speech clarity, tone variation and vocabulary"}
-                            {index === 2 &&
-                              "Body language, eye contact and gestures"}
-                          </p>
-                        </div>
-                      );
-                    })}
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 shadow-sm"></div>
+                    <span className="text-sm font-medium text-gray-700">
+                      Voice Score
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 shadow-sm"></div>
+                    <span className="text-sm font-medium text-gray-700">
+                      Facial Score
+                    </span>
                   </div>
                 </div>
               </div>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-indigo-100"
-            >
-              <div className="flex items-center justify-between mb-7">
-                <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-                  <BarChart3 className="h-6 w-6 mr-3 text-indigo-600" />
-                  Question-by-Question Analysis
-                </h2>
-                <div className="bg-indigo-50 px-4 py-2 rounded-full text-sm font-medium text-indigo-700">
-                  Performance Score: {Math.round(results?.total_score || 0)}%
-                </div>
-              </div>
-              <div className="h-96">
+              <div className="h-[450px] bg-white/40 backdrop-blur-sm rounded-2xl p-6 border border-gray-200/50">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={chartData}
-                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                    margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+                    barCategoryGap="20%"
                   >
                     <defs>
-                      <linearGradient id="content" x1="0" y1="0" x2="0" y2="1">
+                      {/* Enhanced gradients for each bar type */}
+                      <linearGradient
+                        id="contentGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor="#6366F1" stopOpacity={1} />
                         <stop
-                          offset="5%"
-                          stopColor="#4F46E5"
+                          offset="50%"
+                          stopColor="#8B5CF6"
                           stopOpacity={0.9}
                         />
                         <stop
-                          offset="95%"
-                          stopColor="#4F46E5"
-                          stopOpacity={0.3}
+                          offset="100%"
+                          stopColor="#A855F7"
+                          stopOpacity={0.8}
                         />
                       </linearGradient>
-                      <linearGradient id="voice" x1="0" y1="0" x2="0" y2="1">
+
+                      <linearGradient
+                        id="voiceGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor="#10B981" stopOpacity={1} />
                         <stop
-                          offset="5%"
-                          stopColor="#10B981"
+                          offset="50%"
+                          stopColor="#059669"
                           stopOpacity={0.9}
                         />
                         <stop
-                          offset="95%"
-                          stopColor="#10B981"
-                          stopOpacity={0.3}
+                          offset="100%"
+                          stopColor="#047857"
+                          stopOpacity={0.8}
                         />
                       </linearGradient>
-                      <linearGradient id="facial" x1="0" y1="0" x2="0" y2="1">
+
+                      <linearGradient
+                        id="facialGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor="#F59E0B" stopOpacity={1} />
                         <stop
-                          offset="5%"
-                          stopColor="#F59E0B"
+                          offset="50%"
+                          stopColor="#EF4444"
                           stopOpacity={0.9}
                         />
                         <stop
-                          offset="95%"
-                          stopColor="#F59E0B"
-                          stopOpacity={0.3}
+                          offset="100%"
+                          stopColor="#DC2626"
+                          stopOpacity={0.8}
                         />
                       </linearGradient>
+
+                      {/* Glow effects */}
+                      <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+                        <feMerge>
+                          <feMergeNode in="coloredBlur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
                     </defs>
+
                     <CartesianGrid
-                      strokeDasharray="3 3"
+                      strokeDasharray="4 4"
                       vertical={false}
-                      stroke="#e5e7eb"
-                      opacity={0.4}
+                      stroke="#E5E7EB"
+                      opacity={0.6}
+                      strokeWidth={1}
                     />
+
                     <XAxis
                       dataKey="question"
-                      tick={{ fill: "#4B5563", fontSize: 12 }}
-                      axisLine={{ stroke: "#e5e7eb" }}
-                      tickLine={{ stroke: "#e5e7eb" }}
+                      tick={{
+                        fill: "#6B7280",
+                        fontSize: 13,
+                        fontWeight: 500,
+                      }}
+                      axisLine={{
+                        stroke: "#D1D5DB",
+                        strokeWidth: 1,
+                      }}
+                      tickLine={{
+                        stroke: "#D1D5DB",
+                        strokeWidth: 1,
+                      }}
+                      interval={0}
+                      height={60}
                     />
+
                     <YAxis
-                      tick={{ fill: "#4B5563", fontSize: 12 }}
-                      axisLine={{ stroke: "#e5e7eb" }}
-                      tickLine={{ stroke: "#e5e7eb" }}
                       domain={[0, 100]}
-                      tickFormatter={(value) => `${value}%`}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        background: "rgba(255, 255, 255, 0.98)",
-                        border: "1px solid #e5e7eb",
-                        borderRadius: "0.75rem",
-                        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
-                        padding: "12px 16px",
+                      tickFormatter={(v) => `${v}%`}
+                      tick={{
+                        fill: "#6B7280",
+                        fontSize: 13,
+                        fontWeight: 500,
                       }}
-                      itemStyle={{ color: "#1e293b", fontSize: "13px" }}
-                      labelStyle={{
-                        color: "#4B5563",
-                        fontWeight: "600",
-                        fontSize: "14px",
-                        marginBottom: "6px",
+                      axisLine={{
+                        stroke: "#D1D5DB",
+                        strokeWidth: 1,
                       }}
-                      formatter={(value) => [`${value}%`, null]}
+                      tickLine={{
+                        stroke: "#D1D5DB",
+                        strokeWidth: 1,
+                      }}
+                      width={50}
                     />
-                    <Legend
-                      verticalAlign="top"
-                      height={50}
-                      iconType="circle"
-                      iconSize={10}
-                      formatter={(value) => (
-                        <span className="text-gray-700 text-sm font-medium">
-                          {value} Score
-                        </span>
-                      )}
-                    />
+
+                    <Tooltip content={<CustomTooltip />} />
+
                     <Bar
                       dataKey="content"
-                      fill="url(#content)"
-                      radius={[6, 6, 0, 0]}
+                      fill="url(#contentGradient)"
                       name="Content"
-                      barSize={24}
+                      barSize={32}
+                      radius={[8, 8, 0, 0]}
+                      filter="url(#glow)"
                     />
                     <Bar
                       dataKey="voice"
-                      fill="url(#voice)"
-                      radius={[6, 6, 0, 0]}
+                      fill="url(#voiceGradient)"
                       name="Voice"
-                      barSize={24}
+                      barSize={32}
+                      radius={[8, 8, 0, 0]}
+                      filter="url(#glow)"
                     />
                     <Bar
                       dataKey="facial"
-                      fill="url(#facial)"
-                      radius={[6, 6, 0, 0]}
+                      fill="url(#facialGradient)"
                       name="Facial"
-                      barSize={24}
+                      barSize={32}
+                      radius={[8, 8, 0, 0]}
+                      filter="url(#glow)"
                     />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
-          </div>
-        )}
 
-        {/* Feedback Tab */}
-        {activeTab === "feedback" && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-10"
-          >
-            <div className="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-indigo-100">
-              <div className="flex items-center gap-4 mb-7">
-                <div className="p-3 bg-indigo-100 rounded-full">
-                  <MessageSquare className="h-6 w-6 text-indigo-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-800">
-                    Share Your Experience
-                  </h2>
-                  <p className="text-gray-500">
-                    Your valuable feedback helps us improve our interview system
-                    for future candidates
-                  </p>
-                </div>
-              </div>
-
-              <div className="mb-8 p-6 bg-indigo-50 rounded-2xl border border-indigo-100">
-                <h3 className="text-base font-semibold text-indigo-800 mb-5">
-                  How would you rate your overall interview experience?
-                </h3>
-                <div className="flex justify-between items-center max-w-md mx-auto ">
-                  {[1, 2, 3, 4, 5].map((rating) => (
-                    <button
-                      key={rating}
-                      onClick={() => setSelectedRating(rating)}
-                      className={`w-14 h-14 rounded-full flex items-center justify-center transition-all
-                ${
-                  rating === 1
-                    ? "bg-indigo-100 hover:bg-indigo-200"
-                    : rating === 2
-                    ? "bg-indigo-200 hover:bg-indigo-300"
-                    : rating === 3
-                    ? "bg-indigo-300 hover:bg-indigo-400"
-                    : rating === 4
-                    ? "bg-indigo-400 hover:bg-indigo-500"
-                    : "bg-indigo-500 hover:bg-indigo-600"
-                }
-                ${rating <= 3 ? "text-indigo-800" : "text-white"}
-                ${
-                  selectedRating === rating
-                    ? "ring-4 ring-indigo-300 ring-offset-2 scale-110"
-                    : ""
-                }
-                shadow-md hover:shadow-lg text-lg font-bold`}
-                    >
-                      {rating}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex justify-between text-sm text-gray-600 mt-4 max-w-md mx-auto px-3">
-                  <span>Not satisfied</span>
-                  <span>Very satisfied</span>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="feedback"
-                    className="block text-base font-semibold text-gray-700 mb-2"
-                  >
-                    Please share your detailed feedback about the interview
-                    experience
-                  </label>
-                  <textarea
-                    id="feedback"
-                    value={userFeedback}
-                    onChange={(e) => setUserFeedback(e.target.value)}
-                    className="w-full h-40 p-5 border-2 border-gray-200 rounded-2xl focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50
-               placeholder-gray-400 text-gray-700 transition-all duration-200 resize-none shadow-sm"
-                    placeholder="What aspects of the interview did you find helpful? What could be improved? Any technical issues you experienced?"
-                  />
-                  <p className="mt-2 text-sm text-gray-500">
-                    Your feedback will be used to enhance our AI interview
-                    platform for future candidates
-                  </p>
-                </div>
-
-                <div className="py-4">
-                  <h3 className="text-base font-semibold text-gray-700 mb-3">
-                    Quick selections (optional)
-                  </h3>
-                  <div className="flex flex-wrap gap-2.5">
-                    {[
-                      "Questions were relevant",
-                      "Clear instructions",
-                      "Technical issues",
-                      "Needed more time",
-                      "Too difficult",
-                      "Enjoyed the process",
-                      "Good pacing",
-                      "Questions too vague",
-                    ].map((tag) => (
-                      <button
-                        key={tag}
-                        className="px-4 py-2 text-sm bg-white border border-gray-200 hover:border-indigo-300 rounded-full text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all shadow-sm"
-                        onClick={() =>
-                          setUserFeedback((prev) =>
-                            prev ? `${prev}\n- ${tag}` : `- ${tag}`
-                          )
-                        }
-                      >
-                        {tag}
-                      </button>
-                    ))}
+              {/* Performance summary below chart */}
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-xl border border-indigo-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <BookOpen className="h-5 w-5 text-indigo-600 mr-2" />
+                      <span className="font-medium text-gray-700">
+                        Content Avg
+                      </span>
+                    </div>
+                    <span className="text-lg font-bold text-indigo-600">
+                      {pct(results.avg_content_score)}%
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-4 pt-6">
-                  <Button
-                    onClick={() => navigate("/candidate/dashboard")}
-                    variant="outline"
-                    className="px-6 py-3 border border-gray-300 font-medium text-gray-700 rounded-xl hover:bg-gray-50"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleFeedbackSubmit}
-                    disabled={isSubmitting || !userFeedback.trim()}
-                    className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 transition-all flex items-center rounded-xl font-medium shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                        Submitting...
-                      </>
-                    ) : (
-                      <>Submit Feedback</>
-                    )}
-                  </Button>
+                <div className="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <Mic className="h-5 w-5 text-emerald-600 mr-2" />
+                      <span className="font-medium text-gray-700">
+                        Voice Avg
+                      </span>
+                    </div>
+                    <span className="text-lg font-bold text-emerald-600">
+                      {pct(results.avg_voice_score)}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-br from-rose-50 to-orange-50 p-4 rounded-xl border border-rose-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <Video className="h-5 w-5 text-rose-600 mr-2" />
+                      <span className="font-medium text-gray-700">
+                        Facial Avg
+                      </span>
+                    </div>
+                    <span className="text-lg font-bold text-rose-600">
+                      {pct(results.avg_facial_score)}%
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-xl border border-indigo-100">
-              <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center">
-                <svg
-                  className="w-6 h-6 mr-3 text-indigo-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                  />
-                </svg>
-                Tips for Future Interviews
+            {/* Question Details */}
+            <div className="bg-white p-8 rounded-2xl shadow-xl border border-indigo-100">
+              <h2 className="text-2xl font-bold text-gray-800 flex items-center mb-6">
+                <MessageSquare className="h-6 w-6 mr-3 text-indigo-600" />
+                Question Details
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 hover:shadow-md transition-all duration-300">
-                  <div className="flex items-start">
-                    <div className="bg-blue-100 p-2 rounded-full mr-3">
-                      <FileCheck className="h-5 w-5 text-blue-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-blue-800 mb-1">
-                        Prepare examples
-                      </h3>
-                      <p className="text-gray-700">
-                        Have specific stories ready that showcase your skills
-                        and experiences with measurable outcomes.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 hover:shadow-md transition-all duration-300">
-                  <div className="flex items-start">
-                    <div className="bg-blue-100 p-2 rounded-full mr-3">
-                      <Mic className="h-5 w-5 text-blue-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-blue-800 mb-1">
-                        Practice vocal delivery
-                      </h3>
-                      <p className="text-gray-700">
-                        Focus on speaking clearly and varying your tone to
-                        maintain engagement throughout your responses.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 hover:shadow-md transition-all duration-300">
-                  <div className="flex items-start">
-                    <div className="bg-blue-100 p-2 rounded-full mr-3">
-                      <Video className="h-5 w-5 text-blue-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-blue-800 mb-1">
-                        Body language
-                      </h3>
-                      <p className="text-gray-700">
-                        Maintain good posture, appropriate eye contact with the
-                        camera, and project confident body language.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 hover:shadow-md transition-all duration-300">
-                  <div className="flex items-start">
-                    <div className="bg-blue-100 p-2 rounded-full mr-3">
-                      <MessageSquare className="h-5 w-5 text-blue-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-blue-800 mb-1">
-                        Be concise
-                      </h3>
-                      <p className="text-gray-700">
-                        Structure your answers with a clear beginning, middle,
-                        and end to communicate efficiently.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
 
-              <div className="mt-8 flex justify-center">
-                <Button
-                  variant="outline"
-                  className="bg-white text-indigo-700 border-2 border-indigo-200 hover:bg-indigo-50 py-3 px-6 rounded-xl font-medium shadow-sm hover:shadow-md transition-all"
-                  onClick={() => navigate("/candidate/dashboard")}
-                >
-                  <BookOpen className="h-5 w-5 mr-2" />
-                  View All Interview Resources
-                </Button>
+              <div className="space-y-6">
+                {results.question_results.map((q, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-6 bg-white border border-gray-200 rounded-xl hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-start">
+                      <div className="bg-indigo-100 text-indigo-800 font-bold rounded-lg w-10 h-10 flex items-center justify-center mr-4 flex-shrink-0">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-800 mb-2">
+                          {q.question}
+                        </h3>
+                        <p className="text-gray-600 mb-4">{q.answer}</p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="p-3 bg-indigo-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-gray-700">
+                                Content
+                              </span>
+                              <span
+                                className={`text-sm font-bold ${getScoreColor(
+                                  pct(q.content_score)
+                                )}`}
+                              >
+                                {pct(q.content_score)}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div
+                                className="h-2 rounded-full bg-indigo-600"
+                                style={{ width: `${pct(q.content_score)}%` }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          <div className="p-3 bg-emerald-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-gray-700">
+                                Voice
+                              </span>
+                              <span
+                                className={`text-sm font-bold ${getScoreColor(
+                                  pct(q.audio_score)
+                                )}`}
+                              >
+                                {pct(q.audio_score)}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div
+                                className="h-2 rounded-full bg-emerald-500"
+                                style={{ width: `${pct(q.audio_score)}%` }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          <div className="p-3 bg-amber-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-gray-700">
+                                Facial
+                              </span>
+                              <span
+                                className={`text-sm font-bold ${getScoreColor(
+                                  pct(q.video_score)
+                                )}`}
+                              >
+                                {pct(q.video_score)}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div
+                                className="h-2 rounded-full bg-amber-500"
+                                style={{ width: `${pct(q.video_score)}%` }}
+                              ></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
             </div>
           </motion.div>
         )}
+
+        {/* Feedback Section */}
+        <div className="bg-white p-8 rounded-2xl shadow-xl border border-indigo-100 mt-8">
+          <h2 className="text-2xl font-bold text-gray-800 flex items-center mb-6">
+            <Smile className="h-6 w-6 mr-3 text-indigo-600" />
+            Share Your Feedback
+          </h2>
+
+          <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 mb-6">
+            <p className="text-indigo-700">
+              We value your experience! Let us know how we can improve our
+              interview process.
+            </p>
+            <div className="mt-4 flex gap-2 flex-wrap">
+              {QUICK_FEEDBACK_OPTIONS.map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => toggleFeedback(option)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium border transition-all
+                    ${
+                      selectedFeedbacks.includes(option)
+                        ? "bg-indigo-100 border-indigo-300 text-indigo-700 shadow-inner"
+                        : "bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                    }`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-4">
+            <Button
+              variant="outline"
+              className="border-gray-300"
+              onClick={() => setSelectedFeedbacks([])}
+              disabled={isSubmittingFeedback}
+            >
+              Skip Feedback
+            </Button>
+            <Button
+              className="bg-indigo-600 hover:bg-indigo-700"
+              onClick={handleFeedbackSubmit}
+              disabled={isSubmittingFeedback || selectedFeedbacks.length === 0}
+            >
+              {isSubmittingFeedback ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                "Submit Feedback"
+              )}
+            </Button>
+          </div>
+        </div>
       </main>
     </div>
   );
 }
+
+export default InterviewProgress;

@@ -578,31 +578,21 @@ class SubmitAnswerView(APIView):
 
 class InterviewResultView(APIView):
     permission_classes = [AllowAny]
-    serializer_class = InterviewResultSerializer
+    serializer_class   = InterviewResultSerializer
 
     def get(self, request, interview_id):
         try:
-            # Only allow the candidate who owns this interview to view it
-            result = InterviewResult.objects.get(
-                interview__id=interview_id,
-                user=request.user
-            )
+            # no longer scoping by user → anyone can fetch once it exists
+            result = InterviewResult.objects.get(interview__id=interview_id)
         except InterviewResult.DoesNotExist:
             return Response(
                 {"error": "Interview result not found"},
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        return Response({
-            "interview_id": str(result.interview_id),
-            "application_id": str(result.application_id),
-            "question_results": result.question_results,
-            "avg_content_score": result.avg_content_score,
-            "avg_voice_score": result.avg_voice_score,
-            "avg_facial_score": result.avg_facial_score,
-            "final_combined_score": result.final_combined_score,
-            "created_at": result.created_at,
-        })
+        # serialize all of question_results, avg_*_score, final_combined_score, etc.
+        serializer = self.serializer_class(result)
+        return Response(serializer.data, status=status.HTTP_200_OK)
     
 
 class AllInterviewResultsView(APIView):
@@ -615,17 +605,17 @@ class AllInterviewResultsView(APIView):
         serializer = InterviewResultSerializer(results, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
-# views.py
-class InterviewResultsByInterviewView(APIView):
-    permission_classes = [AllowAny]
+# # views.py
+# class InterviewResultsByInterviewView(APIView):
+#     permission_classes = [AllowAny]
 
-    def get(self, request, interview_id):
-        results = InterviewResult.objects.filter(interview__id=interview_id)
-        if not results.exists():
-            return Response(
-                {"detail": "No results found for that interview."},
-                status=status.HTTP_404_NOT_FOUND
-            )
+#     def get(self, request, interview_id):
+#         results = InterviewResult.objects.filter(interview__id=interview_id)
+#         if not results.exists():
+#             return Response(
+#                 {"detail": "No results found for that interview."},
+#                 status=status.HTTP_404_NOT_FOUND
+#             )
 
-        serializer = InterviewResultSerializer(results, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+#         serializer = InterviewResultSerializer(results, many=True)
+#         return Response(serializer.data, status=status.HTTP_200_OK)
