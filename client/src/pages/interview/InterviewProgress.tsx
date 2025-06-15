@@ -32,6 +32,7 @@ import {
 import { Button } from "../../components/ui/Button";
 import toast from "react-hot-toast";
 import api from "../../api";
+import { useAuthStore } from "../../store/authStore";
 
 interface QuestionResult {
   order: number;
@@ -78,6 +79,8 @@ const BAR_COLORS = {
 };
 
 export function InterviewProgress() {
+  const { user } = useAuthStore();
+
   const { interviewId } = useParams<{ interviewId: string }>();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
@@ -280,7 +283,7 @@ export function InterviewProgress() {
               </div>
             </div>
             <Button
-              onClick={() => navigate(`/candidate/dashboard`)}
+              onClick={() => navigate(`/candidate/${user?.id}/dashboard`)}
               variant="outline"
               className="flex items-center bg-white hover:bg-gray-50 border border-gray-200 text-blue-700 shadow-sm"
             >

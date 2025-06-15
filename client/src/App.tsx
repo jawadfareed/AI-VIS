@@ -23,6 +23,8 @@ import { CompanyProfile } from "./pages/company/CompanyProfile";
 import { JobApplicationPage } from "./pages/candidate/JobApplicationPage";
 import { Pricing } from "./pages/Pricing";
 import CompanyJobList from "./pages/company/CompanyJobList";
+import { CandidateResults } from "./pages/candidate/CandidateResults";
+
 function PrivateRoute({
   children,
   allowedRoles,
@@ -123,6 +125,10 @@ function App() {
               <InterviewProgress />
             </PrivateRoute>
           }
+        />
+           <Route
+          path="/candidate/results/:userId"
+          element={<CandidateResults />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
 

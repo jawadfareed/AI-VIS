@@ -374,10 +374,10 @@ export function CandidateDashboard() {
               </Button>
               <Button
                 className="bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-200/50"
-                onClick={() => navigate("/jobs/recommended")}
+                onClick={() => navigate(`/candidate/results/${user?.id}`)}
               >
                 <Zap className="h-4 w-4 mr-2" />
-                <span>Recommended</span>
+                <span>Results</span>
               </Button>
             </div>
           </div>

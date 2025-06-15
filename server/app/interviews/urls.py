@@ -13,6 +13,7 @@ urlpatterns = [
     path('<uuid:interview_id>/submit-answer/', views.SubmitAnswerView.as_view(), name='submit-answer'),
     path("<uuid:interview_id>/result/",views.InterviewResultView.as_view(),name="interview-result"),
     path("results/",views.AllInterviewResultsView.as_view(),name="all-interview-results"),
-    # path("result/<uuid:interview_id>/",views.InterviewResultsByInterviewView.as_view(),name="interview-results-by-interview"),
-]
+    path('candidate/<int:user_id>/results/',views.CandidateResultsView.as_view(),name='candidate-results'),  
+    path('company/<int:company_id>/results/',views.CompanyResultsView.as_view(),name='company-results'),
+    ]
 urlpatterns += router.urls

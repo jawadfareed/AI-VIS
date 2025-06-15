@@ -159,35 +159,6 @@ class Answer(models.Model):
         
         return sum(scores) / len(scores) if scores else 0
 
-# New model for tracking interview analytics
-# class InterviewAnalytics(models.Model):
-#     interview = models.OneToOneField(Interview, on_delete=models.CASCADE, related_name='analytics')
-    
-#     # Performance metrics
-#     average_response_time = models.FloatField(default=0)
-#     total_speaking_time = models.FloatField(default=0)
-#     pause_frequency = models.FloatField(default=0)
-    
-#     # Engagement metrics
-#     eye_contact_percentage = models.FloatField(default=0)
-#     gesture_frequency = models.FloatField(default=0)
-#     posture_score = models.FloatField(default=0)
-    
-#     # Voice analysis
-#     average_speaking_pace = models.FloatField(default=0)  # words per minute
-#     voice_clarity_score = models.FloatField(default=0)
-#     emotional_stability = models.FloatField(default=0)
-    
-#     # Technical metrics
-#     technical_vocabulary_usage = models.FloatField(default=0)
-#     answer_structure_quality = models.FloatField(default=0)
-    
-#     created_at = models.DateTimeField(auto_now_add=True)
-#     updated_at = models.DateTimeField(auto_now=True)
-    
-#     def __str__(self):
-#         return f"Analytics for Interview {self.interview.id}"
-
 class InterviewResult(models.Model):
     """
     Consolidated interview result:
@@ -213,18 +184,6 @@ class InterviewResult(models.Model):
         related_name="interview_results",
         help_text="The candidate who took the interview."
     )
-
-    # JSON list of per-question results:
-    # [
-    #   {
-    #     "order": 0,
-    #     "question": "What is X?",
-    #     "answer": "...",
-    #     "content_score": 7.5,
-    #     "audio_score": 8.0,
-    #     "video_score": 6.5
-    #   }, ...
-    # ]
     question_results = models.JSONField(
         default=list,
         blank=True,

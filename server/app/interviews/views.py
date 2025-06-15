@@ -605,17 +605,22 @@ class AllInterviewResultsView(APIView):
         serializer = InterviewResultSerializer(results, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
-# # views.py
-# class InterviewResultsByInterviewView(APIView):
-#     permission_classes = [AllowAny]
 
-#     def get(self, request, interview_id):
-#         results = InterviewResult.objects.filter(interview__id=interview_id)
-#         if not results.exists():
-#             return Response(
-#                 {"detail": "No results found for that interview."},
-#                 status=status.HTTP_404_NOT_FOUND
-#             )
+class CandidateResultsView(APIView):
+    permission_classes = [AllowAny]
 
-#         serializer = InterviewResultSerializer(results, many=True)
-#         return Response(serializer.data, status=status.HTTP_200_OK)
+    def get(self, request, user_id):
+
+        results = InterviewResult.objects.filter(user__id=user_id).order_by('-created_at')
+        serializer = InterviewResultSerializer(results, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+class CompanyResultsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, company_id):
+        results = InterviewResult.objects.filter(
+            application__job__company__id=company_id
+        ).order_by('-created_at')
+        serializer = InterviewResultSerializer(results, many=True)
+        return Response(serializer.data, status=200)
