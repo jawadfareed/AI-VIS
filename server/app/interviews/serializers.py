@@ -27,6 +27,7 @@ class InterviewResultSerializer(serializers.ModelSerializer):
     interview_id   = serializers.UUIDField(source='interview.id',            read_only=True)
     application_id = serializers.UUIDField(source='application.id',           read_only=True)
     user_id        = serializers.UUIDField(source='user.id',                  read_only=True)
+    user_name      = serializers.CharField(source='user.name',                read_only=True)  
     job_id         = serializers.UUIDField(source='application.job.id',       read_only=True)
     job_title      = serializers.CharField(source='application.job.title',   read_only=True)
     company_name  = serializers.CharField(source='application.job.company.name', read_only=True)
@@ -38,6 +39,7 @@ class InterviewResultSerializer(serializers.ModelSerializer):
             'interview_id',
             'application_id',
             'user_id',
+            'user_name',
             'job_id',
             'job_title',
             'company_id',

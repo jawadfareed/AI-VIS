@@ -56,6 +56,7 @@ interface InterviewResult {
   interview_id: string;
   job_title: string;
   company_name: string;
+  user_name: string;
   final_combined_score: number;
   avg_content_score: number;
   avg_voice_score: number;
@@ -537,10 +538,10 @@ export function CandidatesResult() {
                           </div>
                           <div>
                             <h2 className="text-xl font-bold text-slate-800 mb-1">
-                              {r.job_title}
+                              {r.user_name}
                             </h2>
                             <p className="text-slate-600 font-medium">
-                              {r.company_name}
+                              {r.job_title}
                             </p>
                           </div>
                         </div>
