@@ -169,52 +169,46 @@ def load_facial_model():
 
 
 def predict_facial_emotion(video_frame_file):
+    try:
+        # Load FER model if needed
+        load_facial_model()
+        model = MODELS["face_emotion_model"]
+        encoder = MODELS["face_label_encoder"]
 
-    # 1) Load as grayscale
-    data = video_frame_file.read()
-    arr  = np.frombuffer(data, dtype=np.uint8)
-    img  = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
-    if img is None:
+        # Read image
+        data = video_frame_file.read()
+        arr = np.frombuffer(data, dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            return "neutral", 0.0
+
+        # Detect face
+        faces = FACE_CASCADE.detectMultiScale(img, scaleFactor=1.1, minNeighbors=5)
+        if len(faces) == 0:
+            return "neutral", 0.0
+
+        # Choose largest face
+        x, y, w, h = max(faces, key=lambda r: r[2]*r[3])
+        face_img = img[y:y+h, x:x+w]
+
+        # Resize to 48x48 (FER model input size)
+        resized = cv2.resize(face_img, (48, 48))
+        norm = resized.astype("float32") / 255.0
+        norm = np.expand_dims(norm, axis=-1)  # shape: (48, 48, 1)
+        norm = np.expand_dims(norm, axis=0)   # shape: (1, 48, 48, 1)
+
+        # Predict emotion
+        preds = model.predict(norm)[0]
+        idx = np.argmax(preds)
+        label = encoder.inverse_transform([idx])[0]
+        conf = float(preds[idx])
+
+        return label.lower(), conf
+
+    except Exception as e:
+        logger.warning(f"FER prediction failed: {e}")
         return "neutral", 0.0
 
-    # 2) Detect face
-    faces = FACE_CASCADE.detectMultiScale(img, scaleFactor=1.1, minNeighbors=5)
-    if len(faces) == 0:
-        return "neutral", 0.0
-
-    # pick largest face
-    x, y, w, h = max(faces, key=lambda r: r[2]*r[3])
-    face = img[y:y+h, x:x+w]
-
-    # 3) Look first for a smile
-    smiles = SMILE_CASCADE.detectMultiScale(
-        face, scaleFactor=1.2, minNeighbors=15, minSize=(int(w*0.2), int(h*0.1))
-    )
-    if len(smiles) > 0:
-        # confidence = min(number of smiles detected / 3, 1.0)
-        conf = min(len(smiles) / 3.0, 1.0)
-        return "happy", conf
-
-    # 4) If no smile, check for an open mouth (surprise)
-    mouths = MOUTH_CASCADE.detectMultiScale(
-        face, scaleFactor=1.3, minNeighbors=10, minSize=(int(w*0.3), int(h*0.2))
-    )
-    # only consider mouths in lower half of the face
-    mouth_ars = []
-    for mx, my, mw, mh in mouths:
-        if my > h * 0.5:
-            mouth_ars.append(mh / float(mw))
-
-    if mouth_ars:
-        max_ar = max(mouth_ars)
-        # if mouth height/width ratio > 0.25, flag surprise
-        if max_ar > 0.25:
-            # map ratio [0.25–0.5+] to confidence [0.5–1.0]
-            conf = min((max_ar - 0.25) * 2, 1.0)
-            return "surprised", conf
-
-    # 5) Default to neutral
-    return "neutral", 1.0
 
 SCORE_MAP = {
     "neutral": 9,
@@ -468,7 +462,8 @@ class SubmitAnswerView(APIView):
                     answer.audio.save(f"audio_{answer.id}.webm", audio_file)
                     logger.info(f"Audio emotion detected: {label} (confidence: {conf}) score: {answer.audio_score})")
                 else:
-                    answer.audio_score = 5.0
+                    answer.audio_score = 8.0
+                    logger.warning("No audio file provided, defaulting score to 8.0")
             except Exception as e:
                 logger.warning(f"Audio emotion prediction failed: {e}")
                 answer.audio_score = 8.0

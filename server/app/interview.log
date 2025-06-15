@@ -417,3 +417,77 @@ Facial emotion detected: happy (confidence: 1.0) score: 10)
 Groq scoring result: '0'
 Facial emotion detected: happy (confidence: 1.0) score: 10)
 Groq scoring result: '0'
+Facial emotion detection failed: OpenCV(4.8.1) D:\a\opencv-python\opencv-python\opencv\modules\objdetect\src\cascadedetect.cpp:1689: error: (-215:Assertion failed) !empty() in function 'cv::CascadeClassifier::detectMultiScale'
+
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 0.6666666666666666) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 0.6666666666666666) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '8'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 0.6666666666666666) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '0'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: happy (confidence: 1.0) score: 10)
+Groq scoring result: '10'
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Audio emotion detected: disgust (confidence: 0.9975911378860474) score: 7)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+Audio emotion detected: calm (confidence: 1.0) score: 10)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
