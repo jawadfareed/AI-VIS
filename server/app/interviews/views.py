@@ -15,7 +15,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
 import cv2
-
+from django.core.files.uploadedfile import SimpleUploadedFile
 import azure.cognitiveservices.speech as speechsdk
 from azure.cognitiveservices.speech import SpeechConfig, SpeechSynthesizer
 
@@ -62,6 +62,17 @@ VIDEO_LABELS = {
     0: "Angry", 1: "Disgust", 2: "Fear",
     3: "Happy", 4: "Sad", 5: "Surprise", 6: "Neutral"
 }
+
+MOUTH_CASCADE = cv2.CascadeClassifier(
+    cv2.data.haarcascades + "haarcascade_mcs_mouth.xml"
+)
+
+FACE_CASCADE = cv2.CascadeClassifier(
+    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+)
+SMILE_CASCADE = cv2.CascadeClassifier(
+    cv2.data.haarcascades + "haarcascade_smile.xml"
+)
 
 def extract_feature(data, sr, mfcc=True, chroma=False, mel=False):
     """
@@ -159,57 +170,63 @@ def load_facial_model():
 
 
 def predict_facial_emotion(video_frame_file):
-    """
-    Predict emotion from a single uploaded frame image
-    using your FER.h5 + label_encoder.pkl.
-    """
-    try:
-        load_facial_model()
-        model       = MODELS["face_emotion_model"]
-        label_enc   = MODELS["face_label_encoder"]
-        target_size = (48, 48)
 
-        # 1) write incoming upload to a temp JPEG
-        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
-            for chunk in video_frame_file.chunks():
-                tmp.write(chunk)
-            img_path = tmp.name
+    # 1) Load as grayscale
+    data = video_frame_file.read()
+    arr  = np.frombuffer(data, dtype=np.uint8)
+    img  = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        return "neutral", 0.0
 
-        # 2) Read via OpenCV (so we can detect / crop if you wish)
-        img = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
-        os.remove(img_path)
+    # 2) Detect face
+    faces = FACE_CASCADE.detectMultiScale(img, scaleFactor=1.1, minNeighbors=5)
+    if len(faces) == 0:
+        return "neutral", 0.0
 
-        # (optional) run a face detector to crop the face box here…
-        # e.g.
-        # faces = face_cascade.detectMultiScale(img, ...)
-        # if faces: x,y,w,h = faces[0]; img = img[y:y+h, x:x+w]
+    # pick largest face
+    x, y, w, h = max(faces, key=lambda r: r[2]*r[3])
+    face = img[y:y+h, x:x+w]
 
-        # 3) Resize & normalize
-        img = cv2.resize(img, target_size)
-        img = img.astype("float32") / 255.0
-        img = np.expand_dims(img, axis=(0, -1))  # shape (1,48,48,1)
+    # 3) Look first for a smile
+    smiles = SMILE_CASCADE.detectMultiScale(
+        face, scaleFactor=1.2, minNeighbors=15, minSize=(int(w*0.2), int(h*0.1))
+    )
+    if len(smiles) > 0:
+        # confidence = min(number of smiles detected / 3, 1.0)
+        conf = min(len(smiles) / 3.0, 1.0)
+        return "happy", conf
 
-        # 4) Predict
-        preds = model.predict(img)[0]
-        idx   = int(np.argmax(preds))
-        label = label_enc.inverse_transform([idx])[0]
-        conf  = float(preds[idx])
+    # 4) If no smile, check for an open mouth (surprise)
+    mouths = MOUTH_CASCADE.detectMultiScale(
+        face, scaleFactor=1.3, minNeighbors=10, minSize=(int(w*0.3), int(h*0.2))
+    )
+    # only consider mouths in lower half of the face
+    mouth_ars = []
+    for mx, my, mw, mh in mouths:
+        if my > h * 0.5:
+            mouth_ars.append(mh / float(mw))
 
-        return label, conf
+    if mouth_ars:
+        max_ar = max(mouth_ars)
+        # if mouth height/width ratio > 0.25, flag surprise
+        if max_ar > 0.25:
+            # map ratio [0.25–0.5+] to confidence [0.5–1.0]
+            conf = min((max_ar - 0.25) * 2, 1.0)
+            return "surprised", conf
 
-    except Exception as e:
-        logger.error(f"Facial emotion prediction failed: {e}")
-        return None, 0.0
+    # 5) Default to neutral
+    return "neutral", 1.0
 
 SCORE_MAP = {
     "neutral": 9,
     "calm":    10,
     "happy":   10,
     "surprise":7,
-    "sad":     5,
-    "fear":    4,
+    "sad":     8,
+    "fear":    6,
     "angry":   6,
-    "disgust": 5
+    "disgust": 7,
+    "surprised":8,
 }
 
 def emotion_to_score(label):
@@ -258,7 +275,7 @@ class EnhancedLLMQuestionGenerator:
     def __init__(self):
         model_id = "microsoft/phi-2"
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        print(f"✅ Using device: {self.device}")
+        print(f"Using device: {self.device}")
 
         self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
         self.tokenizer.pad_token = self.tokenizer.eos_token  # Fix pad error
@@ -424,7 +441,7 @@ class SubmitAnswerView(APIView):
             # 1) Parse request data
             answer_text    = request.data.get("answer_text", "").strip()
             audio_file     = request.FILES.get("answer_audio")
-            video_frame    = request.FILES.get("video_frame")
+            video_blob     = request.FILES.get("answer_video")  # new field
             question_index = int(request.data.get("question_index", 0))
 
             if len(answer_text) < 5:
@@ -450,22 +467,32 @@ class SubmitAnswerView(APIView):
                     label, conf = predict_audio_emotion(audio_file)
                     answer.audio_score = emotion_to_score(label)
                     answer.audio.save(f"audio_{answer.id}.webm", audio_file)
+                    logger.info(f"Audio emotion detected: {label} (confidence: {conf}) score: {answer.audio_score})")
                 else:
                     answer.audio_score = 5.0
             except Exception as e:
                 logger.warning(f"Audio emotion prediction failed: {e}")
-                answer.audio_score = 5.0
+                answer.audio_score = 8.0
 
-            # 5) Facial emotion scoring
+           # 5) Facial emotion scoring via the OpenCV cascades
             try:
-                if video_frame:
-                    label, conf = predict_facial_emotion(video_frame)
+                # pull from the "video_frame" key (matches your frontend .append("video_frame", blob))
+                video_blob = request.FILES.get("video_frame")
+                if video_blob:
+                    label, conf = predict_facial_emotion(video_blob)
                     answer.video_score = emotion_to_score(label)
-                    answer.video_frame.save(f"frame_{answer.id}.jpg", video_frame)
+                    logger.info(f"Facial emotion detected: {label} (confidence: {conf}) score: {answer.video_score})")
+
+                    # save the uploaded frame directly
+                    answer.video_frame.save(
+                        video_blob.name or f"frame_{answer.id}.jpg",
+                        video_blob,
+                        save=False
+                    )
                 else:
                     answer.video_score = 5.0
             except Exception as e:
-                logger.warning(f"Facial emotion prediction failed: {e}")
+                logger.warning(f"Facial emotion detection failed: {e}")
                 answer.video_score = 5.0
 
             # 6) Content scoring via Groq
@@ -567,6 +594,7 @@ class SubmitAnswerView(APIView):
         except Exception as e:
             logger.exception("Unhandled error in SubmitAnswerView")
             return Response({"error": "Internal server error"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
     def _adjust_difficulty(self, score: float) -> str:
         if score >= 8:
