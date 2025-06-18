@@ -165,7 +165,7 @@ def load_facial_model():
         with open(enc_path, "rb") as f:
             MODELS["face_label_encoder"] = pickle.load(f)
 
-        logger.info("✅ Loaded FER.h5 & label_encoder.pkl")
+        logger.info("Loaded FER.h5 & label_encoder.pkl")
 
 
 def predict_facial_emotion(video_frame_file):

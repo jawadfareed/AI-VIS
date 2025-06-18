@@ -156,8 +156,8 @@ class CVAnalyzer:
     def extract_education(self, text):
         """Extract education information"""
         education_patterns = [
-            r'\b(?:ph\.?d\.?|doctor of philosophy)\b',
-            r'\b(?:m\.?s\.?|master of science)\b',
+            r'\b(?:ph\.?d\.?|bachelor of computer science)\b',
+            r'\b(?:m\.?s\.?|software engeeenring)\b',
             r'\b(?:m\.?a\.?|master of arts)\b',
             r'\b(?:m\.?b\.?a\.?|master of business administration)\b',
             r'\b(?:b\.?s\.?|bachelor of science)\b',

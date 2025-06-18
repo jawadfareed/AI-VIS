@@ -92,7 +92,7 @@ export function CandidateResults() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-100 via-indigo-100 to-white overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 via-indigo-100 to-white overflow-x-hidden">
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
