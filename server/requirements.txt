@@ -1,40 +1,89 @@
-# Core Django
-django==4.2.7
-djangorestframework==3.14.0
-django-cors-headers==4.2.0
-djangorestframework-simplejwt==5.2.2
-django-storages==1.13.2
-boto3==1.28.62  # AWS S3
-python-decouple
-requests>=2.31.0
+# # Core Django
+# django==4.2.7
+# djangorestframework==3.14.0
+# django-cors-headers==4.2.0
+# djangorestframework-simplejwt==5.2.2
+# django-storages==1.13.2
+# boto3==1.28.62  # AWS S3
+# python-decouple
+# requests>=2.31.0
 
-# FastAPI
-fastapi==0.103.1
-uvicorn==0.23.2
-python-dotenv==1.0.0
+# # FastAPI
+# fastapi==0.103.1
+# uvicorn==0.23.2
+# python-dotenv==1.0.0
 
-# AI/ML
-transformers==4.50.1
-torch==2.5.1
-spacy==3.7.2
-opencv-python==4.8.1.78
-deepface==0.0.79
-google-cloud-speech==2.21.0  # Speech-to-Text
-python-multipart>=0.0.6
-sentencepiece>=0.1.99
+# # AI/ML
+# transformers==4.50.1
+# torch==2.5.1
+# spacy==3.7.2
+# opencv-python==4.8.1.78
+# deepface==0.0.79
+# google-cloud-speech==2.21.0  # Speech-to-Text
+# python-multipart>=0.0.6
+# sentencepiece>=0.1.99
 
-# Async
-celery==5.3.1
-redis==4.6.0
+# # Async
+# celery==5.3.1
+# redis==4.6.0
 
-# Database
-psycopg2==2.9.7
+# # Database
+# psycopg2==2.9.7
 
-----------------------------------------------------------------------------------------------
-----------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------
 
-# PyTorch with CUDA 12.1
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# # PyTorch with CUDA 12.1
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# Transformers and Accelerate
-pip install transformers>=4.40.1 accelerate>=0.29.1
+# # Transformers and Accelerate
+# pip install transformers>=4.40.1 accelerate>=0.29.1
+
+# == Core framework =======================================================
+Django~=4.2.9               # 4.2 is the current LTS
+djangorestframework~=3.15.0
+djangorestframework-simplejwt~=5.4.0
+django-cors-headers~=4.3.1
+channels~=4.0.0             # WebSockets
+channels-redis~=4.2.0       # Redis backend for Channels
+redis~=5.0.4                # Python client
+python-decouple~=3.8
+python-dotenv~=1.0.1
+
+# == Database / deployment ===============================================
+psycopg2-binary~=2.9.9      # Postgres driver
+gunicorn~=22.0.0            # WSGI server if you stick to WSGI
+daphne~=4.1.2               # ASGI server (preferred with Channels)
+whitenoise~=6.6.0           # Serve static files if using Heroku / Render
+
+# == PDF / DOCX parsing ===================================================
+PyPDF2~=3.0.1
+python-docx~=1.0.1
+
+# == Speech & audio =======================================================
+azure-cognitiveservices-speech==1.38.0
+librosa~=0.10.2
+soundfile~=0.12.1           # librosa runtime dependency
+pydub~=0.25.1
+
+# == Computer-vision & image handling =====================================
+opencv-python~=4.10.0.0
+Pillow~=10.3.0
+
+# == ML / DL stack ========================================================
+numpy~=1.26.4
+scipy~=1.13.0
+scikit-learn~=1.4.2
+torch~=2.3.0
+tensorflow~=2.17.0
+transformers~=4.43.0
+huggingface-hub~=0.22.2
+spacy~=3.8.0
+groq~=0.4.3                 # GroqCloud client for LLM calls
+
+# == Optional but strongly recommended ====================================
+# If you plan to lint / test in CI or do CSV/Excel exports, uncomment:
+# black~=24.4.0
+# isort~=5.13.0
+# pytest~=8.2.0
+# pandas~=2.2.2
