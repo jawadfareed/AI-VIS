@@ -357,7 +357,7 @@ export function CandidateResults() {
                                     q.video_score
                                   )} px-3 py-1 rounded-lg font-medium`}
                                 >
-                                  V: {q.video_score.toFixed(1)}
+                                  F: {q.video_score.toFixed(1)}
                                 </div>
                               </div>
                             </div>
