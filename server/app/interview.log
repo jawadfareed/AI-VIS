@@ -1,0 +1,26 @@
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 0.9999982118606567) score: 7)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 1.0) score: 7)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Audio emotion detected: fearful (confidence: 0.9999914169311523) score: 5)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '10'
+No audio file provided, defaulting score to 8.0
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'

@@ -1099,6 +1099,40 @@ export function AIInterview() {
                       <textarea
                         value={answer}
                         onChange={(e) => {
+                          if (canEditAnswer && currentQuestionIndex >= 2) {
+                            setAnswer(e.target.value);
+                          }
+                        }}
+                        onPaste={(e) => {
+                          e.preventDefault();
+                          toast.error(
+                            "Pasting is not allowed for security reasons."
+                          );
+                        }}
+                        className="w-full flex-grow p-3 sm:p-4 pr-10 sm:pr-12 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none shadow-sm text-sm sm:text-base"
+                        placeholder={
+                          isProcessingAnswer
+                            ? "Converting speech to text..."
+                            : isRecording
+                            ? "Recording... Speak now"
+                            : canEditAnswer && currentQuestionIndex >= 2
+                            ? "Type or record your answer..."
+                            : "Voice answer required for this question"
+                        }
+                        disabled={
+                          isLoading ||
+                          isRecording ||
+                          isSpeaking ||
+                          isGeneratingQuestion ||
+                          !canEditAnswer ||
+                          currentQuestionIndex < 2
+                        }
+                        rows={5}
+                      />
+
+                      {/* <textarea
+                        value={answer}
+                        onChange={(e) => {
                           if (canEditAnswer) setAnswer(e.target.value);
                         }}
                         className="w-full flex-grow p-3 sm:p-4 pr-10 sm:pr-12 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none shadow-sm text-sm sm:text-base"
@@ -1119,7 +1153,7 @@ export function AIInterview() {
                           isGeneratingQuestion
                         }
                         rows={5}
-                      />
+                      /> */}
                       <button
                         onClick={
                           isRecording
@@ -1162,7 +1196,9 @@ export function AIInterview() {
                         isProcessingAnswer ||
                         isRecording ||
                         !answer.trim() ||
-                        isGeneratingQuestion
+                        isGeneratingQuestion ||
+                        !cameraEnabled ||
+                        !videoStream
                       }
                     >
                       {isLoading ||
