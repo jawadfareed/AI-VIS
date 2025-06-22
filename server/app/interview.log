@@ -24,3 +24,18 @@ Groq scoring result: '0'
 No audio file provided, defaulting score to 8.0
 Facial emotion detected: neutral (confidence: 0.0) score: 9)
 Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+Audio emotion detected: fearful (confidence: 1.0) score: 5)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '8'
+Audio emotion detected: disgust (confidence: 1.0) score: 7)
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '6'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: neutral (confidence: 0.0) score: 9)
+Groq scoring result: '0'
