@@ -12,7 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-it_2m43mu0777&ih*wsjj(^c#^0h@cm8xsh75=3h+lv)2pxn)$'
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['aivis.jazaafood.com',
+                 '127.0.0.1:8000']
 
 # Application definition
 INSTALLED_APPS = [
@@ -185,6 +186,8 @@ CSRF_COOKIE_HTTPONLY = False
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://aivis.jazaafood.com",
+    "https://glistening-sfogliatella-a2bc41.netlify.app",
 ]
 
 # Default primary key field type
