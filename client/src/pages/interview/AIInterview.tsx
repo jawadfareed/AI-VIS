@@ -1070,7 +1070,7 @@ export function AIInterview() {
                           {currentDisplayedQuestion?.text ||
                             (isLoading && !isProcessingAnswer
                               ? "Loading interview..."
-                              : "Please Introduce Yourself")}
+                              : "Walk me through your background and highlight the experiences that make you a strong fit for this role.")}
                         </p>
                       </div>
 

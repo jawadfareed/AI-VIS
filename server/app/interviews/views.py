@@ -374,8 +374,8 @@ class InterviewViewSet(viewsets.ModelViewSet):
             user=request.user, application=app, status="in_progress"
         )
         predefined = [
-            {"text":"Please introduce yourself...", "difficulty":"easy", "order":0},
-            {"text":"What interests you most...",  "difficulty":"easy", "order":1}
+            {"text":"Walk me through your background and highlight the experiences that make you a strong fit for this role.", "difficulty":"easy", "order":0},
+            {"text":"What specifically about our company and this role aligns with your career goals and values?",  "difficulty":"easy", "order":1}
         ]
         qs = []
         for q in predefined:
