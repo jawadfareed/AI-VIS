@@ -13,7 +13,7 @@ SECRET_KEY = 'django-insecure-it_2m43mu0777&ih*wsjj(^c#^0h@cm8xsh75=3h+lv)2pxn)$
 DEBUG = True
 
 ALLOWED_HOSTS = ['aivis.jazaafood.com',
-                 '127.0.0.1:8000']
+                 '127.0.0.1']
 
 # Application definition
 INSTALLED_APPS = [
