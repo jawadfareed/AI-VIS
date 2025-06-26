@@ -196,11 +196,13 @@ export function AIInterview() {
         );
       }
       await playAudio(
-        `Hello ${user?.name}` +
-          `Welcome to your interview at ${appData.job_details.company_name} ` +
-          `for the ${appData.job_details.title} position. ` +
-          `We will start with the first question.`
+        `Hello ${user?.name}, I'm Anna, your virtual interview assistant from AI-VIS. ` +
+          `Welcome to your AI-powered interview at ${appData.job_details.company_name}, ` +
+          `for the position of ${appData.job_details.title}. ` +
+          `I'm here to guide you through the process and help you perform your best. ` +
+          `Let's begin with your first question.`
       );
+
       setInterviewId(response.data.interview_id);
       const fetchedQuestions: QuestionData[] = response.data.questions.map(
         (q: any) => ({
