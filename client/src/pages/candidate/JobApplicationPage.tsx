@@ -75,13 +75,14 @@ const InterviewOptionsModal = ({
 }: InterviewOptionsModalProps) => {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
-
   const getNextDays = () => {
     const days = [];
     const today = new Date();
+
     for (let i = 1; i <= 7; i++) {
-      const nextDay = new Date(today);
-      nextDay.setDate(today.getDate() + i - 1);
+      const nextDay = new Date();
+      nextDay.setDate(today.getDate() + i);
+
       days.push({
         value: nextDay.toISOString().split("T")[0],
         label: nextDay.toLocaleDateString("en-US", {
@@ -91,6 +92,7 @@ const InterviewOptionsModal = ({
         }),
       });
     }
+
     return days;
   };
 

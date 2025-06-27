@@ -152,37 +152,37 @@ def predict_facial_emotion(frame_files, model_path):
     emotion_scores = []
 
     for frame in frame_files:
-        data = frame.read()
-        frame.seek(0)
-        arr = np.frombuffer(data, dtype=np.uint8)
-        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        try:
+            # Load frame as image
+            data = frame.read()
+            frame.seek(0)
+            arr = np.frombuffer(data, dtype=np.uint8)
+            img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
 
-        if img is None:
+            if img is None:
+                continue
+
+            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5, minSize=(30, 30))
+
+            for (x, y, w, h) in faces:
+                face_roi = img[y:y+h, x:x+w]
+                face_image = cv2.resize(face_roi, (48, 48))
+                face_image = cv2.cvtColor(face_image, cv2.COLOR_BGR2GRAY)
+                face_image = image.img_to_array(face_image)
+                face_image = np.expand_dims(face_image, axis=0).astype("float32") / 255.0
+
+                predictions = FER_MODEL.predict(face_image)[0]
+                idx = int(np.argmax(predictions))
+                label = EMOTION_CLASSES[idx].lower()
+                score = SCORE_MAP.get(label, 5)
+
+                emotion_labels.append(label)
+                emotion_scores.append(score)
+
+                break  # Only first face per frame
+        except Exception as e:
             continue
-
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5, minSize=(30, 30))
-
-        for (x, y, w, h) in faces:
-            face_roi = img[y:y+h, x:x+w]
-
-            # Resize and preprocess
-            face_image = cv2.resize(face_roi, (48, 48))
-            face_image = cv2.cvtColor(face_image, cv2.COLOR_BGR2GRAY)
-            face_image = image.img_to_array(face_image)
-            face_image = np.expand_dims(face_image, axis=0)
-            face_image = face_image.astype("float32") / 255.0
-
-
-            predictions = FER_MODEL.predict(face_image)[0]
-            idx = int(np.argmax(predictions))
-            label = EMOTION_CLASSES[idx].lower()
-            score = SCORE_MAP.get(label, 5)
-
-            emotion_labels.append(label)
-            emotion_scores.append(score)
-
-            break  # Process only first face per frame
 
     if not emotion_scores:
         return 5.0, "neutral"
@@ -192,6 +192,7 @@ def predict_facial_emotion(frame_files, model_path):
     avg_score = sum(emotion_scores) / len(emotion_scores)
 
     return round(avg_score, 2), dominant_emotion
+
 
 SCORE_MAP = {
     "neutral": 9,
@@ -369,7 +370,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response({
             "interview_id": str(interview.id),
             "questions": serializer.data,
-            "total_questions": 4, #jawad
+            "total_questions": 8, #jawad
             "current_question": 0
         }, status=201)
 
@@ -451,17 +452,17 @@ class SubmitAnswerView(APIView):
                 logger.warning(f"Audio emotion prediction failed: {e}")
                 answer.audio_score = 8.0
 
-           # 5) Facial emotion scoring via the OpenCV cascades
+           # 5) Facial emotion scoring via uploaded webcam frames
             try:
-                frame_files = [file for key, file in request.FILES.items() if key.startswith("video_frame")]
+                frame_files = [f for k, f in request.FILES.items() if k.startswith("video_frame")]
                 if frame_files:
                     model_path = os.path.join(settings.BASE_DIR, "models", "FER", "face_model.h5")
                     avg_score, dominant_emotion = predict_facial_emotion(frame_files, model_path)
                     logger.info(f"Facial emotion detected: {avg_score}")
                     answer.video_score = avg_score
-                    answer.facial_emotion = dominant_emotion 
+                    answer.facial_emotion = dominant_emotion
 
-                    # Save first frame
+                    # Save one frame only (optional: save more if needed)
                     answer.video_frame.save(
                         frame_files[0].name or f"frame_{answer.id}.jpg",
                         frame_files[0],
@@ -473,6 +474,7 @@ class SubmitAnswerView(APIView):
                 logger.warning(f"Facial emotion scoring failed: {e}")
                 answer.video_score = 5.0
 
+
             # 6) Content scoring via Groq
             try:
                 scorer = GroqAnswerScorer()
@@ -483,7 +485,7 @@ class SubmitAnswerView(APIView):
             answer.save()
 
             # 7) Check completion (12 questions)
-            if question_index >= 3: #jawad
+            if question_index >= 7: #jawad
                 interview.status   = "completed"
                 interview.end_time = timezone.now()
 
@@ -564,7 +566,7 @@ class SubmitAnswerView(APIView):
                 "completed": False,
                 "next_question": next_data,
                 "current_question": question_index + 1,
-                "total_questions": 4, #jawad
+                "total_questions": 8, #jawad
             })
 
         except Interview.DoesNotExist:

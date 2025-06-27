@@ -10,3 +10,15 @@ Groq scoring result: '0'
 No audio file provided, defaulting score to 8.0
 Facial emotion detected: 8.0
 Groq scoring result: '0'
+Audio emotion detected: 5
+Facial emotion detected: 5.0
+Groq scoring result: '4'
+Audio emotion detected: 10
+Facial emotion detected: 5.0
+Groq scoring result: '6'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: 5.0
+Groq scoring result: '0'
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: 5.0
+Groq scoring result: '0'

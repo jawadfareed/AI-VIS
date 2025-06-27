@@ -430,36 +430,6 @@ export function About() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-20">
             {[
-              // // {
-              // //   name: "Dr. Emma Chen",
-              // //   role: "CEO & Co-Founder",
-              // //   bio: "Former AI Research Lead at Google with Ph.D. in Computer Science from MIT. Expert in machine learning and natural language processing.",
-              // //   specialty: "AI Research"
-              // // },
-              // // {
-              // //   name: "Michael Rodriguez",
-              // //   role: "CTO & Co-Founder",
-              // //   bio: "20+ years experience building scalable tech solutions. Previously led engineering teams at LinkedIn and Oracle.",
-              // //   specialty: "Software Engineering"
-              // // },
-              // // {
-              // //   name: "Sarah Johnson",
-              // //   role: "Chief HR Officer",
-              // //   bio: "Former Global HR Director with 15 years experience in talent acquisition and development across multinational companies.",
-              // //   specialty: "Talent Acquisition"
-              // // },
-              // // {
-              // //   name: "David Kim",
-              // //   role: "Chief Product Officer",
-              // //   bio: "Product strategist with experience at leading tech companies. Passionate about creating intuitive user experiences.",
-              // //   specialty: "UX Design"
-              // // },
-              // {
-              //   name: "Priya Patel",
-              //   role: "VP of Marketing",
-              //   bio: "Digital marketing expert who has led campaigns for Fortune 500 companies and tech startups alike.",
-              //   specialty: "Digital Marketing"
-              // },
               {
                 name: "Muhammad Jawad",
                 role: "BSCS (IT)",
