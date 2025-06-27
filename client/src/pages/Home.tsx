@@ -712,23 +712,34 @@ export function Home() {
         }
       `}</style>
       {showDemoModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full relative p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity duration-300">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full relative p-6 overflow-hidden"
+          >
+            {/* Close Button */}
             <button
               onClick={() => setShowDemoModal(false)}
-              className="absolute top-2 right-2 text-gray-600 hover:text-gray-800 text-2xl"
+              className="absolute top-3 right-3 text-gray-500 hover:text-blue-600 hover:scale-110 transition-all text-3xl font-bold z-10"
+              aria-label="Close"
             >
               &times;
             </button>
-            <div className="w-full aspect-video">
+
+            {/* Video Content */}
+            <div className="w-full aspect-video rounded-xl overflow-hidden shadow-lg">
               <video
-                className="w-full h-full rounded-lg"
+                className="w-full h-full object-cover"
                 src={recc}
                 title="Demo Video"
                 controls
+                autoPlay
               />
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </div>
