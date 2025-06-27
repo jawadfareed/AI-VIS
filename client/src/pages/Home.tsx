@@ -22,13 +22,15 @@ import interviewImg2 from "../assets/public/images/home2.png";
 import wavePattern from "../assets/public/images/blue.jpg";
 import { About } from "./About";
 import { useEffect } from "react";
-
+import { useState } from "react";
+import recc from "../assets/public/recc.mp4";
 const sectionVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0 },
 };
 
 export function Home() {
+  const [showDemoModal, setShowDemoModal] = useState(false);
   const navigate = useNavigate();
   {
     useEffect(() => {
@@ -54,27 +56,25 @@ export function Home() {
             </h1>
           </div>
           <nav className="hidden md:flex gap-8 items-center">
-            {["Home", "About Us", "Pricing", "Contact Us"].map(
-              (label, i) => (
-                <motion.button
-                  key={i}
-                  onClick={() =>
-                    navigate(
-                      label === "Home"
-                        ? "/"
-                        : label === "About Us"
-                        ? "/about"
-                        : label === "Pricing"
-                        ? "/pricing"
-                        : "/contact"
-                    )
-                  }
-                  className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
-                >
-                  {label}
-                </motion.button>
-              )
-            )}
+            {["Home", "About Us", "Pricing", "Contact Us"].map((label, i) => (
+              <motion.button
+                key={i}
+                onClick={() =>
+                  navigate(
+                    label === "Home"
+                      ? "/"
+                      : label === "About Us"
+                      ? "/about"
+                      : label === "Pricing"
+                      ? "/pricing"
+                      : "/contact"
+                  )
+                }
+                className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
+              >
+                {label}
+              </motion.button>
+            ))}
             <div className="flex gap-4">
               <Button
                 onClick={() => navigate("/login?role=candidate")}
@@ -158,7 +158,7 @@ export function Home() {
                 <Button
                   variant="outline"
                   className="text-blue-700 border-blue-700 px-8 py-4 text-lg hover:bg-blue-50"
-                  onClick={() => navigate("/demo")}
+                  onClick={() => setShowDemoModal(true)}
                 >
                   Watch Demo
                 </Button>
@@ -241,8 +241,8 @@ export function Home() {
               Engineered for Hiring Excellence
             </motion.h2>
             <p className="text-gray-600 text-lg">
-              Our platform combines cutting-edge technology with
-              intuitive design to deliver the most effective AI-powered video interview
+              Our platform combines cutting-edge technology with intuitive
+              design to deliver the most effective AI-powered video interview
               experience.
             </p>
           </div>
@@ -711,6 +711,26 @@ export function Home() {
           background-size: 30px 30px;
         }
       `}</style>
+      {showDemoModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
+          <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full relative p-4">
+            <button
+              onClick={() => setShowDemoModal(false)}
+              className="absolute top-2 right-2 text-gray-600 hover:text-gray-800 text-2xl"
+            >
+              &times;
+            </button>
+            <div className="w-full aspect-video">
+              <video
+                className="w-full h-full rounded-lg"
+                src={recc}
+                title="Demo Video"
+                controls
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
