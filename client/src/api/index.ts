@@ -3,11 +3,12 @@ import { useAuthStore } from "../store/authStore";
 import { jwtDecode } from "jwt-decode";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  
+  baseURL: "http://127.0.0.1:8000/", // Update with your API base URL
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // Add this line
+  withCredentials: true,
 });
 
 api.interceptors.request.use(
