@@ -405,6 +405,28 @@ export function AIInterview() {
     setMediaRecorder(recorder);
 
     recorder.start();
+
+    captureInterval.current = setInterval(() => {
+      if (videoRef.current) {
+        const canvas = document.createElement("canvas");
+        canvas.width = videoRef.current.videoWidth;
+        canvas.height = videoRef.current.videoHeight;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                setCapturedFrames((prev) => [...prev, blob]);
+              }
+            },
+            "image/jpeg",
+            0.8
+          );
+        }
+      }
+    }, 3000);
+
     setIsRecording(true);
 
     setRecordingDuration(0);
@@ -417,6 +439,11 @@ export function AIInterview() {
   const handleStopRecording = () => {
     if (mediaRecorder && isRecording) {
       mediaRecorder.stop();
+      if (captureInterval.current) {
+        clearInterval(captureInterval.current);
+        captureInterval.current = null;
+      }
+
       setIsRecording(false);
       if (recordingTimer.current) {
         clearInterval(recordingTimer.current);
@@ -535,6 +562,10 @@ export function AIInterview() {
     useState<QuestionData | null>(null);
 
   const sendFormData = async (formData: FormData) => {
+    capturedFrames.forEach((frame, index) => {
+      formData.append(`video_frame_${index}`, frame, `frame_${index}.jpg`);
+    });
+
     try {
       const response = await api.post(
         `/interviews/${interviewId}/submit-answer/`,
@@ -606,6 +637,7 @@ export function AIInterview() {
     } finally {
       setIsLoading(false);
     }
+    setCapturedFrames([]);
   };
 
   const toggleAudio = () => {

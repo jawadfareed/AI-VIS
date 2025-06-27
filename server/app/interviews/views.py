@@ -10,6 +10,8 @@ from pydub import AudioSegment
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 import tensorflow as tf
+from tensorflow.keras.preprocessing import image
+from tensorflow.keras.models import load_model
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
@@ -47,6 +49,17 @@ MODELS = {
     "llm_tokenizer": None
 }
 
+EMOTION_CLASSES = ['Angry', 'Disgusted', 'Fear', 'Happy', 'Sad', 'Surprise', 'Neutral']
+FACE_CASCADE = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+
+FER_MODEL = None
+
+def load_fer_model(model_path):
+    global FER_MODEL
+    if FER_MODEL is None:
+        FER_MODEL = load_model(model_path)
+    return FER_MODEL
+
 # Audio-emotion constants
 TARGET_SR   = 22050
 N_MFCC      = 40
@@ -72,20 +85,6 @@ FACE_CASCADE = cv2.CascadeClassifier(
 SMILE_CASCADE = cv2.CascadeClassifier(
     cv2.data.haarcascades + "haarcascade_smile.xml"
 )
-
-def extract_feature(data, sr, mfcc=True, chroma=False, mel=False):
-    """
-    exactly the same helper you used in your notebook to build X.npy
-    returns a 1-D numpy array of features
-    """
-    features = np.array([])
-    if mfcc:
-        mfccs = librosa.feature.mfcc(y=data, sr=sr, n_mfcc=N_MFCC)
-        mfccs = np.mean(mfccs.T, axis=0)
-        features = np.hstack((features, mfccs))
-    # if you trained with chroma or mel, re-add those here exactly as in your Run.ipynb
-    return features
-
 
 def predict_audio_emotion(uploaded_file):
     """
@@ -136,6 +135,7 @@ def predict_audio_emotion(uploaded_file):
         idx   = int(np.argmax(preds))
         label = MODELS["label_encoder"].inverse_transform([idx])[0]
         conf  = float(preds[idx])
+        # logger.info(f"Audio emotion detected: {label} (confidence: {conf})")
         return label, conf
 
     except Exception as e:
@@ -143,72 +143,55 @@ def predict_audio_emotion(uploaded_file):
         return None, 0.0
 
 
-def load_facial_model():
-    """Lazy-load the FER model and its label encoder, with file checks."""
-    if MODELS["face_emotion_model"] is None:
-        # build paths
-        model_path = os.path.join(settings.BASE_DIR, "models", "FER", "emotiondetector.h5")
-        enc_path   = os.path.join(settings.BASE_DIR, "models", "FER", "label_encoder.pkl")
+def predict_facial_emotion(frame_files, model_path):
+    global FER_MODEL
+    if FER_MODEL is None:
+        FER_MODEL = load_model(model_path)
 
-        # 1) existence
-        if not os.path.isfile(model_path):
-            raise FileNotFoundError(f"No FER model found at {model_path}")
-        if not os.path.isfile(enc_path):
-            raise FileNotFoundError(f"No label-encoder found at {enc_path}")
+    emotion_labels = []
+    emotion_scores = []
 
-        # 2) non-empty
-        if os.path.getsize(enc_path) == 0:
-            raise ValueError(f"Label-encoder pickle at {enc_path} is empty — re‐export it from your training script")
-
-        # 3) load
-        MODELS["face_emotion_model"] = tf.keras.models.load_model(model_path)
-        with open(enc_path, "rb") as f:
-            MODELS["face_label_encoder"] = pickle.load(f)
-
-        logger.info("Loaded FER.h5 & label_encoder.pkl")
-
-
-def predict_facial_emotion(video_frame_file):
-    try:
-        # Load FER model if needed
-        load_facial_model()
-        model = MODELS["face_emotion_model"]
-        encoder = MODELS["face_label_encoder"]
-
-        # Read image
-        data = video_frame_file.read()
+    for frame in frame_files:
+        data = frame.read()
+        frame.seek(0)
         arr = np.frombuffer(data, dtype=np.uint8)
-        img = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+
         if img is None:
-            return "neutral", 0.0
+            continue
 
-        # Detect face
-        faces = FACE_CASCADE.detectMultiScale(img, scaleFactor=1.1, minNeighbors=5)
-        if len(faces) == 0:
-            return "neutral", 0.0
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5, minSize=(30, 30))
 
-        # Choose largest face
-        x, y, w, h = max(faces, key=lambda r: r[2]*r[3])
-        face_img = img[y:y+h, x:x+w]
+        for (x, y, w, h) in faces:
+            face_roi = img[y:y+h, x:x+w]
 
-        # Resize to 48x48 (FER model input size)
-        resized = cv2.resize(face_img, (48, 48))
-        norm = resized.astype("float32") / 255.0
-        norm = np.expand_dims(norm, axis=-1)  # shape: (48, 48, 1)
-        norm = np.expand_dims(norm, axis=0)   # shape: (1, 48, 48, 1)
+            # Resize and preprocess
+            face_image = cv2.resize(face_roi, (48, 48))
+            face_image = cv2.cvtColor(face_image, cv2.COLOR_BGR2GRAY)
+            face_image = image.img_to_array(face_image)
+            face_image = np.expand_dims(face_image, axis=0)
+            face_image = face_image.astype("float32") / 255.0
 
-        # Predict emotion
-        preds = model.predict(norm)[0]
-        idx = np.argmax(preds)
-        label = encoder.inverse_transform([idx])[0]
-        conf = float(preds[idx])
 
-        return label.lower(), conf
+            predictions = FER_MODEL.predict(face_image)[0]
+            idx = int(np.argmax(predictions))
+            label = EMOTION_CLASSES[idx].lower()
+            score = SCORE_MAP.get(label, 5)
 
-    except Exception as e:
-        logger.warning(f"FER prediction failed: {e}")
-        return "neutral", 0.0
+            emotion_labels.append(label)
+            emotion_scores.append(score)
 
+            break  # Process only first face per frame
+
+    if not emotion_scores:
+        return 5.0, "neutral"
+
+    from collections import Counter
+    dominant_emotion = Counter(emotion_labels).most_common(1)[0][0]
+    avg_score = sum(emotion_scores) / len(emotion_scores)
+
+    return round(avg_score, 2), dominant_emotion
 
 SCORE_MAP = {
     "neutral": 9,
@@ -460,7 +443,7 @@ class SubmitAnswerView(APIView):
                     label, conf = predict_audio_emotion(audio_file)
                     answer.audio_score = emotion_to_score(label)
                     answer.audio.save(f"audio_{answer.id}.webm", audio_file)
-                    logger.info(f"Audio emotion detected: {label} (confidence: {conf}) score: {answer.audio_score})")
+                    logger.info(f"Audio emotion detected: {answer.audio_score}")
                 else:
                     answer.audio_score = 8.0
                     logger.warning("No audio file provided, defaulting score to 8.0")
@@ -470,23 +453,24 @@ class SubmitAnswerView(APIView):
 
            # 5) Facial emotion scoring via the OpenCV cascades
             try:
-                # pull from the "video_frame" key (matches your frontend .append("video_frame", blob))
-                video_blob = request.FILES.get("video_frame")
-                if video_blob:
-                    label, conf = predict_facial_emotion(video_blob)
-                    answer.video_score = emotion_to_score(label)
-                    logger.info(f"Facial emotion detected: {label} (confidence: {conf}) score: {answer.video_score})")
+                frame_files = [file for key, file in request.FILES.items() if key.startswith("video_frame")]
+                if frame_files:
+                    model_path = os.path.join(settings.BASE_DIR, "models", "FER", "face_model.h5")
+                    avg_score, dominant_emotion = predict_facial_emotion(frame_files, model_path)
+                    logger.info(f"Facial emotion detected: {avg_score}")
+                    answer.video_score = avg_score
+                    answer.facial_emotion = dominant_emotion 
 
-                    # save the uploaded frame directly
+                    # Save first frame
                     answer.video_frame.save(
-                        video_blob.name or f"frame_{answer.id}.jpg",
-                        video_blob,
+                        frame_files[0].name or f"frame_{answer.id}.jpg",
+                        frame_files[0],
                         save=False
                     )
                 else:
                     answer.video_score = 5.0
             except Exception as e:
-                logger.warning(f"Facial emotion detection failed: {e}")
+                logger.warning(f"Facial emotion scoring failed: {e}")
                 answer.video_score = 5.0
 
             # 6) Content scoring via Groq
