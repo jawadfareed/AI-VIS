@@ -59,6 +59,9 @@ const fadeInVariants = {
 };
 
 export function AIInterview() {
+  const [capturedFrames, setCapturedFrames] = useState<Blob[]>([]);
+  const captureInterval = useRef<NodeJS.Timeout | null>(null);
+
   const { applicationId } = useParams();
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState(true);
