@@ -682,7 +682,7 @@ export function AIInterview() {
 
   const showWarning = !audioEnabled || !cameraEnabled;
 
-  const TOTAL_QUESTIONS = 8; //jawad
+  const TOTAL_QUESTIONS = 12; //jawad
   const calculateProgress = () => {
     if (questions.length === 0) return 0;
     return (currentQuestionIndex / TOTAL_QUESTIONS) * 100;
