@@ -23,7 +23,7 @@ import wavePattern from "../assets/public/images/blue.jpg";
 import { About } from "./About";
 import { useEffect } from "react";
 import { useState } from "react";
-// import recc from "../assets/public/recc.mp4";
+import rec from "../assets/public/recc.mp4";
 const sectionVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0 },
@@ -733,11 +733,11 @@ export function Home() {
             <div className="w-full aspect-video rounded-xl overflow-hidden shadow-lg">
               <video
                 className="w-full h-full object-cover"
-                src="D:\recc.mp4"
+                src={rec}
                 title="Demo Video"
                 controls
                 autoPlay
-              />
+              ></video>
             </div>
           </motion.div>
         </div>
