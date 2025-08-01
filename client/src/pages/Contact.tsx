@@ -51,27 +51,25 @@ export function Contact() {
             </h1>
           </div>
           <nav className="hidden md:flex gap-8 items-center">
-            {["Home", "About Us", "Pricing", "Contact Us"].map(
-              (label, i) => (
-                <motion.button
-                  key={i}
-                  onClick={() =>
-                    navigate(
-                      label === "Home"
-                        ? "/"
-                        : label === "About Us"
-                        ? "/about"
-                        : label === "Pricing"
-                        ? "/pricing"
-                        : "/contact"
-                    )
-                  }
-                  className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
-                >
-                  {label}
-                </motion.button>
-              )
-            )}
+            {["Home", "About Us", "Pricing", "Contact Us"].map((label, i) => (
+              <motion.button
+                key={i}
+                onClick={() =>
+                  navigate(
+                    label === "Home"
+                      ? "/"
+                      : label === "About Us"
+                      ? "/about"
+                      : label === "Pricing"
+                      ? "/pricing"
+                      : "/contact"
+                  )
+                }
+                className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
+              >
+                {label}
+              </motion.button>
+            ))}
             <div className="flex gap-4">
               <Button
                 onClick={() => navigate("/login?role=candidate")}
@@ -477,17 +475,15 @@ export function Contact() {
                 interviews that identify the best talent quickly and accurately.
               </p>
               <div className="flex gap-4">
-                {["Twitter", "LinkedIn", "Facebook", "YouTube"].map(
-                  (social) => (
-                    <a
-                      key={social}
-                      href="#"
-                      className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"
-                    >
-                      <span className="text-xs">{social[0]}</span>
-                    </a>
-                  )
-                )}
+                {["LinkedIn"].map((social) => (
+                  <a
+                    key={social}
+                    href="https://www.linkedin.com/in/muhammadjawadfareed/"
+                    className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"
+                  >
+                    <span className="text-xs">{social[0]}</span>
+                  </a>
+                ))}
               </div>
             </div>
             {[
