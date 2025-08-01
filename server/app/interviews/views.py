@@ -128,7 +128,7 @@ def predict_audio_emotion(uploaded_file):
         idx   = int(np.argmax(preds))
         label = MODELS["label_encoder"].inverse_transform([idx])[0]
         conf  = float(preds[idx])
-        # logger.info(f"Audio emotion detected: {label} (confidence: {conf})")
+        logger.info(f"Audio emotion detected: {label} (confidence: {conf})")
         return label, conf
 
     except Exception as e:
@@ -173,7 +173,7 @@ def predict_facial_emotion(frame_files, model_path):
                 emotion_labels.append(label)
                 emotion_scores.append(score)
 
-                break  # Only first face per frame
+                break 
         except Exception as e:
             continue
 
