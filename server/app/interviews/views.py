@@ -113,19 +113,16 @@ def predict_audio_emotion(uploaded_file):
             wav_path = tmp.name
             audio.export(wav_path, format="wav")
 
-        # —3) load + compute MFCC matrix—
         y, sr = librosa.load(wav_path, sr=TARGET_SR)
         os.remove(wav_path)
-        mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC)  # shape: (40, T)
+        mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC)  
 
-        # —4) flatten & pad/truncate to expected length—
-        flat = mfcc.flatten()  # length = 40 * T
+        flat = mfcc.flatten() 
         if flat.size < expected_len:
             flat = np.pad(flat, (0, expected_len - flat.size), mode="constant")
         else:
             flat = flat[:expected_len]
 
-        # —5) reshape into (1, expected_len, 1) & predict—
         x = flat.reshape(1, expected_len, 1).astype("float32")
         preds = model.predict(x)[0]
         idx   = int(np.argmax(preds))
