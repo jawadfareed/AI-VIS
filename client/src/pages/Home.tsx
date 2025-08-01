@@ -635,17 +635,15 @@ export function Home() {
                 interviews that identify the best talent quickly and accurately.
               </p>
               <div className="flex gap-4">
-                {["Twitter", "LinkedIn", "Facebook", "YouTube"].map(
-                  (social) => (
-                    <a
-                      key={social}
-                      href="#"
-                      className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"
-                    >
-                      <span className="text-xs">{social[0]}</span>
-                    </a>
-                  )
-                )}
+                {["LinkedIn"].map((social) => (
+                  <a
+                    key={social}
+                    href="https://www.linkedin.com/in/muhammadjawadfareed/"
+                    className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"
+                  >
+                    <span className="text-xs">{social[0]}</span>
+                  </a>
+                ))}
               </div>
             </div>
             {[
