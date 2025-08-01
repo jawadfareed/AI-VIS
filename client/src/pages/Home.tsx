@@ -492,7 +492,7 @@ export function Home() {
                   "AI-VIS has reduced our hiring time by 60% while improving the quality of our hires significantly. The AI analytics provide insights we never had before.",
               },
               {
-                name: "Zainab Khan",
+                name: "Zainab jabbar Khan",
                 role: "CEO, StartUp Innovations",
                 quote:
                   "As a growing startup, we needed to scale our hiring process efficiently. AI-VIS delivered beyond our expectations with its intelligent analysis and bias-free evaluations.",
