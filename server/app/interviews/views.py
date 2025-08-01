@@ -91,7 +91,6 @@ def predict_audio_emotion(uploaded_file):
     Predict emotion from incoming .webm using your SER.h5 + label_encoder.pkl.
     """
     try:
-        # 1) lazy-load the model & encoder once
         if MODELS["audio_emotion"] is None:
             ser_path = os.path.join(settings.BASE_DIR,
                                     "models","SER","SER.h5")
@@ -103,9 +102,8 @@ def predict_audio_emotion(uploaded_file):
             logger.info("✅ Loaded SER.h5 & label_encoder.pkl")
 
         model = MODELS["audio_emotion"]
-        expected_len = model.input_shape[1]  # e.g. 2816
+        expected_len = model.input_shape[1]  
 
-        # —2) write upload to .webm & convert to wav—
         with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as tmp:
             for chunk in uploaded_file.chunks():
                 tmp.write(chunk)
