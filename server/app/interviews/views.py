@@ -87,9 +87,7 @@ SMILE_CASCADE = cv2.CascadeClassifier(
 )
 
 def predict_audio_emotion(uploaded_file):
-    """
-    Predict emotion from incoming .webm using your SER.h5 + label_encoder.pkl.
-    """
+
     try:
         if MODELS["audio_emotion"] is None:
             ser_path = os.path.join(settings.BASE_DIR,
