@@ -284,7 +284,6 @@ Only return the question, starting with '1.'
 
 
 class EnhancedSpeechService:
-    """Azure-based speech→text"""
     def __init__(self):
         cfg = SpeechConfig(
             subscription=settings.AZURE_SPEECH_KEY,
@@ -302,7 +301,6 @@ class EnhancedSpeechService:
         return tf_wav.name
 
     def safe_remove_file(self, path, max_retries=5, delay=0.2):
-            """Safely remove a file on Windows by retrying if it’s locked."""
             for i in range(max_retries):
                 try:
                     if os.path.exists(path):
