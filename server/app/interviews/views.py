@@ -240,7 +240,6 @@ class GroqAnswerScorer:
             return 5.0
 
 class EnhancedLLMQuestionGenerator:
-    """Use Phi-2 model (offline) to generate progressively harder questions."""
     def __init__(self):
         model_id = "microsoft/phi-2"
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
