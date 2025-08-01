@@ -147,7 +147,7 @@ export function Pricing() {
     {
       quote:
         "The AI-powered interviews helped us eliminate bias and find better cultural fits. Our hiring manager satisfaction scores increased by 40% since implementation.",
-      name: "Zainab Khan",
+      name: "Zainab jabbar Khan",
       title: "HR Director",
       company: "FutureTech Corp",
       rating: 5,
