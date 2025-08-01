@@ -203,7 +203,6 @@ def emotion_to_score(label):
     return SCORE_MAP.get(label.lower(), 5)
 
 class GroqAnswerScorer:
-    """Very simple Groq‐based answer scorer: returns a float 0–10."""
     def __init__(self):
         if not settings.GROQ_API_KEY:
             raise ValueError("GROQ_API_KEY not set")
