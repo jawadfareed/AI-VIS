@@ -464,12 +464,8 @@ export function AIInterview() {
       // 2) Flip on loading spinner
       setIsProcessingAnswer(true);
 
-      // 3) Build multipart/form-data
       const formData = new FormData();
-      // field name "audio" must match what your DRF view is looking for
       formData.append("audio", audioBlob, "answer.webm");
-
-      // 4) POST to your STT endpoint with explicit multipart configuration
       const sttResponse = await api.post<{ text: string }>(
         "/interviews/stt/",
         formData,
@@ -477,30 +473,23 @@ export function AIInterview() {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-          transformRequest: [(data) => data], // Prevent axios from transforming FormData
+          transformRequest: [(data) => data],
         }
       );
-
-      // 5) Grab the transcript (or empty string)
       const transcribedText = sttResponse.data?.text || "";
-
-      // 6) Update state with the result
       setAnswer((prev) =>
         prev ? prev + " " + transcribedText : transcribedText
       );
       setCanEditAnswer(true);
 
-      // 7) If empty, prompt the user to type instead
       if (!transcribedText.trim()) {
         toast.error("Could not transcribe audio. Please type your answer.");
       }
     } catch (err) {
-      // 8) On network / server errors
       console.error("Error during STT call:", err);
       toast.error("Voice-to-text failed. Please type your answer.");
       setCanEditAnswer(true);
     } finally {
-      // 9) Always turn off the spinner
       setIsProcessingAnswer(false);
     }
   };
@@ -521,8 +510,6 @@ export function AIInterview() {
         const audioBlob = new Blob(recordedChunks, { type: "audio/webm" });
         formData.append("answer_audio", audioBlob, "answer.webm");
       }
-
-      // Logic to capture video frame
       if (
         videoRef.current &&
         videoRef.current.readyState === 4 &&
@@ -603,7 +590,6 @@ export function AIInterview() {
 
         const nextIndex = currentQuestionIndex + 1;
 
-        // ✅ Set state first before playing audio
         setQuestions((prev) => [...prev, newQuestion]);
         setCurrentQuestionIndex(nextIndex);
         setCurrentDisplayedQuestion(newQuestion);
@@ -612,7 +598,6 @@ export function AIInterview() {
         setRecordedChunks([]);
         setIsGeneratingQuestion(true);
 
-        // ✅ Wait a tick to ensure state updates, then play audio
         setTimeout(() => {
           playQuestionAudio(newQuestion.text)
             .catch((error) => {
@@ -664,7 +649,6 @@ export function AIInterview() {
           video: true,
         });
 
-        // Re-integrate with main media stream if needed
         const newMediaStream = new MediaStream([
           ...stream.getVideoTracks(),
           ...(mediaStream?.getAudioTracks() || []),
