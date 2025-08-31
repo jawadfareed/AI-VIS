@@ -1,3 +1,14 @@
 No audio file provided, defaulting score to 8.0
 Facial emotion detected: 5.0
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+Facial emotion detected: 5.0
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+Facial emotion detected: 5.0
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+No audio file provided, defaulting score to 8.0
+Facial emotion detected: 5.0
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
