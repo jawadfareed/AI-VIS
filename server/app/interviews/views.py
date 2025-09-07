@@ -76,7 +76,7 @@ VIDEO_LABELS = {
 }
 
 MOUTH_CASCADE = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_mcs_mouth.xml"
+    cv2.data.haarcascades + "haarcascade_smile.xml"
 )
 
 FACE_CASCADE = cv2.CascadeClassifier(
