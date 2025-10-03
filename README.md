@@ -9,9 +9,9 @@ This is a full-stack AI Interview system combining a **Django** backend and a **
 ```
 .
 ├── backend/    # Django API backend
-│   └── x/      # Apps: users, jobs, interviews, etc.
+│   └── server/      # Apps: users, jobs, interviews, etc.
 ├── frontend/   # React-based client
-│   └── f/
+│   └── client/
 ```
 
 ---
@@ -39,7 +39,7 @@ This is a full-stack AI Interview system combining a **Django** backend and a **
 ### 🔧 Installation
 
 ```bash
-cd backend/x
+cd backend/server/app
 
 python -m venv venv
 source venv/bin/activate
