@@ -45,7 +45,11 @@ export function Sidebar() {
         label: "Dashboard",
         href: `/company/${user?.id}/dashboard`,
       },
-      { icon: Briefcase, label: "Post Job", href: `/company/post-job/${user?.id}` },
+      {
+        icon: Briefcase,
+        label: "Post Job",
+        href: `/company/post-job/${user?.id}`,
+      },
       {
         icon: FileText,
         label: "Job postings",

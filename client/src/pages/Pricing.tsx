@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
+import { Footer } from "../components/Footer";
 import { useEffect, useState } from "react";
 
 const sectionVariants = {
@@ -796,84 +797,7 @@ export function Pricing() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-10 sm:py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-          <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-4 sm:mb-6">
-              <Video className="w-7 h-7 sm:w-8 sm:h-8 text-blue-400" />
-              <span className="text-lg sm:text-xl font-bold">AI-VIS</span>
-            </div>
-            <p className="text-gray-400 text-xs sm:text-sm">
-              Revolutionizing hiring through AI-powered video interview
-              solutions.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
-              Product
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
-              {["Features", "Pricing", "Case Studies", "Security"].map(
-                (item) => (
-                  <li key={item}>
-                    <button
-                      onClick={() =>
-                        navigate(`/${item.toLowerCase().replace(" ", "-")}`)
-                      }
-                      className="hover:text-blue-400 transition-colors"
-                    >
-                      {item}
-                    </button>
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
-              Company
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
-              {["About Us", "Blog", "Careers", "Contact"].map((item) => (
-                <li key={item}>
-                  <button
-                    onClick={() =>
-                      navigate(`/${item.toLowerCase().replace(" ", "-")}`)
-                    }
-                    className="hover:text-blue-400 transition-colors"
-                  >
-                    {item}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
-              Legal
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
-              {["Privacy Policy", "Terms of Service", "Cookie Policy"].map(
-                (item) => (
-                  <li key={item}>
-                    <button
-                      onClick={() =>
-                        navigate(`/${item.toLowerCase().replace(" ", "-")}`)
-                      }
-                      className="hover:text-blue-400 transition-colors"
-                    >
-                      {item}
-                    </button>
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-        </div>
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-800 text-center text-xs sm:text-sm text-gray-400">
-          <p>© 2024 AI-VIS. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
 
       {/* Add a style tag for the grid pattern */}
       <style>{`

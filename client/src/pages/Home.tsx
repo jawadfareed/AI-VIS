@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
+import { Footer } from "../components/Footer";
 import interviewImg2 from "../assets/public/images/home2.png";
 import wavePattern from "../assets/public/images/blue.jpg";
 import { About } from "./About";
@@ -680,102 +681,7 @@ export function Home() {
       </section>
 
       {/* Footer */}
-      <motion.footer
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        className="bg-gray-900 text-white py-12 sm:py-16"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-10 md:gap-12">
-            <div className="sm:col-span-2 md:col-span-2">
-              <div className="flex items-center gap-2 mb-4 sm:mb-6">
-                <div className="bg-blue-600 p-2 rounded-lg">
-                  <Video className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <span className="text-xl sm:text-2xl font-bold">AI-VIS</span>
-              </div>
-              <p className="text-sm sm:text-base text-gray-400 mb-6 sm:mb-8 max-w-md">
-                Transforming the recruitment landscape with AI-powered video
-                interviews that identify the best talent quickly and accurately.
-              </p>
-              <div className="flex gap-3 sm:gap-4">
-                {["LinkedIn"].map((social) => (
-                  <a
-                    key={social}
-                    href="https://www.linkedin.com/in/muhammadjawadfareed/"
-                    className="w-9 h-9 sm:w-10 sm:h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors"
-                  >
-                    <span className="text-xs">{social[0]}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-            {[
-              {
-                title: "Product",
-                links: ["Features", "Pricing", "Enterprise", "Security", "API"],
-              },
-              {
-                title: "Resources",
-                links: [
-                  "Documentation",
-                  "Guides",
-                  "Webinars",
-                  "Blog",
-                  "Case Studies",
-                ],
-              },
-              {
-                title: "Company",
-                links: ["About Us", "Careers", "Press", "Contact", "Partners"],
-              },
-            ].map((col, i) => (
-              <div key={i}>
-                <h4 className="font-bold text-base sm:text-lg mb-4 sm:mb-6">
-                  {col.title}
-                </h4>
-                <ul className="space-y-3 sm:space-y-4">
-                  {col.links.map((link, j) => (
-                    <li key={j}>
-                      <a
-                        href="#"
-                        className="text-sm sm:text-base text-gray-400 hover:text-white transition-colors"
-                      >
-                        {link}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="border-t border-gray-800 mt-12 sm:mt-16 pt-6 sm:pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs sm:text-sm text-gray-500 text-center md:text-left">
-              © 2024 AI-VIS. All rights reserved.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-2 md:mt-0">
-              <a
-                href="#"
-                className="text-xs sm:text-sm text-gray-500 hover:text-white whitespace-nowrap"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="#"
-                className="text-xs sm:text-sm text-gray-500 hover:text-white whitespace-nowrap"
-              >
-                Terms of Service
-              </a>
-              <a
-                href="#"
-                className="text-xs sm:text-sm text-gray-500 hover:text-white whitespace-nowrap"
-              >
-                Cookie Policy
-              </a>
-            </div>
-          </div>
-        </div>
-      </motion.footer>
+      <Footer />
 
       {/* Add a style tag for the grid pattern */}
       <style>{`
