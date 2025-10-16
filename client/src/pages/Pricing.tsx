@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   Check,
@@ -16,9 +16,12 @@ import {
   PieChart,
   Zap,
   Quote,
+  Menu,
+  X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { useEffect } from "react";
+import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
+import { useEffect, useState } from "react";
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -33,11 +36,29 @@ const cardVariants = {
 
 export function Pricing() {
   const navigate = useNavigate();
-  {
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }, []);
-  }
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
+    // Prevent body scroll when mobile menu is open
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [mobileMenuOpen]);
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    setMobileMenuOpen(false);
+  };
+
   const pricingPlans = [
     {
       name: "Starter",
@@ -164,44 +185,48 @@ export function Pricing() {
 
   return (
     <div className="min-h-screen bg-white text-gray-800 overflow-x-hidden">
-      {/* Header */}
+      {/* Header with Mobile Menu */}
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="fixed w-full bg-white/95 backdrop-blur-md py-4 z-50 shadow-md border-b border-blue-100"
       >
-        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-600 p-2 rounded-lg">
-              <Video className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
-              AI-VIS
-            </h1>
-          </div>
-          <nav className="hidden md:flex gap-8 items-center">
-            {["Home", "About Us", "Pricing", "Contact Us"].map(
-              (label, i) => (
-                <motion.button
-                  key={i}
-                  onClick={() =>
-                    navigate(
-                      label === "Home"
-                        ? "/"
-                        : label === "About Us"
-                        ? "/about"
-                        : label === "Pricing"
-                        ? "/pricing"
-                        : "/contact"
-                    )
-                  }
-                  className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
-                >
-                  {label}
-                </motion.button>
-              )
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+          {/* Mobile Menu Button - Left Side */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-blue-50 transition-colors"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6 text-gray-700" />
+            ) : (
+              <Menu className="w-6 h-6 text-gray-700" />
             )}
+          </button>
+
+          {/* Desktop Navigation - Center */}
+          <nav className="hidden md:flex gap-8 items-center">
+            {["Home", "About Us", "Pricing", "Contact Us"].map((label, i) => (
+              <motion.button
+                key={i}
+                onClick={() =>
+                  navigate(
+                    label === "Home"
+                      ? "/"
+                      : label === "About Us"
+                      ? "/about"
+                      : label === "Pricing"
+                      ? "/pricing"
+                      : "/contact"
+                  )
+                }
+                className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
+              >
+                {label}
+              </motion.button>
+            ))}
             <div className="flex gap-4">
               <Button
                 onClick={() => navigate("/login")}
@@ -218,16 +243,37 @@ export function Pricing() {
               </Button>
             </div>
           </nav>
+
+          {/* Logo - Right Side */}
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 p-2 rounded-lg">
+              <Video className="w-6 h-6 text-white" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
+              AI-VIS
+            </h1>
+          </div>
         </div>
       </motion.header>
 
+      {/* Mobile Side Menu */}
+      <MobileSideMenu
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onNavigate={navigate}
+        actionButtons={[
+          { label: "Log In", path: "/login", variant: "outline" },
+          { label: "Get Started", path: "/signup", variant: "default" },
+        ]}
+      />
+
       {/* Hero Section */}
-      <section className="pt-36 pb-20 px-4 bg-gradient-to-b from-blue-50 to-white">
+      <section className="pt-24 sm:pt-32 md:pt-36 pb-16 sm:pb-20 px-4 sm:px-6 bg-gradient-to-b from-blue-50 to-white">
         <div className="max-w-5xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm mb-4"
+            className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm mb-4"
           >
             Simple, Transparent Pricing
           </motion.div>
@@ -235,7 +281,7 @@ export function Pricing() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-5xl font-bold text-gray-900 mb-6"
+            className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6 px-4"
           >
             Find Top Talent with{" "}
             <span className="text-blue-600">AI-Powered</span> Video Interviews
@@ -244,7 +290,7 @@ export function Pricing() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto"
+            className="text-base sm:text-lg md:text-xl text-gray-600 mb-6 sm:mb-8 max-w-3xl mx-auto px-4"
           >
             Choose a plan that fits your hiring needs. Scale your recruitment
             process with our intelligent video interview platform.
@@ -253,30 +299,36 @@ export function Pricing() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="flex flex-wrap justify-center gap-4 mb-8"
+            className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 mb-6 sm:mb-8 px-4"
           >
-            <div className="bg-blue-50 px-5 py-2 rounded-full flex items-center">
-              <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <span className="text-gray-700">14-day free trial</span>
+            <div className="bg-blue-50 px-4 sm:px-5 py-2 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2 flex-shrink-0" />
+              <span className="text-sm sm:text-base text-gray-700">
+                14-day free trial
+              </span>
             </div>
-            <div className="bg-blue-50 px-5 py-2 rounded-full flex items-center">
-              <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <span className="text-gray-700">No credit card required</span>
+            <div className="bg-blue-50 px-4 sm:px-5 py-2 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2 flex-shrink-0" />
+              <span className="text-sm sm:text-base text-gray-700">
+                No credit card required
+              </span>
             </div>
-            <div className="bg-blue-50 px-5 py-2 rounded-full flex items-center">
-              <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <span className="text-gray-700">Cancel anytime</span>
+            <div className="bg-blue-50 px-4 sm:px-5 py-2 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2 flex-shrink-0" />
+              <span className="text-sm sm:text-base text-gray-700">
+                Cancel anytime
+              </span>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Pricing Cards */}
-      <section className="py-4 px-4 relative overflow-hidden">
+      <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full bg-grid-pattern opacity-5 pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {pricingPlans.map((plan, index) => (
               <motion.div
                 key={index}
@@ -298,23 +350,29 @@ export function Pricing() {
                   </div>
                 )}
 
-                <div className={`p-8 ${plan.popular ? "bg-blue-50" : ""}`}>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <div
+                  className={`p-6 sm:p-8 ${plan.popular ? "bg-blue-50" : ""}`}
+                >
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
                     {plan.name}
                   </h3>
                   <div className="flex items-baseline mb-4">
-                    <span className="text-4xl font-bold text-gray-900">
+                    <span className="text-3xl sm:text-4xl font-bold text-gray-900">
                       ${plan.price}
                     </span>
                     {plan.price !== "Custom" && (
-                      <span className="text-gray-500 ml-2">/month</span>
+                      <span className="text-sm sm:text-base text-gray-500 ml-2">
+                        /month
+                      </span>
                     )}
                   </div>
-                  <p className="text-gray-600 mb-6">{plan.description}</p>
+                  <p className="text-sm sm:text-base text-gray-600 mb-5 sm:mb-6">
+                    {plan.description}
+                  </p>
 
                   <motion.div whileHover={{ scale: 1.03 }}>
                     <Button
-                      className={`w-full py-3 ${
+                      className={`w-full py-2.5 sm:py-3 text-sm sm:text-base ${
                         plan.popular
                           ? "bg-blue-600 hover:bg-blue-700"
                           : "bg-blue-600 hover:bg-blue-700"
@@ -326,20 +384,22 @@ export function Pricing() {
                       }
                     >
                       {plan.ctaText}
-                      <ChevronRight className="w-5 h-5 ml-1" />
+                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1" />
                     </Button>
                   </motion.div>
                 </div>
 
-                <div className="p-8 border-t border-gray-100">
-                  <h4 className="font-semibold text-gray-900 mb-4">
+                <div className="p-6 sm:p-8 border-t border-gray-100">
+                  <h4 className="font-semibold text-sm sm:text-base text-gray-900 mb-3 sm:mb-4">
                     What's included:
                   </h4>
-                  <ul className="space-y-3">
+                  <ul className="space-y-2.5 sm:space-y-3">
                     {plan.features.map((feature, i) => (
                       <li key={i} className="flex items-start">
-                        <Check className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
-                        <span className="text-gray-600">{feature}</span>
+                        <Check className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mt-0.5 mr-2 sm:mr-3 flex-shrink-0" />
+                        <span className="text-xs sm:text-sm md:text-base text-gray-600">
+                          {feature}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -351,14 +411,14 @@ export function Pricing() {
       </section>
 
       {/* Feature Grid */}
-      <section className="py-16 px-4 bg-gradient-to-b from-white to-blue-50">
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-blue-50">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12 sm:mb-16">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm mb-4"
+              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm mb-4"
             >
               All Plans Include
             </motion.div>
@@ -366,11 +426,11 @@ export function Pricing() {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              className="text-3xl md:text-4xl font-bold text-gray-900 mb-6"
+              className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6 px-4"
             >
               Core Features Available in Every Plan
             </motion.h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto px-4">
               All AI-VIS plans come with powerful features to transform your
               hiring process, no matter your company size.
             </p>
@@ -384,7 +444,7 @@ export function Pricing() {
               hidden: {},
               visible: { transition: { staggerChildren: 0.1 } },
             }}
-            className="grid md:grid-cols-3 gap-8"
+            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
           >
             {[
               {
@@ -421,15 +481,17 @@ export function Pricing() {
               <motion.div
                 key={idx}
                 variants={sectionVariants}
-                className="bg-white p-6 rounded-xl shadow-md border border-gray-100"
+                className="bg-white p-5 sm:p-6 rounded-xl shadow-md border border-gray-100"
               >
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                  <feature.icon className="w-6 h-6 text-blue-600" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
+                  <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2 text-gray-900">
+                <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-900">
                   {feature.title}
                 </h3>
-                <p className="text-gray-600">{feature.desc}</p>
+                <p className="text-sm sm:text-base text-gray-600">
+                  {feature.desc}
+                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -437,20 +499,20 @@ export function Pricing() {
       </section>
 
       {/* Comparison Table */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12 sm:mb-16">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm mb-4"
+              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm mb-4"
             >
               Plan Comparison
             </motion.div>
             <motion.h2
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              className="text-3xl md:text-4xl font-bold text-gray-900 mb-6"
+              className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6 px-4"
             >
               Find The Perfect Plan For Your Business
             </motion.h2>
@@ -616,26 +678,26 @@ export function Pricing() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-16 px-4 bg-blue-50">
+      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-blue-50">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12 sm:mb-16">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm mb-4"
+              className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm mb-4"
             >
               Customer Success Stories
             </motion.div>
             <motion.h2
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              className="text-3xl md:text-4xl font-bold text-gray-900 mb-6"
+              className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6 px-4"
             >
               Trusted by Industry Leaders
             </motion.h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {testimonials.map((testimonial, idx) => (
               <motion.div
                 key={idx}
@@ -643,31 +705,35 @@ export function Pricing() {
                 whileInView="visible"
                 variants={sectionVariants}
                 transition={{ delay: idx * 0.2 }}
-                className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+                className="bg-white rounded-xl p-5 sm:p-6 shadow-lg hover:shadow-xl transition-shadow"
               >
-                <div className="mb-4">
-                  <Quote className="w-8 h-8 text-blue-600 rotate-180" />
+                <div className="mb-3 sm:mb-4">
+                  <Quote className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 rotate-180" />
                 </div>
-                <p className="text-gray-600 mb-6">{testimonial.quote}</p>
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center">
+                <p className="text-sm sm:text-base text-gray-600 mb-5 sm:mb-6">
+                  {testimonial.quote}
+                </p>
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="bg-blue-600 text-white w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0">
                     {testimonial.name.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900">
+                    <h4 className="font-semibold text-sm sm:text-base text-gray-900">
                       {testimonial.name}
                     </h4>
-                    <p className="text-sm text-gray-600">{testimonial.title}</p>
-                    <p className="text-sm text-blue-600">
+                    <p className="text-xs sm:text-sm text-gray-600">
+                      {testimonial.title}
+                    </p>
+                    <p className="text-xs sm:text-sm text-blue-600">
                       {testimonial.company}
                     </p>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center">
+                <div className="mt-3 sm:mt-4 flex items-center">
                   {[...Array(testimonial.rating)].map((_, i) => (
                     <Star
                       key={i}
-                      className="w-5 h-5 text-yellow-400 fill-current"
+                      className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 fill-current"
                     />
                   ))}
                 </div>
@@ -689,24 +755,24 @@ export function Pricing() {
       </section>
 
       {/* Final CTA */}
-      <section className="bg-gradient-to-r from-blue-700 to-blue-500 text-white py-24">
+      <section className="bg-gradient-to-r from-blue-700 to-blue-500 text-white py-16 sm:py-20 md:py-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          className="max-w-5xl mx-auto px-4 text-center"
+          className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
         >
-          <h2 className="text-4xl font-bold mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">
             Ready to Transform Your Hiring Process?
           </h2>
-          <p className="text-xl mb-12 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl mb-8 sm:mb-10 md:mb-12 max-w-3xl mx-auto">
             Join thousands of companies using AI-VIS to find top talent
             efficiently and accurately. Start your free trial today with no
             commitment.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-6 max-w-xl mx-auto">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 max-w-xl mx-auto">
             <motion.div whileHover={{ scale: 1.05 }} className="flex-1">
               <Button
-                className="bg-white text-blue-600 px-8 py-4 w-full text-lg font-medium hover:bg-blue-50 shadow-lg"
+                className="bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 w-full text-base sm:text-lg font-medium hover:bg-blue-50 shadow-lg"
                 onClick={() => navigate("/signup")}
               >
                 Start Free Trial
@@ -715,14 +781,14 @@ export function Pricing() {
             <motion.div whileHover={{ scale: 1.05 }} className="flex-1">
               <Button
                 variant="outline"
-                className="border-white text-white hover:bg-white/10 px-8 py-4 w-full text-lg font-medium"
+                className="border-white text-white hover:bg-white/10 px-6 sm:px-8 py-3 sm:py-4 w-full text-base sm:text-lg font-medium"
                 onClick={() => navigate("/demo")}
               >
                 Schedule Demo
               </Button>
             </motion.div>
           </div>
-          <div className="mt-8 text-sm text-blue-100 flex justify-center items-center">
+          <div className="mt-6 sm:mt-8 text-xs sm:text-sm text-blue-100 flex justify-center items-center">
             <CheckCircle className="w-4 h-4 mr-2" />
             <span>No credit card required for trial</span>
           </div>
@@ -730,21 +796,23 @@ export function Pricing() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-6">
-              <Video className="w-8 h-8 text-blue-400" />
-              <span className="text-xl font-bold">AI-VIS</span>
+      <footer className="bg-gray-900 text-white py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+          <div className="col-span-2 md:col-span-1">
+            <div className="flex items-center gap-2 mb-4 sm:mb-6">
+              <Video className="w-7 h-7 sm:w-8 sm:h-8 text-blue-400" />
+              <span className="text-lg sm:text-xl font-bold">AI-VIS</span>
             </div>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-400 text-xs sm:text-sm">
               Revolutionizing hiring through AI-powered video interview
               solutions.
             </p>
           </div>
           <div>
-            <h4 className="font-semibold mb-4">Product</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
+              Product
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
               {["Features", "Pricing", "Case Studies", "Security"].map(
                 (item) => (
                   <li key={item}>
@@ -762,8 +830,10 @@ export function Pricing() {
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold mb-4">Company</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
+              Company
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
               {["About Us", "Blog", "Careers", "Contact"].map((item) => (
                 <li key={item}>
                   <button
@@ -779,8 +849,10 @@ export function Pricing() {
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold mb-4">Legal</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h4 className="font-semibold mb-3 sm:mb-4 text-sm sm:text-base">
+              Legal
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-gray-400">
               {["Privacy Policy", "Terms of Service", "Cookie Policy"].map(
                 (item) => (
                   <li key={item}>
@@ -798,10 +870,18 @@ export function Pricing() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-gray-800 text-center text-sm text-gray-400">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-800 text-center text-xs sm:text-sm text-gray-400">
           <p>© 2024 AI-VIS. All rights reserved.</p>
         </div>
       </footer>
+
+      {/* Add a style tag for the grid pattern */}
+      <style>{`
+        .bg-grid-pattern {
+          background-image: radial-gradient(circle, #3b82f6 1px, transparent 1px);
+          background-size: 30px 30px;
+        }
+      `}</style>
     </div>
   );
 }

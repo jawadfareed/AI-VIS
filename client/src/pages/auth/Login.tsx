@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
-import { Lock, Mail, Video, ArrowLeft, CheckCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Lock,
+  Mail,
+  Video,
+  ArrowLeft,
+  CheckCircle,
+  Menu,
+  X,
+} from "lucide-react";
 import { Button } from "../../components/ui/Button";
+import { MobileSideMenu } from "../../components/SideMenu/MobileSideMenu";
 import { useAuthStore } from "../../store/authStore";
-import { Footer } from "../../components/Footer";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 import { jwtDecode } from "jwt-decode";
@@ -28,11 +36,24 @@ interface DecodedToken {
 
 export function Login() {
   const navigate = useNavigate();
-  {
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }, []);
-  }
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
+    // Prevent body scroll when mobile menu is open
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [mobileMenuOpen]);
+
   const setUser = useAuthStore((state) => state.setUser);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -42,6 +63,11 @@ export function Login() {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginForm>();
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    setMobileMenuOpen(false);
+  };
 
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
@@ -94,25 +120,31 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white text-gray-800 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white text-gray-800 flex flex-col overflow-x-hidden">
       <Toaster position="top-right" />
 
-      {/* Header with slide-down animation */}
+      {/* Header with Mobile Menu */}
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="fixed w-full bg-white/95 backdrop-blur-md py-4 z-50 shadow-md border-b border-blue-100"
       >
-        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-600 p-2 rounded-lg">
-              <Video className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
-              AI-VIS
-            </h1>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+          {/* Mobile Menu Button - Left Side */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-blue-50 transition-colors"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6 text-gray-700" />
+            ) : (
+              <Menu className="w-6 h-6 text-gray-700" />
+            )}
+          </button>
+
+          {/* Desktop Navigation - Center */}
           <nav className="hidden md:flex gap-8 items-center">
             {["Home", "How It Works", "Pricing", "Contact Us"].map(
               (label, i) => (
@@ -144,17 +176,43 @@ export function Login() {
               </Button>
             </div>
           </nav>
+
+          {/* Logo - Right Side */}
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 p-2 rounded-lg">
+              <Video className="w-6 h-6 text-white" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
+              AI-VIS
+            </h1>
+          </div>
         </div>
       </motion.header>
 
-      <div className="flex-1 flex flex-col pt-24">
-        <div className="max-w-7xl w-full mx-auto px-4 py-8 flex flex-col md:flex-row gap-12 items-center">
+      {/* Mobile Side Menu */}
+      <MobileSideMenu
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onNavigate={navigate}
+        navigationItems={[
+          { label: "Home", path: "/" },
+          { label: "How It Works", path: "/about" },
+          { label: "Pricing", path: "/pricing" },
+          { label: "Contact Us", path: "/contact" },
+        ]}
+        actionButtons={[
+          { label: "Sign Up", path: "/signup", variant: "default" },
+        ]}
+      />
+
+      <div className="flex-1 flex flex-col pt-20 sm:pt-24">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col md:flex-row gap-8 md:gap-12 items-center">
           {/* Left Column: Back to home & welcome text */}
-          <div className="md:w-1/2 space-y-8">
+          <div className="md:w-1/2 space-y-6 sm:space-y-8 w-full">
             <motion.button
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors text-sm sm:text-base"
               onClick={() => navigate("/")}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -165,32 +223,34 @@ export function Login() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="space-y-6"
+              className="space-y-4 sm:space-y-6"
             >
-              <div className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm">
+              <div className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm">
                 Welcome Back
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 Sign in to your
                 <span className="block text-blue-700 mt-2">AI-VIS Account</span>
               </h1>
-              <p className="text-lg text-gray-600 max-w-md">
+              <p className="text-base sm:text-lg text-gray-600 max-w-md">
                 Access your dashboard and continue revolutionizing your hiring
                 or interview experience.
               </p>
 
-              <div className="pt-4">
-                <div className="flex flex-col gap-4">
+              <div className="pt-2 sm:pt-4">
+                <div className="flex flex-col gap-3 sm:gap-4">
                   {[
                     "Real-time interview analytics",
                     "Comprehensive candidate scoring",
                     "AI-powered interview insights",
                   ].map((feature, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                    <div key={i} className="flex items-center gap-2.5 sm:gap-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700">{feature}</span>
+                      <span className="text-sm sm:text-base text-gray-700">
+                        {feature}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -204,11 +264,13 @@ export function Login() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 w-full max-w-md mx-auto"
+              className="bg-white rounded-2xl shadow-xl border border-gray-100 p-5 sm:p-8 w-full max-w-md mx-auto"
             >
-              <div className="mb-8 text-center">
-                <h2 className="text-2xl font-bold text-gray-900">Sign In</h2>
-                <p className="mt-2 text-gray-600">
+              <div className="mb-6 sm:mb-8 text-center">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  Sign In
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-gray-600">
                   Don't have an account?{" "}
                   <button
                     onClick={() => navigate("/signup")}
@@ -219,18 +281,21 @@ export function Login() {
                 </p>
               </div>
 
-              <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+              <form
+                className="space-y-5 sm:space-y-6"
+                onSubmit={handleSubmit(onSubmit)}
+              >
                 {/* Email Field */}
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-xs sm:text-sm font-medium text-gray-700 mb-1"
                   >
                     Email address
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-gray-400" />
+                      <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                     </div>
                     <input
                       {...register("email", {
@@ -242,11 +307,11 @@ export function Login() {
                       })}
                       type="email"
                       placeholder="you@example.com"
-                      className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                      className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                     />
                   </div>
                   {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 text-xs sm:text-sm text-red-600">
                       {errors.email.message}
                     </p>
                   )}
@@ -257,21 +322,21 @@ export function Login() {
                   <div className="flex items-center justify-between mb-1">
                     <label
                       htmlFor="password"
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-xs sm:text-sm font-medium text-gray-700"
                     >
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={() => navigate("/forgetpass")}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                      className="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-gray-400" />
+                      <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                     </div>
                     <input
                       {...register("password", {
@@ -283,18 +348,18 @@ export function Login() {
                       })}
                       type="password"
                       placeholder="••••••••"
-                      className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                      className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                     />
                   </div>
                   {errors.password && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 text-xs sm:text-sm text-red-600">
                       {errors.password.message}
                     </p>
                   )}
                 </div>
 
                 {error && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600">
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs sm:text-sm text-red-600">
                     {error}
                   </div>
                 )}
@@ -302,7 +367,7 @@ export function Login() {
                 <div className="pt-2">
                   <Button
                     type="submit"
-                    className="w-full bg-blue-700 text-white py-3 px-4 rounded-lg transition-all duration-300 hover:bg-blue-800 shadow-md shadow-blue-200/50 flex items-center justify-center"
+                    className="w-full bg-blue-700 text-white py-2.5 sm:py-3 px-4 rounded-lg text-sm sm:text-base transition-all duration-300 hover:bg-blue-800 shadow-md shadow-blue-200/50 flex items-center justify-center"
                     disabled={isLoading}
                   >
                     {isLoading ? "Signing In..." : "Sign in"}
@@ -310,23 +375,26 @@ export function Login() {
                 </div>
               </form>
 
-              <div className="mt-8 relative">
+              <div className="mt-6 sm:mt-8 relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-200"></div>
                 </div>
-                <div className="relative flex justify-center text-sm">
+                <div className="relative flex justify-center text-xs sm:text-sm">
                   <span className="px-2 bg-white text-gray-500">
                     Or continue with
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="mt-5 sm:mt-6 grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  className="flex items-center justify-center py-2.5 px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-sm"
                 >
-                  <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       fill="#4285F4"
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -348,10 +416,10 @@ export function Login() {
                 </button>
                 <button
                   type="button"
-                  className="flex items-center justify-center py-2.5 px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-sm"
                 >
                   <svg
-                    className="w-5 h-5 mr-2"
+                    className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2"
                     fill="#0A66C2"
                     viewBox="0 0 24 24"
                   >
@@ -366,20 +434,26 @@ export function Login() {
       </div>
 
       {/* Security Notice */}
-      <div className="bg-gray-50 border-t border-gray-200 py-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <Lock className="w-5 h-5 text-blue-600" />
-            <p className="text-sm text-gray-600">
+      <div className="bg-gray-50 border-t border-gray-200 py-6 sm:py-8 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 text-center md:text-left">
+            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 flex-shrink-0" />
+            <p className="text-xs sm:text-sm text-gray-600">
               Secure login with 256-bit encryption. We prioritize your data
               security.
             </p>
           </div>
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-sm text-gray-600 hover:text-blue-600">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <a
+              href="#"
+              className="text-xs sm:text-sm text-gray-600 hover:text-blue-600"
+            >
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-gray-600 hover:text-blue-600">
+            <a
+              href="#"
+              className="text-xs sm:text-sm text-gray-600 hover:text-blue-600"
+            >
               Terms of Service
             </a>
           </div>

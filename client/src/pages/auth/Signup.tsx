@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   User,
   Mail,
@@ -13,9 +13,11 @@ import {
   Video,
   ArrowLeft,
   CheckCircle,
+  Menu,
+  X,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
-import { Footer } from "../../components/Footer";
+import { MobileSideMenu } from "../../components/SideMenu/MobileSideMenu";
 import { toast, Toaster } from "react-hot-toast";
 import api from "../../api";
 
@@ -32,11 +34,24 @@ interface SignupForm {
 
 export function Signup() {
   const navigate = useNavigate();
-  {
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }, []);
-  }
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
+    // Prevent body scroll when mobile menu is open
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [mobileMenuOpen]);
+
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState<"candidate" | "company">(
@@ -53,6 +68,11 @@ export function Signup() {
   });
 
   const password = watch("password");
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    setMobileMenuOpen(false);
+  };
 
   const onSubmit = async (data: SignupForm) => {
     setIsLoading(true);
@@ -111,25 +131,31 @@ export function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white text-gray-800 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white text-gray-800 flex flex-col overflow-x-hidden">
       <Toaster position="top-right" />
 
-      {/* Header with slide-down animation */}
+      {/* Header with Mobile Menu */}
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
         className="fixed w-full bg-white/95 backdrop-blur-md py-4 z-50 shadow-md border-b border-blue-100"
       >
-        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-600 p-2 rounded-lg">
-              <Video className="w-6 h-6 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
-              AI-VIS
-            </h1>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+          {/* Mobile Menu Button - Left Side */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-blue-50 transition-colors"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6 text-gray-700" />
+            ) : (
+              <Menu className="w-6 h-6 text-gray-700" />
+            )}
+          </button>
+
+          {/* Desktop Navigation - Center */}
           <nav className="hidden md:flex gap-8 items-center">
             {["Home", "How It Works", "Pricing", "Contact Us"].map(
               (label, i) => (
@@ -161,53 +187,79 @@ export function Signup() {
               </Button>
             </div>
           </nav>
+
+          {/* Logo - Right Side */}
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 p-2 rounded-lg">
+              <Video className="w-6 h-6 text-white" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
+              AI-VIS
+            </h1>
+          </div>
         </div>
       </motion.header>
 
+      {/* Mobile Side Menu */}
+      <MobileSideMenu
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onNavigate={navigate}
+        navigationItems={[
+          { label: "Home", path: "/" },
+          { label: "How It Works", path: "/about" },
+          { label: "Pricing", path: "/pricing" },
+          { label: "Contact Us", path: "/contact" },
+        ]}
+        actionButtons={[{ label: "Login", path: "/login", variant: "default" }]}
+      />
+
       {/* Main Content with Improved Positioning */}
-      <div className="flex-1 flex flex-col pt-24">
-        <div className="max-w-7xl w-full mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+      <div className="flex-1 flex flex-col pt-20 sm:pt-24">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
           {/* Left Column: Back to home & welcome text */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-8 sticky top-32"
+            className="space-y-6 sm:space-y-8 md:sticky md:top-32"
           >
             <motion.button
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors text-sm sm:text-base"
               onClick={() => navigate("/")}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to home
             </motion.button>
 
-            <div className="space-y-6">
-              <div className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-sm">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium text-xs sm:text-sm">
                 Get Started
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">
                 Create your
                 <span className="block text-blue-700 mt-2">AI-VIS Account</span>
               </h1>
-              <p className="text-lg text-gray-600 max-w-md">
+              <p className="text-base sm:text-lg text-gray-600 max-w-md">
                 Join AI-VIS today and transform your hiring or interview
                 experience with AI-powered analytics.
               </p>
 
-              <div className="pt-4">
-                <div className="flex flex-col gap-4">
+              <div className="pt-2 sm:pt-4">
+                <div className="flex flex-col gap-3 sm:gap-4">
                   {[
                     "Real-time interview analytics",
                     "Comprehensive candidate scoring",
                     "AI-powered interview insights",
                   ].map((feature, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle className="w-4 h-4 text-blue-600" />
+                    <div key={i} className="flex items-center gap-2.5 sm:gap-3">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
                       </div>
-                      <span className="text-gray-700">{feature}</span>
+                      <span className="text-sm sm:text-base text-gray-700">
+                        {feature}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -222,12 +274,12 @@ export function Signup() {
             transition={{ delay: 0.3 }}
             className="w-full flex justify-center"
           >
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 w-full max-w-md mx-auto">
-              <div className="mb-6 text-center">
-                <h2 className="text-2xl font-bold text-gray-900">
+            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-5 sm:p-6 md:p-8 w-full max-w-md mx-auto">
+              <div className="mb-5 sm:mb-6 text-center">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
                   Create Account
                 </h2>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-2 text-sm sm:text-base text-gray-600">
                   Already have an account?{" "}
                   <button
                     onClick={() => navigate("/login")}
@@ -238,15 +290,18 @@ export function Signup() {
                 </p>
               </div>
 
-              <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+              <form
+                className="space-y-3.5 sm:space-y-4"
+                onSubmit={handleSubmit(onSubmit)}
+              >
                 {/* Account Type */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     Account Type
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Briefcase className="h-5 w-5 text-gray-400" />
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+                      <Briefcase className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                     </div>
                     <select
                       {...register("role", { required: "Role is required" })}
@@ -255,14 +310,20 @@ export function Signup() {
                           e.target.value as "candidate" | "company"
                         )
                       }
-                      className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                      className="pl-9 sm:pl-10 pr-8 sm:pr-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white appearance-none cursor-pointer"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
+                        backgroundPosition: "right 0.5rem center",
+                        backgroundRepeat: "no-repeat",
+                        backgroundSize: "1.5em 1.5em",
+                      }}
                     >
                       <option value="candidate">Candidate</option>
                       <option value="company">Company</option>
                     </select>
                   </div>
                   {errors.role && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 text-xs sm:text-sm text-red-600">
                       {errors.role.message}
                     </p>
                   )}
@@ -270,15 +331,15 @@ export function Signup() {
 
                 {/* Name Field */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                     {selectedRole === "company" ? "Company Name" : "Full Name"}
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       {selectedRole === "company" ? (
-                        <Building2 className="h-5 w-5 text-gray-400" />
+                        <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       ) : (
-                        <User className="h-5 w-5 text-gray-400" />
+                        <User className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       )}
                     </div>
                     <input
@@ -293,11 +354,11 @@ export function Signup() {
                       placeholder={
                         selectedRole === "company" ? "Acme Inc." : "John Doe"
                       }
-                      className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                      className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                     />
                   </div>
                   {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 text-xs sm:text-sm text-red-600">
                       {errors.name.message}
                     </p>
                   )}
@@ -306,12 +367,12 @@ export function Signup() {
                 {/* Company Address Field - Only for companies */}
                 {selectedRole === "company" && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                       Company Address
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <MapPin className="h-5 w-5 text-gray-400" />
+                        <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       </div>
                       <input
                         {...register("company_address", {
@@ -319,11 +380,11 @@ export function Signup() {
                         })}
                         type="text"
                         placeholder="123 Business Ave, City"
-                        className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                        className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                       />
                     </div>
                     {errors.company_address && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1 text-xs sm:text-sm text-red-600">
                         {errors.company_address.message}
                       </p>
                     )}
@@ -331,15 +392,15 @@ export function Signup() {
                 )}
 
                 {/* Two-column layout for Email and Phone */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Email Field */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                       Email Address
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Mail className="h-5 w-5 text-gray-400" />
+                        <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       </div>
                       <input
                         {...register("email", {
@@ -351,11 +412,11 @@ export function Signup() {
                         })}
                         type="email"
                         placeholder="you@example.com"
-                        className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                        className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                       />
                     </div>
                     {errors.email && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1 text-xs sm:text-sm text-red-600">
                         {errors.email.message}
                       </p>
                     )}
@@ -363,12 +424,12 @@ export function Signup() {
 
                   {/* Phone Field */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                       Phone Number
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Phone className="h-5 w-5 text-gray-400" />
+                        <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       </div>
                       <input
                         {...register("phone", {
@@ -380,11 +441,11 @@ export function Signup() {
                         })}
                         type="tel"
                         placeholder="+92 300 1234567"
-                        className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                        className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                       />
                     </div>
                     {errors.phone && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1 text-xs sm:text-sm text-red-600">
                         {errors.phone.message}
                       </p>
                     )}
@@ -392,15 +453,15 @@ export function Signup() {
                 </div>
 
                 {/* Password Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   {/* Password Field */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                       Password
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Lock className="h-5 w-5 text-gray-400" />
+                        <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       </div>
                       <input
                         {...register("password", {
@@ -418,11 +479,11 @@ export function Signup() {
                         })}
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                        className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                       />
                     </div>
                     {errors.password && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1 text-xs sm:text-sm text-red-600">
                         {errors.password.message}
                       </p>
                     )}
@@ -430,12 +491,12 @@ export function Signup() {
 
                   {/* Confirm Password Field */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">
                       Confirm Password
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Lock className="h-5 w-5 text-gray-400" />
+                        <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       </div>
                       <input
                         {...register("confirmPassword", {
@@ -445,11 +506,11 @@ export function Signup() {
                         })}
                         type="password"
                         placeholder="••••••••"
-                        className="pl-10 block w-full border border-gray-200 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
+                        className="pl-9 sm:pl-10 block w-full border border-gray-200 rounded-lg py-2.5 sm:py-3 px-3 sm:px-4 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-gray-900 bg-white"
                       />
                     </div>
                     {errors.confirmPassword && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1 text-xs sm:text-sm text-red-600">
                         {errors.confirmPassword.message}
                       </p>
                     )}
@@ -457,15 +518,15 @@ export function Signup() {
                 </div>
 
                 {error && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600">
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs sm:text-sm text-red-600">
                     {error}
                   </div>
                 )}
 
-                <div className="pt-4">
+                <div className="pt-3 sm:pt-4">
                   <Button
                     type="submit"
-                    className="w-full bg-blue-700 text-white py-3 px-4 rounded-lg transition-all duration-300 hover:bg-blue-800 shadow-lg shadow-blue-200/50 flex items-center justify-center"
+                    className="w-full bg-blue-700 text-white py-2.5 sm:py-3 px-4 rounded-lg text-sm sm:text-base transition-all duration-300 hover:bg-blue-800 shadow-lg shadow-blue-200/50 flex items-center justify-center"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -480,23 +541,26 @@ export function Signup() {
                 </div>
               </form>
 
-              <div className="mt-6 relative">
+              <div className="mt-5 sm:mt-6 relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-200"></div>
                 </div>
-                <div className="relative flex justify-center text-sm">
+                <div className="relative flex justify-center text-xs sm:text-sm">
                   <span className="px-2 bg-white text-gray-500">
                     Or sign up with
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="mt-5 sm:mt-6 grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  className="flex items-center justify-center py-2.5 px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-sm"
                 >
-                  <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       fill="#4285F4"
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -518,10 +582,10 @@ export function Signup() {
                 </button>
                 <button
                   type="button"
-                  className="flex items-center justify-center py-2.5 px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-sm"
                 >
                   <svg
-                    className="w-5 h-5 mr-2"
+                    className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2"
                     fill="#0A66C2"
                     viewBox="0 0 24 24"
                   >
@@ -536,20 +600,26 @@ export function Signup() {
       </div>
 
       {/* Security Notice */}
-      <div className="bg-gray-50 border-t border-gray-200 py-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <Lock className="w-5 h-5 text-blue-600" />
-            <p className="text-sm text-gray-600">
+      <div className="bg-gray-50 border-t border-gray-200 py-6 sm:py-8 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 text-center md:text-left">
+            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 flex-shrink-0" />
+            <p className="text-xs sm:text-sm text-gray-600">
               Secure signup with 256-bit encryption. We prioritize your data
               security.
             </p>
           </div>
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-sm text-gray-600 hover:text-blue-600">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <a
+              href="#"
+              className="text-xs sm:text-sm text-gray-600 hover:text-blue-600"
+            >
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-gray-600 hover:text-blue-600">
+            <a
+              href="#"
+              className="text-xs sm:text-sm text-gray-600 hover:text-blue-600"
+            >
               Terms of Service
             </a>
           </div>
