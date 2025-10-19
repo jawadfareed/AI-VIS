@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Video, X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { useLocation } from "react-router-dom";
+import { cn } from "../../lib/utils";
 
 interface MobileSideMenuProps {
   isOpen: boolean;
@@ -32,9 +34,18 @@ export function MobileSideMenu({
     },
   ],
 }: MobileSideMenuProps) {
+  const location = useLocation();
+
   const handleNavigation = (path: string) => {
     onNavigate(path);
     onClose();
+  };
+
+  const isActive = (path: string) => {
+    if (path === "/") {
+      return location.pathname === "/";
+    }
+    return location.pathname.startsWith(path);
   };
 
   return (
@@ -74,18 +85,26 @@ export function MobileSideMenu({
               {/* Navigation Links */}
               <nav className="flex-1 py-6">
                 <div className="space-y-1 px-4">
-                  {navigationItems.map((item, i) => (
-                    <motion.button
-                      key={i}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.1 }}
-                      onClick={() => handleNavigation(item.path)}
-                      className="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 font-medium transition-colors"
-                    >
-                      {item.label}
-                    </motion.button>
-                  ))}
+                  {navigationItems.map((item, i) => {
+                    const active = isActive(item.path);
+                    return (
+                      <motion.button
+                        key={i}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        onClick={() => handleNavigation(item.path)}
+                        className={cn(
+                          "w-full text-left px-4 py-3 rounded-lg font-medium transition-colors",
+                          active
+                            ? "bg-blue-600 text-white shadow-md"
+                            : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                        )}
+                      >
+                        {item.label}
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </nav>
 

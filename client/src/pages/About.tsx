@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
+import { MobileSideMenu } from "../components/sidemenu/MobileSideMenu";
 import { Footer } from "../components/Footer";
 import teamImg from "../assets/public/images/team.png";
 import officeImg from "../assets/public/images/office.png";
@@ -451,7 +451,7 @@ export function About() {
                     </div>
                   </div>
 
-                  <div className="relative z-10">
+                  <div className="relative z-10 hidden md:block">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-full flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shadow-blue-200">
                       {i + 1}
                     </div>
