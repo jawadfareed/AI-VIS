@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Progress } from "../../components/ui/progress";
+import { InterviewPopupModal} from "../../components/interview";
 import aibot from "../../assets/public/images/aibot.jpg";
 import api from "../../api";
 import toast from "react-hot-toast";
@@ -36,16 +37,6 @@ interface ApplicationData {
   company_name: string;
   job_description: string;
 }
-
-const popupVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.3, ease: "easeOut" },
-  },
-  exit: { opacity: 0, scale: 0.9, transition: { duration: 0.2 } },
-};
 
 const contentVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -674,152 +665,15 @@ export function AIInterview() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-sky-50 flex flex-col">
-      <AnimatePresence mode="wait">
-        {showPopup && (
-          <motion.div
-            key="popup"
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            variants={popupVariants}
-          >
-            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 overflow-hidden">
-              <motion.div
-                className="text-center space-y-6"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-              >
-                <div className="flex justify-center mb-4 sm:mb-6">
-                  <div className="p-3 bg-indigo-100 rounded-full">
-                    <Video className="h-8 w-8 sm:h-10 sm:w-10 text-indigo-600" />
-                  </div>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-800 bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-600 ">
-                  Ready for Your Interview?
-                </h1>
-
-                <div className="space-y-4 text-gray-600">
-                  <p className="text-md sm:text-lg">
-                    This AI-powered interview will contain 12 questions to
-                    assess your skills.
-                  </p>
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 my-4 sm:my-6">
-                    <div className="flex flex-col items-center">
-                      <div className="p-2 bg-blue-100 rounded-full mb-1 sm:mb-2">
-                        <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
-                      </div>
-                      <span className="text-xs sm:text-sm font-medium">
-                        Approx. 20-30 min
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <div className="p-2 bg-green-100 rounded-full mb-1 sm:mb-2">
-                        <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
-                      </div>
-                      <span className="text-xs sm:text-sm font-medium">
-                        1 Questions
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <div className="p-2 bg-amber-100 rounded-full mb-1 sm:mb-2">
-                        <Volume2 className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" />
-                      </div>
-                      <span className="text-xs sm:text-sm font-medium">
-                        Voice Enabled
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="my-4">
-                    <div className="mb-2 flex justify-between text-xs text-gray-500">
-                      <span>Question 1</span>
-                      <span className="text-xs sm:text-sm font-medium">
-                        {TOTAL_QUESTIONS} Questions +{" "}
-                      </span>
-                    </div>
-                    <Progress
-                      value={0}
-                      className="h-2 rounded-full bg-gray-200"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 text-left text-sm">
-                  <div className="p-4 sm:p-5 bg-blue-50 rounded-xl border border-blue-100 shadow-sm">
-                    <h3 className="font-semibold mb-2 sm:mb-3 text-blue-800 flex items-center">
-                      <span className="bg-blue-200 p-1 rounded-md mr-2 text-blue-700 text-lg">
-                        ⚙️
-                      </span>
-                      Requirements
-                    </h3>
-                    <ul className="space-y-1.5 sm:space-y-2 text-blue-700">
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-blue-500 mr-2"></div>
-                        Stable internet connection
-                      </li>
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-blue-500 mr-2"></div>
-                        Webcam & Microphone access
-                      </li>
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-blue-500 mr-2"></div>
-                        Quiet environment
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 sm:p-5 bg-green-50 rounded-xl border border-green-100 shadow-sm">
-                    <h3 className="font-semibold mb-2 sm:mb-3 text-green-800 flex items-center">
-                      <span className="bg-green-200 p-1 rounded-md mr-2 text-green-700 text-lg">
-                        💡
-                      </span>
-                      Tips for Success
-                    </h3>
-                    <ul className="space-y-1.5 sm:space-y-2 text-green-700">
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-green-500 mr-2"></div>
-                        Speak clearly and confidently
-                      </li>
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-green-500 mr-2"></div>
-                        Look directly at the camera
-                      </li>
-                      <li className="flex items-center">
-                        <div className="h-1.5 w-1.5 rounded-full bg-green-500 mr-2"></div>
-                        Use voice recording for answers
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                <Button
-                  size="lg"
-                  onClick={startInterview}
-                  disabled={isLoading}
-                  className="w-full mt-4 sm:mt-6 py-3 sm:py-4 text-lg sm:text-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-xl rounded-full transition-all duration-300"
-                >
-                  {isLoading ? (
-                    <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin mr-2" />
-                  ) : (
-                    <Video className="h-5 w-5 sm:h-6 sm:w-6 mr-2" />
-                  )}
-                  Start Interview
-                </Button>
-
-                <p className="text-xs text-gray-500 mt极客时间 3 sm:mt-4">
-                  By continuing, you agree to our terms for automated
-                  interviews.
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <InterviewPopupModal
+        isVisible={showPopup}
+        isLoading={isLoading}
+        onStartInterview={startInterview}
+        totalQuestions={TOTAL_QUESTIONS}
+      />
 
       <AnimatePresence>
+        {/* interview Modal*/}
         {!showPopup && (
           <motion.div
             key="content"
