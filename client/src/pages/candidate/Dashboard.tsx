@@ -334,69 +334,56 @@ export function CandidateDashboard() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
-        className="fixed w-full bg-white/95 backdrop-blur-md py-4 z-50 shadow-md border-b border-blue-100"
+        className="fixed w-full bg-white/95 backdrop-blur-md py-3 sm:py-4 z-50 shadow-md border-b border-blue-100"
       >
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="flex items-center justify-between h-12 sm:h-16">
             <div className="flex items-center gap-2">
-              <div className=" p-2 rounded-lg">
-                <Briefcase className="h-7 w-7 text-blue-600" />
+              <div className="p-1.5 sm:p-2 rounded-lg">
+                <Briefcase className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
+              <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
                 AI-VIS Jobs
               </span>
             </div>
 
-            <div className="flex-1 max-w-2xl mx-8">
-              <Input
-                leftIcon={<Search className="h-5 w-5" />}
-                placeholder="Search jobs by title, company, or location..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="border-blue-100 focus:border-blue-300 focus:ring-blue-200"
-              />
-            </div>
-
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <Button
                 variant="ghost"
-                className="flex items-center space-x-2 text-gray-600 hover:text-blue-600"
+                className="p-2 text-gray-600 hover:text-blue-600"
               >
-                <Bell className="h-5 w-5" />
+                <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
               </Button>
               <Button
                 variant="ghost"
-                className="flex items-center space-x-2 text-gray-600 hover:text-blue-600"
+                className="p-2 text-gray-600 hover:text-blue-600"
                 onClick={() => navigate(`/candidate/profile/${user?.id}`)}
               >
-                <User className="h-5 w-5" />
-                <span className="hidden sm:inline">Profile</span>
+                <User className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="hidden lg:inline ml-2">Profile</span>
               </Button>
               <Button
-                className="bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-200/50"
+                className="bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-200/50 text-xs sm:text-sm px-2 sm:px-4 py-1.5 sm:py-2"
                 onClick={() => navigate(`/candidate/results/${user?.id}`)}
               >
-                <Zap className="h-4 w-4 mr-2" />
-                <span>Results</span>
+                <Zap className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Results</span>
               </Button>
             </div>
           </div>
         </div>
       </motion.nav>
 
-      <main className="pt-32 pb-16 px-4">
+      <main className="pt-20 sm:pt-24 pb-16 px-3 sm:px-4">
         <div className="max-w-7xl mx-auto">
           {/* Dashboard Stats Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mb-8"
+            className="mb-6 sm:mb-8"
           >
-            {/* <h1 className="text-3xl font-bold text-gray-900 mb-6">
-              Your Dashboard
-            </h1> */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8 mt-8">
               {[
                 {
                   icon: Briefcase,
@@ -429,14 +416,20 @@ export function CandidateDashboard() {
                     y: -5,
                     boxShadow: "0 10px 25px -5px rgba(59, 130, 246, 0.15)",
                   }}
-                  className="bg-white rounded-xl shadow-md border border-gray-100 p-6 flex items-center"
+                  className="bg-white rounded-lg sm:rounded-xl shadow-md border border-gray-100 p-3 sm:p-4 lg:p-6 flex items-center"
                 >
-                  <div className={`bg-${stat.color}-100 p-3 rounded-xl mr-4`}>
-                    <stat.icon className={`h-6 w-6 text-${stat.color}-600`} />
+                  <div
+                    className={`bg-${stat.color}-100 p-2 sm:p-3 rounded-lg sm:rounded-xl mr-3 sm:mr-4`}
+                  >
+                    <stat.icon
+                      className={`h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6 text-${stat.color}-600`}
+                    />
                   </div>
-                  <div>
-                    <h3 className="text-gray-500 text-sm">{stat.label}</h3>
-                    <p className="text-2xl font-bold text-gray-900">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-gray-500 text-xs sm:text-sm truncate">
+                      {stat.label}
+                    </h3>
+                    <p className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900">
                       {stat.value}
                     </p>
                   </div>
@@ -449,24 +442,16 @@ export function CandidateDashboard() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="mb-6"
+            className="mb-6 sm:mb-8"
           >
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">
+            <div className="flex justify-between items-center mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
                 Upcoming Interviews
               </h2>
-              {/* <Button
-                variant="outline"
-                className="border-blue-200 text-blue-600 flex items-center space-x-1"
-                onClick={() => navigate("/interviews")}
-              >
-                <span>View All</span>
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </Button> */}
             </div>
 
             {scheduledInterviews.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
                 {scheduledInterviews.map((interview) => (
                   <motion.div
                     key={interview.id}
@@ -474,25 +459,27 @@ export function CandidateDashboard() {
                       y: 0,
                       boxShadow: "0 10px 25px -5px rgba(27, 101, 220, 0.15)",
                     }}
-                    className="bg-white rounded-xl shadow-md border border-gray-100 p-4"
+                    className="bg-white rounded-lg sm:rounded-xl shadow-md border border-gray-100 p-3 sm:p-4"
                   >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1 flex justify-between items-center">
-                      <span>{interview.jobTitle}</span>
-                      <Calendar className="h-6 w-6 text-blue-600" />
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 flex justify-between items-start">
+                      <span className="truncate pr-2">
+                        {interview.jobTitle}
+                      </span>
+                      <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600 flex-shrink-0" />
                     </h3>
-                    <p className="text-gray-600 font-medium mb-2">
+                    <p className="text-gray-600 font-medium mb-2 text-sm sm:text-base truncate">
                       {interview.companyName}
                     </p>
 
-                    <div className="space-y-3 text-sm">
+                    <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
                       <div className="flex items-start">
-                        <Clock className="h-4 w-4 text-gray-500 mt-0.5 mr-2" />
-                        <div>
-                          <p className="text-gray-700 font-medium">
+                        <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500 mt-0.5 mr-2 flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-gray-700 font-medium truncate">
                             {new Date(interview.dateTime).toLocaleDateString(
                               "en-US",
                               {
-                                weekday: "long",
+                                weekday: "short",
                                 month: "short",
                                 day: "numeric",
                               }
@@ -511,9 +498,9 @@ export function CandidateDashboard() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex gap-2">
+                    <div className="mt-3 sm:mt-4 flex gap-2">
                       <Button
-                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm py-2"
                         disabled={new Date() < new Date(interview.dateTime)}
                         onClick={async () => {
                           try {
@@ -536,13 +523,6 @@ export function CandidateDashboard() {
                       >
                         Start
                       </Button>
-
-                      {/* <Button
-                        variant="outline"
-                        className="flex-1 border-blue-200 text-blue-600"
-                      >
-                        Reschedule
-                      </Button> */}
                     </div>
                   </motion.div>
                 ))}
@@ -551,13 +531,13 @@ export function CandidateDashboard() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center justify-center bg-blue-50 rounded-xl text-center"
+                className="flex flex-col items-center justify-center bg-blue-50 rounded-lg sm:rounded-xl text-center p-6 sm:p-8"
               >
-                <ClipboardList className="h-16 w-16 text-blue-400 " />
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                <ClipboardList className="h-12 w-12 sm:h-16 sm:w-16 text-blue-400" />
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
                   No interviews scheduled yet!
                 </h3>
-                <p className="text-gray-600 max-w-md">
+                <p className="text-gray-600 max-w-md text-sm sm:text-base">
                   You don't have any upcoming interviews.
                 </p>
               </motion.div>
@@ -568,13 +548,15 @@ export function CandidateDashboard() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="mb-8"
+            className="mb-6 sm:mb-8"
           >
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Explore Jobs</h2>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-3 sm:gap-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                Explore Jobs
+              </h2>
               <Button
                 variant="outline"
-                className="border-blue-200 text-blue-600 flex items-center space-x-1"
+                className="border-blue-200 text-blue-600 flex items-center space-x-1 self-start sm:self-auto"
                 onClick={() => setShowFilters(!showFilters)}
               >
                 <Filter className="h-4 w-4 mr-2" />
@@ -583,13 +565,27 @@ export function CandidateDashboard() {
               </Button>
             </div>
 
+            {/* Search Bar - Inside Explore Jobs section */}
+            <div className="mb-4 sm:mb-6">
+              <div className="bg-white rounded-lg sm:rounded-xl shadow-md border border-gray-100 p-4 sm:p-6">
+                <div className="max-w-2xl mx-auto">
+                  <Input
+                    leftIcon={<Search className="h-4 w-4 sm:h-5 sm:w-5" />}
+                    placeholder="Search jobs by title, company, or location..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="border-blue-100 focus:border-blue-300 focus:ring-blue-200 text-sm sm:text-base"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="flex overflow-x-auto pb-2 gap-2 no-scrollbar">
               {jobCategories.map((category, index) => (
                 <motion.button
                   key={index}
-                  // whileHover={{ y: -2 }}
                   onClick={() => setActiveCategory(category)}
-                  className={`px-4 py-2 rounded-full whitespace-nowrap ${
+                  className={`px-3 sm:px-4 py-2 rounded-full whitespace-nowrap text-sm sm:text-base ${
                     activeCategory === category
                       ? "bg-blue-600 text-white shadow-md shadow-blue-200"
                       : "bg-white text-gray-600 border border-gray-200 hover:border-blue-200"
@@ -606,9 +602,9 @@ export function CandidateDashboard() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="bg-white rounded-xl shadow-md p-6 mt-4 border border-blue-100"
+                className="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6 mt-4 border border-blue-100"
               >
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Salary Range
@@ -628,7 +624,7 @@ export function CandidateDashboard() {
                         <Button
                           key={level}
                           variant="outline"
-                          className="text-sm py-1 px-3 border-gray-200"
+                          className="text-xs sm:text-sm py-1 px-2 sm:px-3 border-gray-200"
                         >
                           {level}
                         </Button>
@@ -645,7 +641,7 @@ export function CandidateDashboard() {
                           <Button
                             key={time}
                             variant="outline"
-                            className="text-sm py-1 px-3 border-gray-200"
+                            className="text-xs sm:text-sm py-1 px-2 sm:px-3 border-gray-200"
                           >
                             {time}
                           </Button>
@@ -654,8 +650,8 @@ export function CandidateDashboard() {
                     </div>
                   </div>
                 </div>
-                <div className="flex justify-end mt-6">
-                  <Button className="bg-blue-600 text-white">
+                <div className="flex justify-end mt-4 sm:mt-6">
+                  <Button className="bg-blue-600 text-white text-sm sm:text-base">
                     Apply Filters
                   </Button>
                 </div>
@@ -669,15 +665,15 @@ export function CandidateDashboard() {
               initial="hidden"
               animate="visible"
               variants={containerVariants}
-              className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
             >
               {[...Array(6)].map((_, index) => (
                 <motion.div
                   key={index}
                   variants={itemVariants}
-                  className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100"
+                  className="bg-white rounded-lg sm:rounded-xl shadow-md overflow-hidden border border-gray-100"
                 >
-                  <div className="p-6 space-y-4">
+                  <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
                     <div className="flex items-start justify-between">
                       <div className="w-full space-y-3">
                         <Skeleton className="h-6 w-3/4" />
@@ -709,7 +705,7 @@ export function CandidateDashboard() {
               initial="hidden"
               animate="visible"
               variants={containerVariants}
-              className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
             >
               {filteredJobs.map((job) => (
                 <motion.div
@@ -720,9 +716,9 @@ export function CandidateDashboard() {
                     boxShadow:
                       "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                   }}
-                  className="bg-white rounded-xl shadow-md border border-gray-100 hover:border-blue-200 transition-all duration-300 flex flex-col h-full overflow-hidden"
+                  className="bg-white rounded-lg sm:rounded-xl shadow-md border border-gray-100 hover:border-blue-200 transition-all duration-300 flex flex-col h-full overflow-hidden"
                 >
-                  <div className="p-6 space-y-4 flex flex-col h-full relative">
+                  <div className="p-4 sm:p-6 space-y-3 sm:space-y-4 flex flex-col h-full relative">
                     {/* Match indicator */}
                     {/* {job.match_percentage && (
                       <div className="absolute top-4 right-4">
@@ -734,40 +730,44 @@ export function CandidateDashboard() {
                     )} */}
 
                     <div className="flex items-start pb-2">
-                      <div className="bg-blue-100 p-3 rounded-xl mr-4">
-                        <Building2 className="h-6 w-6 text-blue-600" />
+                      <div className="bg-blue-100 p-2 sm:p-3 rounded-lg sm:rounded-xl mr-3 sm:mr-4 flex-shrink-0">
+                        <Building2 className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
                       </div>
-                      <div className="flex-1">
-                        <h2 className="text-xl font-semibold text-gray-900 line-clamp-1">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-lg sm:text-xl font-semibold text-gray-900 line-clamp-1">
                           {job.title}
                         </h2>
                         <div className="flex items-center mt-1 space-x-1">
-                          <span className="text-sm text-gray-600 font-medium">
+                          <span className="text-sm text-gray-600 font-medium truncate">
                             {job.company_name}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-3">
-                      <span className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full capitalize flex items-center">
-                        <Briefcase className="h-3 w-3 mr-1" />
-                        {formatEmploymentType(job.employment_type)}
+                    <div className="flex flex-wrap gap-2 sm:gap-3">
+                      <span className="bg-blue-100 text-blue-800 text-xs px-2 sm:px-3 py-1 rounded-full capitalize flex items-center">
+                        <Briefcase className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">
+                          {formatEmploymentType(job.employment_type)}
+                        </span>
                       </span>
-                      <span className="bg-gray-100 text-gray-800 text-xs px-3 py-1 rounded-full capitalize flex items-center">
-                        <MapPin className="h-3 w-3 mr-1" />
-                        {job.location}
+                      <span className="bg-gray-100 text-gray-800 text-xs px-2 sm:px-3 py-1 rounded-full capitalize flex items-center">
+                        <MapPin className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">{job.location}</span>
                       </span>
-                      <span className="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full capitalize flex items-center">
-                        <Clock className="h-3 w-3 mr-1" />
-                        {formatDistanceToNow(new Date(job.created_at))}
+                      <span className="bg-green-100 text-green-800 text-xs px-2 sm:px-3 py-1 rounded-full capitalize flex items-center">
+                        <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">
+                          {formatDistanceToNow(new Date(job.created_at))}
+                        </span>
                       </span>
                     </div>
 
                     {job.salary && (
-                      <div className="flex items-center border-t border-b border-gray-100 py-3">
-                        <DollarSign className="h-5 w-5 text-green-600 mr-2" />
-                        <span className="text-gray-900 font-medium">
+                      <div className="flex items-center border-t border-b border-gray-100 py-2 sm:py-3">
+                        <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 mr-2 flex-shrink-0" />
+                        <span className="text-gray-900 font-medium text-sm sm:text-base truncate">
                           {job.salary}
                         </span>
                       </div>
@@ -784,9 +784,9 @@ export function CandidateDashboard() {
 
                     {Array.isArray(job.requirements) &&
                       job.requirements.length > 0 && (
-                        <div className="mt-4">
+                        <div className="mt-3 sm:mt-4">
                           <h3 className="text-sm font-medium text-gray-700 mb-2 flex items-center">
-                            <CheckCircle className="h-4 w-4 text-blue-500 mr-1" />
+                            <CheckCircle className="h-4 w-4 text-blue-500 mr-1 flex-shrink-0" />
                             Key Requirements
                           </h3>
                           <ul className="space-y-1">
@@ -797,14 +797,16 @@ export function CandidateDashboard() {
                                   key={index}
                                   className="text-gray-600 text-sm flex items-start"
                                 >
-                                  <div className="h-5 w-5 flex items-center justify-center flex-shrink-0">
+                                  <div className="h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center flex-shrink-0 mt-0.5">
                                     <div className="h-1.5 w-1.5 bg-blue-500 rounded-full"></div>
                                   </div>
-                                  <span className="line-clamp-1">{req}</span>
+                                  <span className="line-clamp-1 ml-2">
+                                    {req}
+                                  </span>
                                 </li>
                               ))}
                             {job.requirements.length > 2 && (
-                              <li className="text-blue-500 text-xs font-medium">
+                              <li className="text-blue-500 text-xs font-medium ml-6">
                                 +{job.requirements.length - 2} more requirements
                               </li>
                             )}
@@ -812,20 +814,20 @@ export function CandidateDashboard() {
                         </div>
                       )}
 
-                    <div className="pt-4 mt-auto flex gap-3">
+                    <div className="pt-3 sm:pt-4 mt-auto flex gap-2 sm:gap-3">
                       <Button
                         onClick={() => handleApplyNow(job.id)}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-200/50"
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-200/50 text-sm sm:text-base py-2"
                       >
                         Apply Now
-                        <ChevronRight className="h-4 w-4 ml-1" />
+                        <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 ml-1" />
                       </Button>
                       <Button
                         variant="outline"
-                        className="p-2 border-blue-200 text-blue-600"
+                        className="p-2 sm:p-2 border-blue-200 text-blue-600 flex-shrink-0"
                         onClick={() => navigate(`/jobs/${job.id}`)}
                       >
-                        <BookOpen className="h-5 w-5" />
+                        <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
                       </Button>
                     </div>
                   </div>
@@ -838,18 +840,18 @@ export function CandidateDashboard() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center py-16 bg-white rounded-2xl shadow-md border border-gray-100 my-8"
+              className="text-center py-12 sm:py-16 bg-white rounded-lg sm:rounded-2xl shadow-md border border-gray-100 my-6 sm:my-8"
             >
-              <Search className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-gray-900 text-xl font-medium">
+              <Search className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-400 mb-4" />
+              <h3 className="text-gray-900 text-lg sm:text-xl font-medium">
                 No jobs found matching "{searchQuery}"
               </h3>
-              <p className="mt-2 text-gray-600 max-w-md mx-auto">
+              <p className="mt-2 text-gray-600 max-w-md mx-auto text-sm sm:text-base">
                 Try adjusting your search terms or filters to find more
                 opportunities
               </p>
               <Button
-                className="mt-6 bg-blue-600 hover:bg-blue-700 text-white"
+                className="mt-4 sm:mt-6 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base"
                 onClick={() => {
                   setSearchQuery("");
                   setActiveCategory("All Jobs");
@@ -867,13 +869,13 @@ export function CandidateDashboard() {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.5 }}
-        className="fixed bottom-8 right-8"
+        className="fixed bottom-6 right-4 sm:bottom-8 sm:right-8"
       >
         <Button
-          className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center p-0"
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center p-0"
           onClick={() => navigate("/jobs/saved")}
         >
-          <Star className="h-6 w-6 text-white" />
+          <Star className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
         </Button>
       </motion.div>
 
