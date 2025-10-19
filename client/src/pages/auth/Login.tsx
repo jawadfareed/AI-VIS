@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
-import { MobileSideMenu } from "../../components/SideMenu/MobileSideMenu";
+import { MobileSideMenu } from "../../components/sidemenu/MobileSideMenu";
 import { useAuthStore } from "../../store/authStore";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
