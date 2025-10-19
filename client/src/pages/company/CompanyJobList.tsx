@@ -48,27 +48,29 @@ const DeleteConfirmationModal = ({
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
-    className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
   >
-    <Card className="p-6 max-w-md w-full mx-4 bg-white rounded-lg shadow-xl">
+    <Card className="p-4 sm:p-6 max-w-md w-full bg-white rounded-lg shadow-xl">
       <div className="flex flex-col items-center text-center">
-        <AlertTriangle className="w-12 h-12 text-red-500 mb-4" />
-        <h3 className="text-xl font-semibold mb-2">Delete Job Posting</h3>
-        <p className="text-gray-600 mb-6">
+        <AlertTriangle className="w-10 h-10 sm:w-12 sm:h-12 text-red-500 mb-4" />
+        <h3 className="text-lg sm:text-xl font-semibold mb-2">
+          Delete Job Posting
+        </h3>
+        <p className="text-gray-600 mb-6 text-sm sm:text-base px-2">
           Are you sure you want to delete this job posting? This action cannot
           be undone.
         </p>
-        <div className="flex gap-4 w-full">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full">
           <Button
             variant="outline"
             onClick={onCancel}
-            className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
+            className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50 text-sm sm:text-base py-2 sm:py-3"
           >
             Cancel
           </Button>
           <Button
             onClick={onConfirm}
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base py-2 sm:py-3"
           >
             Delete Permanently
           </Button>
@@ -189,69 +191,72 @@ const CompanyJobList = () => {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
-        className="sticky top-0 bg-white/95 backdrop-blur-md py-4 z-10 border-b border-gray-100 shadow-sm"
+        className="sticky top-0 bg-white/95 backdrop-blur-md py-3 sm:py-4 z-10 border-b border-gray-100 shadow-sm"
       >
-        <div className="px-6 max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center">
-            <h1 className="text-xl font-bold text-gray-900">Job Postings</h1>
+        <div className="px-4 sm:px-6 max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+              Job Postings
+            </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <Button
               variant="outline"
-              className="text-gray-500 border-gray-200 hover:bg-gray-50"
+              className="text-gray-500 border-gray-200 hover:bg-gray-50 text-sm sm:text-base px-3 sm:px-4 py-2"
               onClick={() => navigate(`/company/${user?.id}/dashboard`)}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Dashboard</span>
             </Button>
             {user?.id?.toString() === companyId && (
               <Button
                 onClick={() => navigate(`/company/post-job/${user?.id}`)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base px-3 sm:px-4 py-2"
               >
-                <Briefcase className="w-4 h-4 mr-2" />
-                Post New Job
+                <Briefcase className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Post New Job</span>
+                <span className="sm:hidden">Post</span>
               </Button>
             )}
           </div>
         </div>
       </motion.header>
 
-      <main className="py-6 px-6 bg-gradient-to-b from-blue-50 to-white">
+      <main className="py-4 sm:py-6 px-4 sm:px-6 bg-gradient-to-b from-blue-50 to-white">
         <div className="max-w-7xl mx-auto">
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="mb-8"
+            className="mb-6 sm:mb-8"
           >
             <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl shadow-lg overflow-hidden">
-              <div className="px-8 py-8">
-                <h2 className="text-2xl md:text-3xl font-bold text-white">
+              <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white">
                   {companyName || user?.company_name || "Company"} Job Postings
                 </h2>
-                {/* <p className="text-blue-100 mt-2 max-w-xl">
-                  Manage all your job listings in one place. Track applications, edit postings, or create new job opportunities.
-                </p> */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                  <div className="bg-white/10 rounded-lg p-4">
-                    <h3 className="text-white text-lg font-semibold">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-6">
+                  <div className="bg-white/10 rounded-lg p-3 sm:p-4">
+                    <h3 className="text-white text-sm sm:text-lg font-semibold">
                       Total Jobs
                     </h3>
-                    <p className="text-3xl font-bold text-white">
+                    <p className="text-2xl sm:text-3xl font-bold text-white">
                       {jobs.length}
                     </p>
                   </div>
-                  <div className="bg-white/10 rounded-lg p-4">
-                    <h3 className="text-white text-lg font-semibold">Active</h3>
-                    <p className="text-3xl font-bold text-white">
+                  <div className="bg-white/10 rounded-lg p-3 sm:p-4">
+                    <h3 className="text-white text-sm sm:text-lg font-semibold">
+                      Active
+                    </h3>
+                    <p className="text-2xl sm:text-3xl font-bold text-white">
                       {jobs.length}
-                      {/* filter(job => job.status === "published") */}
                     </p>
                   </div>
-                  <div className="bg-white/10 rounded-lg p-4">
-                    <h3 className="text-white text-lg font-semibold">Drafts</h3>
-                    <p className="text-3xl font-bold text-white">
+                  <div className="bg-white/10 rounded-lg p-3 sm:p-4">
+                    <h3 className="text-white text-sm sm:text-lg font-semibold">
+                      Drafts
+                    </h3>
+                    <p className="text-2xl sm:text-3xl font-bold text-white">
                       {jobs.filter((job) => job.status === "draft").length}
                     </p>
                   </div>
@@ -268,26 +273,26 @@ const CompanyJobList = () => {
             transition={{ delay: 0.1 }}
             className="mb-6"
           >
-            <Card className="p-4 border border-gray-100">
-              <div className="flex flex-col md:flex-row gap-4">
+            <Card className="p-3 sm:p-4 border border-gray-100">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <div className="relative flex-1">
-                  <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <Search className="w-4 h-4 sm:w-5 sm:h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search jobs by title, department or location..."
-                    className="pl-10 block w-full rounded-lg border border-gray-300 p-2 focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+                    className="pl-10 block w-full rounded-lg border border-gray-300 p-2.5 sm:p-3 focus:ring-2 focus:ring-blue-200 focus:border-blue-500 text-sm sm:text-base"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 text-gray-500" />
+                  <Filter className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 flex-shrink-0" />
                   <label htmlFor="filterStatus" className="sr-only">
                     Filter by status
                   </label>
                   <select
                     id="filterStatus"
-                    className="rounded-lg border border-gray-300 p-2 focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+                    className="rounded-lg border border-gray-300 p-2.5 sm:p-3 focus:ring-2 focus:ring-blue-200 focus:border-blue-500 text-sm sm:text-base flex-1 sm:flex-none min-w-0"
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
                   >
@@ -318,15 +323,15 @@ const CompanyJobList = () => {
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
-              className="text-center py-12"
+              className="text-center py-8 sm:py-12"
             >
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                <Briefcase className="w-8 h-8 text-gray-400" />
+              <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 rounded-full mb-4">
+                <Briefcase className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
                 No job postings found
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-600 mb-6 text-sm sm:text-base px-4">
                 {searchTerm || filterStatus !== "all"
                   ? "Try adjusting your search or filters"
                   : "Create your first job posting to attract top talent"}
@@ -334,7 +339,7 @@ const CompanyJobList = () => {
               {user?.id?.toString() === companyId && (
                 <Button
                   onClick={() => navigate("/company/post-job")}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3"
                 >
                   <Briefcase className="w-4 h-4 mr-2" />
                   Post New Job
@@ -356,11 +361,11 @@ const CompanyJobList = () => {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Card className="border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-                    <div className="p-6">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="text-xl font-semibold text-gray-900">
+                    <div className="p-4 sm:p-6">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+                            <h3 className="text-lg sm:text-xl font-semibold text-gray-900 truncate">
                               {job.title}
                             </h3>
                             <JobStatusBadge
@@ -368,61 +373,69 @@ const CompanyJobList = () => {
                             />
                           </div>
 
-                          <div className="flex flex-wrap gap-3 text-sm text-gray-600">
+                          <div className="flex flex-wrap gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600">
                             {job.department && (
                               <span className="inline-flex items-center text-gray-600">
-                                <Building2 className="w-4 h-4 mr-1 text-gray-400" />
-                                {job.department}
+                                <Building2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" />
+                                <span className="truncate">
+                                  {job.department}
+                                </span>
                               </span>
                             )}
 
                             {job.location && (
                               <span className="inline-flex items-center text-gray-600">
-                                <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                                {job.location}
+                                <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" />
+                                <span className="truncate">{job.location}</span>
                               </span>
                             )}
 
                             {job.employment_type && (
                               <span className="inline-flex items-center text-gray-600">
-                                <Clock className="w-4 h-4 mr-1 text-gray-400" />
-                                {job.employment_type.replace(/-/g, " ")}
+                                <Clock className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" />
+                                <span className="truncate">
+                                  {job.employment_type.replace(/-/g, " ")}
+                                </span>
                               </span>
                             )}
 
                             {job.experience_level && (
                               <span className="inline-flex items-center text-gray-600">
-                                <Award className="w-4 h-4 mr-1 text-gray-400" />
-                                {job.experience_level.charAt(0).toUpperCase() +
-                                  job.experience_level.slice(1)}
+                                <Award className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" />
+                                <span className="truncate">
+                                  {job.experience_level
+                                    .charAt(0)
+                                    .toUpperCase() +
+                                    job.experience_level.slice(1)}
+                                </span>
                               </span>
                             )}
 
                             {job.salary && (
                               <span className="inline-flex items-center text-gray-600">
-                                <DollarSign className="w-4 h-4 mr-1 text-gray-400" />
-                                {job.salary}
+                                <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" />
+                                <span className="truncate">{job.salary}</span>
                               </span>
                             )}
                           </div>
                         </div>
 
                         {user?.id?.toString() === companyId && (
-                          <div className="flex gap-2">
+                          <div className="flex gap-2 flex-shrink-0">
                             <Button
                               variant="outline"
                               onClick={() => setSelectedJob(job)}
-                              className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                              className="text-blue-600 border-blue-200 hover:bg-blue-50 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2"
                             >
-                              <Edit className="w-4 h-4 mr-2" />
+                              <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                               Edit
                             </Button>
                             <Button
                               variant="outline"
                               onClick={() => setDeletingJobId(job.id)}
-                              className="text-red-600 border-red-200 hover:bg-red-50"
+                              className="text-red-600 border-red-200 hover:bg-red-50 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2"
                             >
-                              <Trash className="w-4 h-4 mr-2" />
+                              <Trash className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                               Delete
                             </Button>
                           </div>
@@ -430,23 +443,23 @@ const CompanyJobList = () => {
                       </div>
 
                       <div className="mt-4 pt-4 border-t border-gray-100">
-                        <h4 className="font-medium text-gray-900 mb-2">
+                        <h4 className="font-medium text-gray-900 mb-2 text-sm sm:text-base">
                           Job Description
                         </h4>
-                        <p className="text-gray-600 text-sm line-clamp-3">
+                        <p className="text-gray-600 text-xs sm:text-sm line-clamp-3">
                           {job.description}
                         </p>
                       </div>
 
-                      <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap justify-between items-center">
-                        <div className="text-sm text-gray-500">
+                      <div className="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <div className="text-xs sm:text-sm text-gray-500">
                           Posted:{" "}
                           {new Date(job.created_at).toLocaleDateString()}
                         </div>
                         <Button
                           variant="outline"
                           onClick={() => navigate(`/jobs/${job.id}`)}
-                          className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          className="text-blue-600 border-blue-200 hover:bg-blue-50 text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 w-full sm:w-auto"
                         >
                           View Details
                         </Button>
@@ -461,7 +474,7 @@ const CompanyJobList = () => {
       </main>
 
       {selectedJob && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto p-4">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto p-2 sm:p-4">
           <div
             className="absolute inset-0"
             onClick={() => setSelectedJob(null)}
