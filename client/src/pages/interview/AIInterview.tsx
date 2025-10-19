@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Progress } from "../../components/ui/progress";
-import { InterviewPopupModal} from "../../components/interview";
+import { InterviewPopupModal } from "../../components/interview";
 import aibot from "../../assets/public/images/aibot.jpg";
 import api from "../../api";
 import toast from "react-hot-toast";
@@ -141,6 +141,17 @@ export function AIInterview() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [showPopup, confirmExit]);
+  useEffect(() => {
+    return () => {
+      cleanupInterviewResources();
+    };
+  }, []);
+  useEffect(() => {
+    (window as any).cleanupInterview = cleanupInterviewResources;
+    return () => {
+      delete (window as any).cleanupInterview;
+    };
+  }, []);
 
   // Interview timer
   useEffect(() => {
@@ -539,6 +550,117 @@ export function AIInterview() {
   const [currentDisplayedQuestion, setCurrentDisplayedQuestion] =
     useState<QuestionData | null>(null);
 
+  // Function to clean up all resources when exiting interview
+  const cleanupInterviewResources = () => {
+    console.log("Starting cleanup of interview resources...");
+
+    // Clear video element srcObject first
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+      videoRef.current.load(); // Reset the video element
+      console.log("Cleared video element srcObject");
+    }
+
+    // Stop all media streams and tracks
+    if (mediaStream) {
+      console.log("Stopping mediaStream tracks...");
+      mediaStream.getTracks().forEach((track) => {
+        track.stop();
+        console.log(`Stopped track: ${track.kind} (${track.label})`);
+      });
+      setMediaStream(null);
+    }
+
+    if (videoStream) {
+      console.log("Stopping videoStream tracks...");
+      videoStream.getTracks().forEach((track) => {
+        track.stop();
+        console.log(`Stopped track: ${track.kind} (${track.label})`);
+      });
+      setVideoStream(null);
+    }
+
+    // Stop recording if active
+    if (mediaRecorder && isRecording) {
+      console.log("Stopping media recorder...");
+      mediaRecorder.stop();
+      setIsRecording(false);
+    }
+
+    // Clear recording timer
+    if (recordingTimer.current) {
+      clearInterval(recordingTimer.current);
+      recordingTimer.current = null;
+    }
+
+    // Clear capture interval
+    if (captureInterval.current) {
+      clearInterval(captureInterval.current);
+      captureInterval.current = null;
+    }
+
+    // Reset all states
+    setRecordedChunks([]);
+    setRecordingDuration(0);
+    setCapturedFrames([]);
+    setIsSpeaking(false);
+    setIsProcessingAnswer(false);
+    setIsGeneratingQuestion(false);
+    setCanEditAnswer(false);
+    setIsAudioPlaying(false);
+    setAudioEnabled(false);
+    setCameraEnabled(false);
+
+    // Force garbage collection of media streams
+    setMediaRecorder(null);
+
+    console.log("Cleanup completed");
+  };
+
+  // Function to properly exit interview
+  const handleExitInterview = async () => {
+    try {
+      setIsLoading(true);
+
+      console.log("Starting interview exit process...");
+
+      // Clean up all resources first
+      cleanupInterviewResources();
+
+      // Wait a moment to ensure cleanup is complete
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      // If interview has started and has an ID, mark interview as exited
+      if (interviewId) {
+        try {
+          await api.post(`/interviews/${interviewId}/exit/`, {
+            status: "exited",
+            exit_reason: "user_initiated",
+          });
+          console.log("Interview marked as exited in backend");
+        } catch (error) {
+          console.error("Failed to mark interview as exited:", error);
+          // Don't block navigation if API call fails
+        }
+      }
+
+      // Show exit confirmation
+      toast.success("Interview exited successfully");
+
+      console.log("Navigating to candidate dashboard...");
+
+      // Navigate to candidate dashboard
+      navigate(`/candidate/${user?.id}/dashboard`);
+    } catch (error) {
+      console.error("Error during interview exit:", error);
+      toast.error("Error exiting interview, but you've been redirected");
+      // Still navigate even if there's an error
+      navigate(`/candidate/${user?.id}/dashboard`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const sendFormData = async (formData: FormData) => {
     capturedFrames.forEach((frame, index) => {
       formData.append(`video_frame_${index}`, frame, `frame_${index}.jpg`);
@@ -558,14 +680,8 @@ export function AIInterview() {
       if (response.data.completed || currentQuestionIndex >= 11) {
         toast.success("Interview completed!");
 
-        if (mediaStream) {
-          mediaStream.getTracks().forEach((track) => track.stop());
-          setMediaStream(null);
-        }
-        if (videoStream) {
-          videoStream.getTracks().forEach((track) => track.stop());
-          setVideoStream(null);
-        }
+        // Use the cleanup function
+        cleanupInterviewResources();
 
         navigate(`/interview-result/${interviewId}`);
         return;
@@ -1150,13 +1266,21 @@ export function AIInterview() {
                   </button>
                   <button
                     type="button"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm sm:text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm sm:text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => {
                       setConfirmExit(false);
-                      navigate(`/interview-result/${interviewId}`);
+                      handleExitInterview();
                     }}
+                    disabled={isLoading}
                   >
-                    Exit Interview
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Exiting...
+                      </>
+                    ) : (
+                      "Exit Interview"
+                    )}
                   </button>
                 </div>
               </div>
