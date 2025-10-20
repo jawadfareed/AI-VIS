@@ -24,6 +24,7 @@ import { JobApplicationPage } from "./pages/candidate/JobApplicationPage";
 import { Pricing } from "./pages/Pricing";
 import CompanyJobList from "./pages/company/CompanyJobList";
 import { CandidateResults } from "./pages/candidate/CandidateResults";
+import { SidebarProvider } from "./contexts/SidebarContext";
 
 function PrivateRoute({
   children,
@@ -47,8 +48,9 @@ function PrivateRoute({
 
 function App() {
   return (
-    <Router>
-      <Routes>
+    <SidebarProvider>
+      <Router>
+        <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -141,8 +143,9 @@ function App() {
             </PrivateRoute>
           }
         />
-      </Routes>
-    </Router>
+        </Routes>
+      </Router>
+    </SidebarProvider>
   );
 }
 
