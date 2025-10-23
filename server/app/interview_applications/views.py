@@ -255,4 +255,81 @@ class ApplicationsByCompanyView(ListAPIView):
 class AllApplicationsView(generics.ListAPIView):
     serializer_class = ApplicationSerializer
     queryset = Application.objects.all()
-    permission_classes = [AllowAny] 
+    permission_classes = [AllowAny]
+
+class DetailedCVScoringView(APIView):
+    permission_classes = [AllowAny]  # Can be changed to IsAuthenticated    
+    def post(self, request):
+        job_id = request.data.get('job_id')
+        cv_file = request.FILES.get('cv')
+        job_type = request.data.get('job_type', 'default')
+        
+        if not job_id:
+            return Response(
+                {"error": "job_id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        if not cv_file:
+            return Response(
+                {"error": "cv file is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        try:
+            job = Job.objects.get(id=job_id)
+        except Job.DoesNotExist:
+            return Response(
+                {"error": "Job not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Analyze CV
+        cv_analyzer = CVAnalyzer()
+        skill_matcher = SkillMatcher()
+        
+        try:
+            # Extract CV information
+            cv_analysis = cv_analyzer.analyze_cv(cv_file)
+            
+            if "error" in cv_analysis:
+                return Response(cv_analysis, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Calculate detailed match score using enhanced scorer
+            match_result = skill_matcher.calculate_match_score(
+                cv_analysis,
+                job,
+                use_enhanced=True,
+                job_type=job_type
+            )
+            
+            # Get detailed breakdown if available
+            detailed_breakdown = match_result.get('detailed_breakdown')
+            
+            if detailed_breakdown:
+                # Enhanced scoring available
+                response_data = {
+                    "final_score": detailed_breakdown['final_score'],
+                    "eligible": detailed_breakdown['final_score'] >= 50,
+                    "breakdown": detailed_breakdown['breakdown'],
+                    "job_type": detailed_breakdown['job_type'],
+                    "weights_used": detailed_breakdown['weights_used'],
+                    "missing_skills": detailed_breakdown['breakdown']['skills']['missing'],
+                    "matched_skills": detailed_breakdown['breakdown']['skills']['matched']
+                }
+            else:
+                # Basic scoring (fallback)
+                response_data = {
+                    "final_score": round(match_result['match_score'], 2),
+                    "eligible": match_result['match_score'] >= 50,
+                    "missing_skills": match_result['missing_skills'],
+                    "note": "Enhanced scoring not available, using basic algorithm"
+                }
+            
+            return Response(response_data, status=status.HTTP_200_OK)
+            
+        except Exception as e:
+            logger.error(f"Error in detailed CV scoring: {str(e)}")
+            return Response(
+                {"error": f"Failed to analyze CV: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            ) 

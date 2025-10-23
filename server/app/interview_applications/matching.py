@@ -3,6 +3,17 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import re
 import numpy as np
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Try to import enhanced scorer
+try:
+    from .enhanced_cv_scorer import EnhancedCVScorer
+    ENHANCED_SCORER_AVAILABLE = True
+except ImportError:
+    ENHANCED_SCORER_AVAILABLE = False
+    logger.warning("Enhanced CV Scorer not available")
 
 class SkillMatcher:
     def __init__(self):
@@ -73,9 +84,19 @@ class SkillMatcher:
         
         return list(missing_skills)
     
-    def calculate_match_score(self, cv_analysis, job):
-        """Calculate match score between CV and job"""
-        cv_text = cv_analysis.get('text', '')
+    def calculate_match_score(self, cv_analysis, job, use_enhanced=True, job_type='default'):
+        if use_enhanced and ENHANCED_SCORER_AVAILABLE:
+            try:
+                enhanced_scorer = EnhancedCVScorer(job_type=job_type)
+                result = enhanced_scorer.calculate_comprehensive_score(cv_analysis, job)
+                return {
+                    'match_score': result['final_score'],
+                    'missing_skills': result['breakdown']['skills']['missing'],
+                    'detailed_breakdown': result  # Include full breakdown
+                }
+            except Exception as e:
+                logger.error(f"Enhanced scorer failed, falling back to basic: {e}")
+                cv_text = cv_analysis.get('text', '')
         cv_skills = cv_analysis.get('skills', [])
         job_description = job.description
         job_requirements = job.requirements

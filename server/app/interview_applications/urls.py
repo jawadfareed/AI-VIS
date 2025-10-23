@@ -12,6 +12,7 @@ from .views import (
     ScheduleInterviewView,
     ApplicationsByUserIDView,
     ScheduledInterviewsByCompany,
+    DetailedCVScoringView,
 )
 
 app_name = 'applications'
@@ -24,6 +25,7 @@ urlpatterns = [
     path('update/<uuid:pk>/', ApplicationUpdateView.as_view(), name='application_update'),
     path('<uuid:pk>/delete/', ApplicationDeleteView.as_view(), name='application_delete'),
     path('check-eligibility/', CheckEligibilityView.as_view(), name='check_eligibility'),
+    path('detailed-scoring/', DetailedCVScoringView.as_view(), name='detailed_cv_scoring'),
     path('schedule-interview/', ScheduleInterviewView.as_view(), name='schedule_interview'),
     path('all/', AllApplicationsView.as_view(), name='all_applications'),
     path('company/<int:company_id>/', ApplicationsByCompanyView.as_view(), name='applications_by_company'),

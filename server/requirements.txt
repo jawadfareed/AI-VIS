@@ -40,6 +40,7 @@ transformers==4.43.0
 huggingface-hub==0.22.2
 spacy==3.8.0
 groq==0.4.3
+sentence-transformers==3.0.1
 
 # Production Server
 gunicorn==22.0.0
