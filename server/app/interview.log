@@ -12,3 +12,132 @@ Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API
 No audio file provided, defaulting score to 8.0
 Facial emotion detected: 5.0
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+dlib not available. Install with: pip install dlib
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+MTCNN detector loaded successfully
+RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+
+```
+x = Input(...)
+...
+tf_fn(x)  # Invalid.
+```
+
+What you should do instead is wrap `tf_fn` in a layer:
+
+```
+class MyLayer(Layer):
+    def call(self, x):
+        return tf_fn(x)
+
+x = MyLayer()(x)
+```
+
+RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+
+```
+x = Input(...)
+...
+tf_fn(x)  # Invalid.
+```
+
+What you should do instead is wrap `tf_fn` in a layer:
+
+```
+class MyLayer(Layer):
+    def call(self, x):
+        return tf_fn(x)
+
+x = MyLayer()(x)
+```
+
+Enhanced facial analysis - Score: 6.98, Emotion: surprise
+Facial analysis details: {'analysis_confidence': 0.9438843425909678, 'frames_analyzed': 5, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 1.3476655960083008, 'total_frames_analyzed': 5, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: sad (confidence: 1.0)
+Audio emotion detected: 8
+RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+
+```
+x = Input(...)
+...
+tf_fn(x)  # Invalid.
+```
+
+What you should do instead is wrap `tf_fn` in a layer:
+
+```
+class MyLayer(Layer):
+    def call(self, x):
+        return tf_fn(x)
+
+x = MyLayer()(x)
+```
+
+RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+
+```
+x = Input(...)
+...
+tf_fn(x)  # Invalid.
+```
+
+What you should do instead is wrap `tf_fn` in a layer:
+
+```
+class MyLayer(Layer):
+    def call(self, x):
+        return tf_fn(x)
+
+x = MyLayer()(x)
+```
+
+Enhanced facial analysis - Score: 7.68, Emotion: surprise
+Facial analysis details: {'analysis_confidence': 0.9598516738414764, 'frames_analyzed': 5, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 2.096734142303467, 'total_frames_analyzed': 10, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Unhandled error in SubmitAnswerView
+Traceback (most recent call last):
+  File "D:\AI-VIS\server\app\interviews\views.py", line 881, in post
+    generator = EnhancedLLMQuestionGenerator()
+  File "D:\AI-VIS\server\app\interviews\views.py", line 361, in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\tokenization_auto.py", line 992, in from_pretrained
+    return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2046, in from_pretrained
+    raise EnvironmentError(
+OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+Audio emotion detected: sad (confidence: 1.0)
+Audio emotion detected: 8
+RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+
+```
+x = Input(...)
+...
+tf_fn(x)  # Invalid.
+```
+
+What you should do instead is wrap `tf_fn` in a layer:
+
+```
+class MyLayer(Layer):
+    def call(self, x):
+        return tf_fn(x)
+
+x = MyLayer()(x)
+```
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise
+Facial analysis details: {'analysis_confidence': 0.8616, 'frames_analyzed': 1, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 2.195101326162165, 'total_frames_analyzed': 11, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Unhandled error in SubmitAnswerView
+Traceback (most recent call last):
+  File "D:\AI-VIS\server\app\interviews\views.py", line 881, in post
+    generator = EnhancedLLMQuestionGenerator()
+  File "D:\AI-VIS\server\app\interviews\views.py", line 361, in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\tokenization_auto.py", line 992, in from_pretrained
+    return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2046, in from_pretrained
+    raise EnvironmentError(
+OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.

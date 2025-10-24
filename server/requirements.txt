@@ -29,6 +29,10 @@ pydub==0.25.1
 # Computer Vision and Image Processing
 opencv-python==4.10.0.0
 Pillow==10.3.0
+mediapipe==0.10.8
+mtcnn==0.1.1
+dlib==19.24.2
+retinaface==0.0.13
 
 # Machine Learning and AI
 numpy==1.26.4
