@@ -498,7 +498,7 @@ export function About() {
                 specialty: "Enterprise Sales",
               },
               {
-                name: "Zainab Jabbar Khan",
+                name: "Naseer Ahamed",
                 role: "BSCS (IT)",
                 bio: "Customer experience specialist focused on helping organizations maximize the value of their AI investments.",
                 specialty: "Customer Experience",
