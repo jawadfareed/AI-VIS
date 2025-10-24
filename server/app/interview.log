@@ -141,3 +141,4 @@ Traceback (most recent call last):
   File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2046, in from_pretrained
     raise EnvironmentError(
 OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+dlib not available. Install with: pip install dlib
