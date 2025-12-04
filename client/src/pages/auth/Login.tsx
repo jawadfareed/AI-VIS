@@ -340,8 +340,8 @@ export function Login() {
                       {...register("password", {
                         required: "Password is required",
                         minLength: {
-                          value: 8,
-                          message: "Minimum 8 characters",
+                          value: 6,
+                          message: "Minimum 6 characters",
                         },
                       })}
                       type="password"

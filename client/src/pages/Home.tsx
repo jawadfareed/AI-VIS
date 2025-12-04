@@ -564,7 +564,7 @@ export function Home() {
                 name: "Muarij Shakeel",
                 role: "Recruitment Manager, Global Solutions",
                 quote:
-                  "The dynamic questioning system adapts perfectly to each candidate, revealing capabilities that traditional interviews would miss. It's transformed our approach to talent acquisition.",
+                  "The dynamic questioning system adapts to each candidate, revealing that traditional interviews would miss. It's transformed our approach to talent acquisition.",
               },
             ].map((testimonial, i) => (
               <motion.div

@@ -226,7 +226,7 @@ export function CandidateResults() {
                 and detailed feedback.
               </p>
               <button
-                onClick={() => navigate("/jobs")}
+                onClick={() => navigate(`/candidate/${user?.id}/dashboard`)}
                 className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl text-sm sm:text-base"
               >
                 Browse Available Jobs

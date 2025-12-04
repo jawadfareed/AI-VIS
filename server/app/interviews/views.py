@@ -474,7 +474,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response({
             "interview_id": str(interview.id),
             "questions": serializer.data,
-            "total_questions": 12, #jawad
+            "total_questions": 4, #jawad
             "current_question": 0
         }, status=201)
 
@@ -827,7 +827,7 @@ class SubmitAnswerView(APIView):
             answer.save()
 
             # 7) Check completion (12 questions)
-            if question_index >= 11: #jawad
+            if question_index >= 3: #jawad
                 interview.status   = "completed"
                 interview.end_time = timezone.now()
 
@@ -884,16 +884,59 @@ class SubmitAnswerView(APIView):
             # 8) Otherwise generate next question
             PREDEF_COUNT = 2
             if question_index < PREDEF_COUNT - 1:
-                nxt = interview.questions.get(order=question_index + 1)
-                next_data = {"text": nxt.text, "difficulty": nxt.difficulty}
+                try:
+                    nxt = interview.questions.get(order=question_index + 1)
+                    next_data = {"text": nxt.text, "difficulty": nxt.difficulty}
+                except Question.DoesNotExist:
+                    logger.error(f"Predefined question with order {question_index + 1} not found")
+                    # Fallback question
+                    fallback_questions = [
+                        "Tell me about a challenging project you worked on and how you overcame obstacles.",
+                        "Describe a time when you had to learn a new technology quickly for a project.",
+                        "How do you approach debugging complex issues in your code?",
+                        "What strategies do you use to ensure code quality and maintainability?"
+                    ]
+                    fallback_text = fallback_questions[min(question_index, len(fallback_questions) - 1)]
+                    q = Question.objects.create(
+                        interview=interview,
+                        text=fallback_text,
+                        difficulty="medium",
+                        is_predefined=False,
+                        order=question_index + 1
+                    )
+                    next_data = {"text": q.text, "difficulty": q.difficulty}
             else:
                 diff = self._adjust_difficulty(answer.score)
-                generator = EnhancedLLMQuestionGenerator()
-                txt = generator.generate_question(
-                    interview.application.job.title,
-                    interview.application.job.description,
-                    diff
-                )
+                try:
+                    generator = EnhancedLLMQuestionGenerator()
+                    txt = generator.generate_question(
+                        interview.application.job.title,
+                        interview.application.job.description,
+                        diff
+                    )
+                except Exception as gen_error:
+                    logger.error(f"Question generation failed: {gen_error}")
+                    # Fallback questions based on difficulty
+                    fallback_questions = {
+                        "easy": [
+                            "What programming languages are you most comfortable with?",
+                            "Can you explain the difference between a list and a tuple in Python?",
+                            "What is your experience with version control systems like Git?"
+                        ],
+                        "medium": [
+                            "Describe a time when you had to optimize code for better performance.",
+                            "How do you handle errors and exceptions in your applications?",
+                            "Explain your approach to testing and quality assurance."
+                        ],
+                        "hard": [
+                            "Describe a complex system architecture you've designed or worked with.",
+                            "How would you scale an application to handle millions of users?",
+                            "Explain a challenging algorithm or data structure problem you've solved."
+                        ]
+                    }
+                    difficulty_questions = fallback_questions.get(diff, fallback_questions["medium"])
+                    txt = difficulty_questions[question_index % len(difficulty_questions)]
+                
                 q = Question.objects.create(
                     interview=interview,
                     text=txt,
@@ -908,7 +951,7 @@ class SubmitAnswerView(APIView):
                 "completed": False,
                 "next_question": next_data,
                 "current_question": question_index + 1,
-                "total_questions": 12, #jawad
+                "total_questions": 4, #jawad
             })
 
         except Interview.DoesNotExist:

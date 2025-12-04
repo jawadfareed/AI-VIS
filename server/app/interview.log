@@ -1,140 +1,96 @@
-No audio file provided, defaulting score to 8.0
-Facial emotion detected: 5.0
-Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
-Audio emotion detected: disgust (confidence: 1.0)
-Audio emotion detected: 7
-Facial emotion detected: 5.0
-Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
-Audio emotion detected: disgust (confidence: 1.0)
-Audio emotion detected: 7
-Facial emotion detected: 5.0
-Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
-No audio file provided, defaulting score to 8.0
-Facial emotion detected: 5.0
-Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+dlib not available. Install with: pip dlib not available. Install with: pip install dlib
 dlib not available. Install with: pip install dlib
-Audio emotion detected: disgust (confidence: 1.0)
-Audio emotion detected: 7
+dlib not available. Install with: pip install dlib
+dlib not available. Install with: pip install dlib
+dlib not available. Install with: pip install dlib
+dlib not available. Install with: pip install dlib
+dlib not available. Install with: pip install dlib
+Audio emotion detected: angry (confidence: 1.0)
+Audio emotion detected: 6
 MTCNN detector loaded successfully
-RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-x = Input(...)
-...
-tf_fn(x)  # Invalid.
-```
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-What you should do instead is wrap `tf_fn` in a layer:
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-class MyLayer(Layer):
-    def call(self, x):
-        return tf_fn(x)
-
-x = MyLayer()(x)
-```
-
-RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
-
-```
-x = Input(...)
-...
-tf_fn(x)  # Invalid.
-```
-
-What you should do instead is wrap `tf_fn` in a layer:
-
-```
-class MyLayer(Layer):
-    def call(self, x):
-        return tf_fn(x)
-
-x = MyLayer()(x)
-```
-
-Enhanced facial analysis - Score: 6.98, Emotion: surprise
-Facial analysis details: {'analysis_confidence': 0.9438843425909678, 'frames_analyzed': 5, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 1.3476655960083008, 'total_frames_analyzed': 5, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+Enhanced facial analysis - Score: 9.45, Emotion: surprise, Question: q_0_891
+Facial analysis details: {'analysis_confidence': 0.8725666666666667, 'frames_analyzed': 4, 'detection_method': 'enhanced_realtime', 'question_id': 'q_0_891', 'performance_metrics': {'avg_analysis_time': 0.5239253044128418, 'total_frames_analyzed': 4, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_0_891'}
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
-Audio emotion detected: sad (confidence: 1.0)
-Audio emotion detected: 8
-RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+Audio emotion detected: fearful (confidence: 0.7134059071540833)
+Audio emotion detected: 5
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-x = Input(...)
-...
-tf_fn(x)  # Invalid.
-```
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-What you should do instead is wrap `tf_fn` in a layer:
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-class MyLayer(Layer):
-    def call(self, x):
-        return tf_fn(x)
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-x = MyLayer()(x)
-```
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-x = Input(...)
-...
-tf_fn(x)  # Invalid.
-```
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-What you should do instead is wrap `tf_fn` in a layer:
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-class MyLayer(Layer):
-    def call(self, x):
-        return tf_fn(x)
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-x = MyLayer()(x)
-```
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-Enhanced facial analysis - Score: 7.68, Emotion: surprise
-Facial analysis details: {'analysis_confidence': 0.9598516738414764, 'frames_analyzed': 5, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 2.096734142303467, 'total_frames_analyzed': 10, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_1_892
+Facial analysis details: {'analysis_confidence': 0.8980513392857142, 'frames_analyzed': 14, 'detection_method': 'enhanced_realtime', 'question_id': 'q_1_892', 'performance_metrics': {'avg_analysis_time': 0.35073059135013157, 'total_frames_analyzed': 18, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_1_892'}
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
 Unhandled error in SubmitAnswerView
 Traceback (most recent call last):
-  File "D:\AI-VIS\server\app\interviews\views.py", line 881, in post
+  File "D:\AI-VIS\server\app\interviews\views.py", line 891, in post
     generator = EnhancedLLMQuestionGenerator()
-  File "D:\AI-VIS\server\app\interviews\views.py", line 361, in __init__
+  File "D:\AI-VIS\server\app\interviews\views.py", line 363, in __init__
     self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
   File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\tokenization_auto.py", line 992, in from_pretrained
     return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
   File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2046, in from_pretrained
     raise EnvironmentError(
 OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
-Audio emotion detected: sad (confidence: 1.0)
-Audio emotion detected: 8
-RetinaFace detection failed: A KerasTensor cannot be used as input to a TensorFlow function. A KerasTensor is a symbolic placeholder for a shape and dtype, used when constructing Keras Functional models or Keras Functions. You can only use it as input to a Keras layer or a Keras operation (from the namespaces `keras.layers` and `keras.ops`). You are likely doing something like:
+Audio emotion detected: fearful (confidence: 0.7134059071540833)
+Audio emotion detected: 5
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
 
-```
-x = Input(...)
-...
-tf_fn(x)  # Invalid.
-```
-
-What you should do instead is wrap `tf_fn` in a layer:
-
-```
-class MyLayer(Layer):
-    def call(self, x):
-        return tf_fn(x)
-
-x = MyLayer()(x)
-```
-
-Enhanced facial analysis - Score: 10.0, Emotion: surprise
-Facial analysis details: {'analysis_confidence': 0.8616, 'frames_analyzed': 1, 'detection_method': 'enhanced', 'performance_metrics': {'avg_analysis_time': 2.195101326162165, 'total_frames_analyzed': 11, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}}
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_1_892
+Facial analysis details: {'analysis_confidence': 0.9, 'frames_analyzed': 1, 'detection_method': 'enhanced_realtime', 'question_id': 'q_1_892', 'performance_metrics': {'avg_analysis_time': 0.34741436807732834, 'total_frames_analyzed': 19, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_1_892'}
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
 Unhandled error in SubmitAnswerView
 Traceback (most recent call last):
-  File "D:\AI-VIS\server\app\interviews\views.py", line 881, in post
+  File "D:\AI-VIS\server\app\interviews\views.py", line 891, in post
     generator = EnhancedLLMQuestionGenerator()
-  File "D:\AI-VIS\server\app\interviews\views.py", line 361, in __init__
+  File "D:\AI-VIS\server\app\interviews\views.py", line 363, in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\tokenization_auto.py", line 992, in from_pretrained
+    return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+  File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\tokenization_utils_base.py", line 2046, in from_pretrained
+    raise EnvironmentError(
+OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+Audio emotion detected: fearful (confidence: 0.7134059071540833)
+Audio emotion detected: 5
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Falling back to legacy facial emotion detection
+Enhanced facial analysis - Score: 5.0, Emotion: neutral, Question: q_1_892
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Unhandled error in SubmitAnswerView
+Traceback (most recent call last):
+  File "D:\AI-VIS\server\app\interviews\views.py", line 891, in post
+    generator = EnhancedLLMQuestionGenerator()
+  File "D:\AI-VIS\server\app\interviews\views.py", line 363, in __init__
     self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
   File "C:\Users\muham\anaconda3\envs\ai_video_interview\lib\site-packages\transformers\models\auto\tokenization_auto.py", line 992, in from_pretrained
     return tokenizer_class_fast.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
@@ -142,3 +98,123 @@ Traceback (most recent call last):
     raise EnvironmentError(
 OSError: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
 dlib not available. Install with: pip install dlib
+Audio emotion detected: fearful (confidence: 1.0)
+Audio emotion detected: 5
+MTCNN detector loaded successfully
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: sad, Question: q_0_893
+Facial analysis details: {'analysis_confidence': 0.6114189670138889, 'frames_analyzed': 2, 'detection_method': 'enhanced_realtime', 'question_id': 'q_0_893', 'performance_metrics': {'avg_analysis_time': 0.6696375608444214, 'total_frames_analyzed': 2, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_0_893'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: fearful (confidence: 1.0)
+Audio emotion detected: 5
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_1_894
+Facial analysis details: {'analysis_confidence': 0.7125239583333334, 'frames_analyzed': 4, 'detection_method': 'enhanced_realtime', 'question_id': 'q_1_894', 'performance_metrics': {'avg_analysis_time': 0.48294321695963544, 'total_frames_analyzed': 6, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_1_894'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+No audio file provided, defaulting score to 8.0
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_2_895
+Facial analysis details: {'analysis_confidence': 0.7725, 'frames_analyzed': 1, 'detection_method': 'enhanced_realtime', 'question_id': 'q_2_895', 'performance_metrics': {'avg_analysis_time': 0.45882129669189453, 'total_frames_analyzed': 7, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_2_895'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+No audio file provided, defaulting score to 8.0
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_3_896
+Facial analysis details: {'analysis_confidence': 0.7690250000000001, 'frames_analyzed': 1, 'detection_method': 'enhanced_realtime', 'question_id': 'q_3_896', 'performance_metrics': {'avg_analysis_time': 0.442594438791275, 'total_frames_analyzed': 8, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_3_896'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+dlib not available. Install with: pip install dlib
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_0_897
+Facial analysis details: {'analysis_confidence': 0.9000000000000001, 'frames_analyzed': 7, 'detection_method': 'enhanced_realtime', 'question_id': 'q_0_897', 'performance_metrics': {'avg_analysis_time': 0.627878745396932, 'total_frames_analyzed': 15, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_0_897'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 9.63, Emotion: surprise, Question: q_1_898
+Facial analysis details: {'analysis_confidence': 0.8332474365433009, 'frames_analyzed': 10, 'detection_method': 'enhanced_realtime', 'question_id': 'q_1_898', 'performance_metrics': {'avg_analysis_time': 0.5163632488250732, 'total_frames_analyzed': 25, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_1_898'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_2_899
+Facial analysis details: {'analysis_confidence': 0.9, 'frames_analyzed': 6, 'detection_method': 'enhanced_realtime', 'question_id': 'q_2_899', 'performance_metrics': {'avg_analysis_time': 0.498943398075719, 'total_frames_analyzed': 30, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_2_899'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: Can't load tokenizer for 'microsoft/phi-2'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/phi-2' is the correct path to a directory containing all relevant files for a CodeGenTokenizerFast tokenizer.
+Audio emotion detected: neutral (confidence: 1.0)
+Audio emotion detected: 9
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 9.74, Emotion: surprise, Question: q_3_900
+Facial analysis details: {'analysis_confidence': 0.9102070975701012, 'frames_analyzed': 12, 'detection_method': 'enhanced_realtime', 'question_id': 'q_3_900', 'performance_metrics': {'avg_analysis_time': 0.46645027537678563, 'total_frames_analyzed': 30, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_3_900'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0

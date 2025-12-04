@@ -218,6 +218,11 @@ export function AIInterview() {
       );
       setQuestions(fetchedQuestions);
       setCurrentQuestionIndex(0);
+      
+      // Set the first question as the current displayed question
+      if (fetchedQuestions.length > 0) {
+        setCurrentDisplayedQuestion(fetchedQuestions[0]);
+      }
 
       await initializeMediaStream();
       if (fetchedQuestions.length > 0) {
@@ -677,7 +682,7 @@ export function AIInterview() {
         }
       );
 
-      if (response.data.completed || currentQuestionIndex >= 11) {
+      if (response.data.completed || currentQuestionIndex >= 3) {
         toast.success("Interview completed!");
 
         // Use the cleanup function
@@ -688,6 +693,9 @@ export function AIInterview() {
       }
 
       const backendNextQuestion = response.data.next_question;
+      console.log("Backend response:", response.data);
+      console.log("Next question received:", backendNextQuestion);
+      
       if (backendNextQuestion && backendNextQuestion.text) {
         const newQuestion: QuestionData = {
           text: backendNextQuestion.text,
@@ -703,6 +711,7 @@ export function AIInterview() {
 
         setAnswer("");
         setRecordedChunks([]);
+        setCapturedFrames([]);
         setIsGeneratingQuestion(true);
 
         setTimeout(() => {
@@ -716,18 +725,28 @@ export function AIInterview() {
             });
         }, 300);
       } else {
+        console.error(
+          "No next question received. Response data:",
+          response.data
+        );
         console.warn(
           "No next question received, but interview not marked as completed. Navigating to results."
         );
-        toast("Reached the end of available questions.");
-        navigate(`/interview-result/${interviewId}`);
+        toast.error("Failed to generate next question. Please try again.");
+        setCanEditAnswer(true);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Answer submission error:", error);
-      toast.error("Failed to submit answer. Please try again.");
+      console.error("Error response:", error?.response?.data);
+      const errorMessage = 
+        error?.response?.data?.error || 
+        error?.message || 
+        "Failed to submit answer. Please try again.";
+      toast.error(errorMessage);
       setCanEditAnswer(true);
     } finally {
       setIsLoading(false);
+      setIsGeneratingQuestion(false);
     }
     setCapturedFrames([]);
   };
@@ -773,7 +792,7 @@ export function AIInterview() {
 
   const showWarning = !audioEnabled || !cameraEnabled;
 
-  const TOTAL_QUESTIONS = 12; //jawad
+  const TOTAL_QUESTIONS = 4; //jawad
   const calculateProgress = () => {
     if (questions.length === 0) return 0;
     return (currentQuestionIndex / TOTAL_QUESTIONS) * 100;

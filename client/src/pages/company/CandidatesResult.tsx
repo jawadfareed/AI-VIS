@@ -541,12 +541,6 @@ export function CandidatesResult() {
                   Complete your first interview to see your performance
                   analytics and detailed feedback.
                 </p>
-                <button
-                  onClick={() => navigate("/jobs")}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 sm:px-8 lg:px-10 py-3 sm:py-4 lg:py-5 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl text-sm sm:text-base lg:text-lg"
-                >
-                  Browse Available Jobs
-                </button>
               </motion.div>
             ) : (
               <div className="space-y-6 sm:space-y-8 lg:space-y-10">
