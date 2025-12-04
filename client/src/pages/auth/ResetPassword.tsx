@@ -3,7 +3,16 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
-import { Video, ArrowLeft, Lock, Eye, EyeOff, AlertCircle, CheckCircle, Shield } from "lucide-react";
+import {
+  Video,
+  ArrowLeft,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  CheckCircle,
+  Shield,
+} from "lucide-react";
 import { Button } from "../../components/ui/Button";
 import { Footer } from "../../components/Footer";
 import api from "../../api";
@@ -18,7 +27,7 @@ interface ResetPasswordForm {
 export function ResetPassword() {
   const navigate = useNavigate();
   const { token } = useParams();
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -27,7 +36,7 @@ export function ResetPassword() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    
+
     // Verify token validity
     const verifyToken = async () => {
       try {
@@ -37,7 +46,7 @@ export function ResetPassword() {
         toast.error("Invalid or expired reset link");
       }
     };
-    
+
     verifyToken();
   }, [token]);
 
@@ -57,7 +66,7 @@ export function ResetPassword() {
         token,
         password: data.password,
       });
-      
+
       setResetSuccess(true);
       toast.success("Password reset successful!");
     } catch (err) {
@@ -93,27 +102,25 @@ export function ResetPassword() {
             </h1>
           </div>
           <nav className="hidden md:flex gap-8 items-center">
-            {["Home", "How It Works", "Pricing", "Contact Us"].map(
-              (label, i) => (
-                <motion.button
-                  key={i}
-                  onClick={() =>
-                    navigate(
-                      label === "Home"
-                        ? "/"
-                        : label === "How It Works"
-                        ? "/about"
-                        : label === "Pricing"
-                        ? "/pricing"
-                        : "/contact"
-                    )
-                  }
-                  className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
-                >
-                  {label}
-                </motion.button>
-              )
-            )}
+            {["Home", "About Us", "Pricing", "Contact Us"].map((label, i) => (
+              <motion.button
+                key={i}
+                onClick={() =>
+                  navigate(
+                    label === "Home"
+                      ? "/"
+                      : label === "About Us"
+                      ? "/about"
+                      : label === "Pricing"
+                      ? "/pricing"
+                      : "/contact"
+                  )
+                }
+                className="text-gray-600 hover:text-blue-600 font-medium relative after:block after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-blue-600 hover:after:w-full hover:after:transition-width after:transition-all"
+              >
+                {label}
+              </motion.button>
+            ))}
             <div className="flex gap-4">
               <Button
                 onClick={() => navigate("/signup")}
@@ -154,7 +161,8 @@ export function ResetPassword() {
                 <span className="block text-blue-700 mt-2">password</span>
               </h1>
               <p className="text-lg text-gray-600 max-w-md">
-                Please create a strong password for your AI-VIS account to keep your data secure.
+                Please create a strong password for your AI-VIS account to keep
+                your data secure.
               </p>
 
               <div className="pt-4">
@@ -162,7 +170,7 @@ export function ResetPassword() {
                   {[
                     "Use at least 8 characters",
                     "Include uppercase and lowercase letters",
-                    "Add numbers and special characters"
+                    "Add numbers and special characters",
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
@@ -189,9 +197,12 @@ export function ResetPassword() {
                   <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <AlertCircle className="h-8 w-8 text-red-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">Invalid or Expired Link</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                    Invalid or Expired Link
+                  </h3>
                   <p className="text-gray-600 mb-6">
-                    This password reset link is invalid or has expired. Please request a new link.
+                    This password reset link is invalid or has expired. Please
+                    request a new link.
                   </p>
                   <Button
                     onClick={() => navigate("/forgetpass")}
@@ -203,7 +214,9 @@ export function ResetPassword() {
               ) : !resetSuccess ? (
                 <>
                   <div className="mb-8 text-center">
-                    <h2 className="text-2xl font-bold text-gray-900">Create New Password</h2>
+                    <h2 className="text-2xl font-bold text-gray-900">
+                      Create New Password
+                    </h2>
                     <p className="mt-2 text-gray-600">
                       Enter and confirm your new password
                     </p>
@@ -230,8 +243,10 @@ export function ResetPassword() {
                               message: "Password must be at least 8 characters",
                             },
                             pattern: {
-                              value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-                              message: "Password must include uppercase, lowercase, number and special character",
+                              value:
+                                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                              message:
+                                "Password must include uppercase, lowercase, number and special character",
                             },
                           })}
                           type={showPassword ? "text" : "password"}
@@ -272,7 +287,7 @@ export function ResetPassword() {
                         <input
                           {...register("confirmPassword", {
                             required: "Please confirm your password",
-                            validate: value =>
+                            validate: (value) =>
                               value === password || "Passwords do not match",
                           })}
                           type={showConfirmPassword ? "text" : "password"}
@@ -281,7 +296,9 @@ export function ResetPassword() {
                         />
                         <button
                           type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                          }
                           className="absolute inset-y-0 right-0 pr-3 flex items-center"
                         >
                           {showConfirmPassword ? (
@@ -314,9 +331,12 @@ export function ResetPassword() {
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="h-8 w-8 text-green-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">Password Reset Successful!</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                    Password Reset Successful!
+                  </h3>
                   <p className="text-gray-600 mb-6">
-                    Your password has been updated successfully. You can now login with your new password.
+                    Your password has been updated successfully. You can now
+                    login with your new password.
                   </p>
                   <Button
                     onClick={() => navigate("/login")}
@@ -337,7 +357,8 @@ export function ResetPassword() {
           <div className="flex items-center gap-3">
             <Shield className="w-5 h-5 text-blue-600" />
             <p className="text-sm text-gray-600">
-              Your password is securely encrypted. We never store passwords in plain text.
+              Your password is securely encrypted. We never store passwords in
+              plain text.
             </p>
           </div>
           <div className="flex items-center gap-6">

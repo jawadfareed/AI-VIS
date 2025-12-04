@@ -17,6 +17,7 @@ import { cn } from "../../lib/utils";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import api from "../../api";
+import { useSidebar } from "../../contexts/SidebarContext";
 
 interface SidebarItem {
   icon: any;
@@ -27,8 +28,8 @@ interface SidebarItem {
 export function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuthStore();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { user } = useAuthStore();
+  const { isCollapsed, toggleSidebar } = useSidebar();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const sidebarItems: Record<string, SidebarItem[]> = {
@@ -45,7 +46,11 @@ export function Sidebar() {
         label: "Dashboard",
         href: `/company/${user?.id}/dashboard`,
       },
-      { icon: Briefcase, label: "Post Job", href: `/company/post-job/${user?.id}` },
+      {
+        icon: Briefcase,
+        label: "Post Job",
+        href: `/company/post-job/${user?.id}`,
+      },
       {
         icon: FileText,
         label: "Job postings",
@@ -97,13 +102,9 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        "h-screen flex flex-col transition-all ease-in-out duration-300 relative",
+        "h-screen flex flex-col transition-all ease-in-out duration-300 relative bg-gradient-to-br from-blue-600 to-blue-800 shadow-lg",
         isCollapsed ? "w-20" : "w-64"
       )}
-      style={{
-        background: "linear-gradient(135deg, #2563eb, #1e40af)",
-        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-      }}
     >
       {/* Logo and title section */}
       <div className="flex items-center justify-between p-4 border-b border-blue-600">
@@ -145,7 +146,7 @@ export function Sidebar() {
           )}
         </div>
         <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          onClick={toggleSidebar}
           className="text-blue-200 hover:text-white transition-colors"
         >
           <ChevronRight

@@ -47,11 +47,18 @@ api.interceptors.response.use(
     }
 
     if (error.response.status === 401) {
-      logout();
-      window.location.href = "/login";
-      return Promise.reject({
-        message: "Session expired - Please login again",
-      });
+      // Check if this is a login request - don't redirect if user is already on login page
+      const isLoginRequest = error.config?.url?.includes("/auth/login/");
+      const isOnLoginPage = window.location.pathname === "/login";
+
+      // Only auto-logout and redirect if it's not a login attempt
+      if (!isLoginRequest && !isOnLoginPage) {
+        logout();
+        window.location.href = "/login";
+        return Promise.reject({
+          message: "Session expired - Please login again",
+        });
+      }
     }
 
     const errorMessage =

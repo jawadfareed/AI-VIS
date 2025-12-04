@@ -298,72 +298,66 @@ export function CompanyDashboard() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 120, damping: 20 }}
-        className="sticky top-0 bg-white/95 backdrop-blur-md py-4 z-10 border-b border-gray-100 shadow-sm"
+        className="sticky top-0 bg-white/95 backdrop-blur-md py-3 sm:py-4 z-10 border-b border-gray-100 shadow-sm"
       >
-        <div className="px-6 max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center">
-            <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+        <div className="px-4 sm:px-6 max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+              Dashboard
+            </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="relative hidden md:block">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <div className="relative hidden lg:block">
               <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search..."
-                className="pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm w-64"
+                className="pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm w-48 xl:w-64"
               />
             </div>
 
-            <button className="p-2 rounded-full hover:bg-gray-100 relative">
-              <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            <button className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 relative">
+              <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full"></span>
             </button>
 
-            <div className="flex items-center gap-2 ml-4 cursor-pointer">
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium text-sm">
+            <div className="flex items-center gap-1 sm:gap-2 cursor-pointer">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium text-xs sm:text-sm">
                 {user?.name?.charAt(0) || "C"}
               </div>
-              <span className="text-sm font-medium hidden md:block">
+              <span className="text-xs sm:text-sm font-medium hidden sm:block truncate max-w-24">
                 {user?.name || "Company"}
               </span>
-              <ChevronDown className="w-4 h-4 text-gray-500 hidden md:block" />
+              <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 hidden sm:block" />
             </div>
           </div>
         </div>
       </motion.header>
 
-      <main className="py-6 px-6 bg-gradient-to-b from-blue-50 to-white">
+      <main className="py-4 sm:py-6 px-4 sm:px-6 bg-gradient-to-b from-blue-50 to-white">
         <div className="max-w-7xl mx-auto">
           {/* Dashboard Welcome Banner */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="visible"
-            className="mb-8"
+            className="mb-6 sm:mb-8"
           >
             <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl shadow-lg overflow-hidden">
-              <div className="px-8 py-8 md:py-10 md:flex md:items-center md:justify-between">
-                <div className="mb-4 md:mb-0">
-                  <h2 className="text-2xl md:text-3xl font-bold text-white">
+              <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div className="mb-4 sm:mb-0 text-center sm:text-left">
+                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white">
                     Welcome back, {user?.name || "Company"}!
                   </h2>
-                  <p className="text-blue-100 mt-2 max-w-xl">
-                    Your dashboard reflects your company’s momentum. Keep
+                  <p className="text-blue-100 mt-2 text-sm sm:text-base max-w-xl">
+                    Your dashboard reflects your company's momentum. Keep
                     leading with vision every decision here drives growth,
                     innovation, and success.
                   </p>
                 </div>
-                <div className="flex gap-3">
-                  {/* <Button
-                    variant="outline"
-                    className="text-white border-white/30 hover:bg-white/10 hover:border-white"
-                    // onClick={() => navigate("/company/reports")}
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Export
-                  </Button> */}
+                <div className="flex justify-center sm:justify-end mt-4 sm:mt-0">
                   <Button
-                    className="bg-white text-blue-600 hover:bg-blue-50"
+                    className="bg-white text-blue-600 hover:bg-blue-50 text-sm sm:text-base px-4 sm:px-6 py-2 sm:py-3"
                     onClick={() => navigate(`/company/post-job/${user?.id}`)}
                   >
                     <Plus className="w-4 h-4 mr-2" />
@@ -375,7 +369,7 @@ export function CompanyDashboard() {
           </motion.div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
             {stats.map((stat, i) => (
               <motion.div
                 key={stat.label}
@@ -384,21 +378,23 @@ export function CompanyDashboard() {
                 transition={{ delay: i * 0.1 }}
               >
                 <Card className="overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="p-6">
+                  <div className="p-4 sm:p-6">
                     <div className="flex justify-between items-center">
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">
                           {stat.label}
                         </p>
-                        <p className="text-2xl font-bold text-gray-900 mt-1">
+                        <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
                           {stat.value}
                         </p>
                       </div>
-                      <div className={`${stat.color} p-3 rounded-lg`}>
-                        <stat.icon className="w-6 h-6 text-white" />
+                      <div
+                        className={`${stat.color} p-2 sm:p-3 rounded-lg flex-shrink-0 ml-3`}
+                      >
+                        <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center text-sm">
+                    <div className="mt-3 sm:mt-4 flex items-center text-xs sm:text-sm">
                       <span
                         className={`font-medium ${
                           stat.trend === "up"
@@ -408,7 +404,7 @@ export function CompanyDashboard() {
                       >
                         {stat.change}
                       </span>
-                      <span className="text-gray-500 ml-2">
+                      <span className="text-gray-500 ml-2 truncate">
                         from last month
                       </span>
                     </div>
@@ -419,7 +415,7 @@ export function CompanyDashboard() {
           </div>
 
           {/* Main Content Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             {/* Recent Applications */}
             <motion.div
               variants={sectionVariants}
@@ -428,10 +424,10 @@ export function CompanyDashboard() {
               className="lg:col-span-2"
             >
               <Card className="border border-gray-100 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                   <div className="flex items-center">
-                    <Users className="w-5 h-5 text-blue-600 mr-2" />
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2" />
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900">
                       Recent Applications
                     </h3>
                   </div>
@@ -439,45 +435,40 @@ export function CompanyDashboard() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-gray-500 hover:text-blue-600"
+                      className="text-gray-500 hover:text-blue-600 text-xs sm:text-sm px-2 sm:px-3"
                     >
-                      <Filter className="w-4 h-4 mr-1" />
+                      <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                       Filter
                     </Button>
-                    {/* <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-blue-600 hover:bg-blue-50"
-                      onClick={() =>
-                        navigate(`/company/${user?.id}/applications`)
-                      }
-                    >
-                      View All
-                    </Button> */}
                   </div>
                 </div>
                 <div className="divide-y divide-gray-100">
                   {recentApplications.map((app) => (
                     <div
                       key={app.id}
-                      className="p-4 hover:bg-blue-50 transition-colors cursor-pointer"
+                      className="p-3 sm:p-4 hover:bg-blue-50 transition-colors cursor-pointer"
                       onClick={() => navigate(`/company/${user?.id}/dashboard`)}
                     >
                       <div className="flex items-start">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center font-medium mr-4 shadow-sm">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-full flex items-center justify-center font-medium mr-3 sm:mr-4 shadow-sm flex-shrink-0 text-sm">
                           {app.user_name.charAt(0)}
                         </div>
-                        <div className="flex-grow">
-                          <div className="flex justify-between">
-                            <h4 className="font-medium text-gray-900">
-                              {app.user_name}
-                            </h4>
-                            <div className="flex items-center">
-                              <span className="text-sm text-gray-500 mr-3">
+                        <div className="flex-grow min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate">
+                                {app.user_name}
+                              </h4>
+                              <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">
+                                {app.position}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <span className="text-xs sm:text-sm text-gray-500">
                                 {app.created_at}
                               </span>
                               <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
+                                className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
                                   app.status
                                 )}`}
                               >
@@ -485,37 +476,39 @@ export function CompanyDashboard() {
                               </span>
                             </div>
                           </div>
-                          <div className="flex justify-between mt-1">
-                            <p className="text-sm text-gray-600">
-                              {app.position}
-                            </p>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mt-2 gap-2">
+                            <div className="flex flex-wrap gap-1">
+                              {app.skills.slice(0, 3).map((skill, index) => (
+                                <span
+                                  key={index}
+                                  className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700 truncate max-w-20"
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                              {app.skills.length > 3 && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
+                                  +{app.skills.length - 3}
+                                </span>
+                              )}
+                            </div>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 flex-shrink-0">
                               {app.match_score} Match
                             </span>
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-1">
-                            {app.skills.map((skill, index) => (
-                              <span
-                                key={index}
-                                className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700"
-                              >
-                                {skill}
-                              </span>
-                            ))}
                           </div>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="px-6 py-4 bg-gray-50 flex justify-center">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 flex justify-center">
                   <Button
                     variant="ghost"
-                    className="text-blue-600 hover:text-blue-800 flex items-center"
+                    className="text-blue-600 hover:text-blue-800 flex items-center text-sm sm:text-base"
                     onClick={() => navigate(`/company/${user?.id}/dashboard`)}
                   >
                     View All Applications
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-2" />
                   </Button>
                 </div>
               </Card>
@@ -668,17 +661,17 @@ export function CompanyDashboard() {
             >
               {/* Active Jobs */}
               <Card className="border border-gray-100 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                   <div className="flex items-center">
-                    <Briefcase className="w-5 h-5 text-blue-600 mr-2" />
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2" />
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900">
                       Active Job Listings
                     </h3>
                   </div>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-blue-600 hover:bg-blue-50"
+                    className="text-blue-600 hover:bg-blue-50 text-xs sm:text-sm px-2 sm:px-3"
                     onClick={() => navigate(`/jobs/company/${user?.id}`)}
                   >
                     View All
@@ -688,28 +681,30 @@ export function CompanyDashboard() {
                   {jobs.slice(0, 2).map((job) => (
                     <div
                       key={job.id}
-                      className="p-4 hover:bg-blue-50 transition-colors cursor-pointer"
+                      className="p-3 sm:p-4 hover:bg-blue-50 transition-colors cursor-pointer"
                       onClick={() => navigate(`/jobs/company/${user?.id}`)}
                     >
                       <div className="flex justify-between mb-2">
-                        <h4 className="font-medium text-gray-900">
+                        <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate flex-1">
                           {job.title}
                         </h4>
-                        <button className="text-gray-400 hover:text-gray-600">
-                          <MoreHorizontal className="w-4 h-4" />
+                        <button className="text-gray-400 hover:text-gray-600 flex-shrink-0 ml-2">
+                          <MoreHorizontal className="w-3 h-3 sm:w-4 sm:h-4" />
                         </button>
                       </div>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-2 text-xs sm:text-sm">
                         <div className="flex items-center text-gray-600">
-                          <Building2 className="w-4 h-4 mr-1" />
-                          {job.department || "Department"}
+                          <Building2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" />
+                          <span className="truncate">
+                            {job.department || "Department"}
+                          </span>
                         </div>
                         <span className="inline-flex items-center text-blue-600">
-                          <Users className="w-4 h-4 mr-1" />
+                          <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                           {job.application_count || 0} applicants
                         </span>
                       </div>
-                      <div className="flex justify-between mt-3">
+                      <div className="flex justify-between mt-2 sm:mt-3">
                         <div className="flex text-xs text-gray-500 items-center">
                           <Calendar className="w-3 h-3 mr-1" />
                           <span>
@@ -721,13 +716,13 @@ export function CompanyDashboard() {
                     </div>
                   ))}
                 </div>
-                <div className="px-6 py-4 bg-gray-50 text-center">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 text-center">
                   <Button
                     variant="ghost"
-                    className="text-blue-600 hover:text-blue-800 flex items-center justify-center"
+                    className="text-blue-600 hover:text-blue-800 flex items-center justify-center text-sm sm:text-base"
                     onClick={() => navigate(`/company/post-job/${user?.id}`)}
                   >
-                    <Plus className="w-4 h-4 mr-1" />
+                    <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                     Post New Job
                   </Button>
                 </div>

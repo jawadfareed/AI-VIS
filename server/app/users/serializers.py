@@ -16,7 +16,7 @@ class SignupSerializer(serializers.ModelSerializer):
             message="This email is already registered"
         )]
     )
-    password = serializers.CharField(write_only=True, min_length=8, style={'input_type': 'password'})
+    password = serializers.CharField(write_only=True, min_length=6, style={'input_type': 'password'})
     company_address = serializers.CharField(write_only=True, required=False)
 
     class Meta:

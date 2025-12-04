@@ -264,19 +264,19 @@ export function InterviewProgress() {
       </div>
 
       <header className="bg-white/90 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg shadow-sm border border-gray-200 bg-indigo-50">
-                <FileText className="h-7 w-7 text-blue-600" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <div className="p-1.5 sm:p-2 rounded-lg shadow-sm border border-gray-200 bg-indigo-50 flex-shrink-0">
+                <FileText className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600" />
               </div>
-              <div>
-                <h1 className="text-xl font-semibold text-blue-700">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-semibold text-blue-700 truncate">
                   Interview Results
                 </h1>
                 <div className="flex items-center text-xs text-gray-500">
-                  <Clock className="h-3 w-3 mr-1" />
-                  <span>
+                  <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
+                  <span className="truncate">
                     Completed {new Date(results.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -285,72 +285,73 @@ export function InterviewProgress() {
             <Button
               onClick={() => navigate(`/candidate/${user?.id}/dashboard`)}
               variant="outline"
-              className="flex items-center bg-white hover:bg-gray-50 border border-gray-200 text-blue-700 shadow-sm"
+              className="flex items-center bg-white hover:bg-gray-50 border border-gray-200 text-blue-700 shadow-sm text-sm sm:text-base px-3 sm:px-4 py-2 flex-shrink-0"
             >
-              <ChevronLeft className="h-4 w-4 mr-1" />
-              Dashboard
+              <ChevronLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+              <span className="hidden sm:inline">Dashboard</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Tab Navigation */}
-      <div className="sticky top-16 z-40 bg-white/80 backdrop-blur-md border-b border-indigo-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6">
-          <nav className="flex space-x-1">
+      <div className="sticky top-14 sm:top-16 z-40 bg-white/80 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <nav className="flex space-x-1 overflow-x-auto">
             <button
               onClick={() => setActiveTab("overview")}
-              className={`flex items-center px-4 py-3 text-sm font-medium transition-all
+              className={`flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex-shrink-0
                 ${
                   activeTab === "overview"
                     ? "text-blue-700 border-b-2 border-blue-700"
                     : "text-gray-600 hover:text-indigo-600 hover:bg-indigo-50/50"
                 }`}
             >
-              <Award className="h-4 w-4 mr-2" />
+              <Award className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
               Overview
             </button>
             <button
               onClick={() => setActiveTab("details")}
-              className={`flex items-center px-4 py-3 text-sm font-medium transition-all
+              className={`flex items-center px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex-shrink-0
                 ${
                   activeTab === "details"
                     ? "text-blue-700 border-b-2 border-blue-700"
                     : "text-gray-600 hover:text-indigo-600 hover:bg-indigo-50/50"
                 }`}
             >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Detailed Analysis
+              <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Detailed Analysis</span>
+              <span className="sm:hidden">Details</span>
             </button>
           </nav>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
         {activeTab === "overview" && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-8"
+            className="space-y-6 sm:space-y-8"
           >
             {/* Overall Score Card */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-xl p-6 text-white">
-              <div className="flex flex-col md:flex-row items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold flex items-center">
-                    <Star className="h-6 w-6 mr-2" fill="white" />
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl shadow-xl p-4 sm:p-6 text-white">
+              <div className="flex flex-col sm:flex-row items-center justify-between">
+                <div className="text-center sm:text-left">
+                  <h2 className="text-lg sm:text-xl font-bold flex items-center justify-center sm:justify-start">
+                    <Star className="h-5 w-5 sm:h-6 sm:w-6 mr-2" fill="white" />
                     Final Score
                   </h2>
-                  <p className="text-blue-100 mt-2">
+                  <p className="text-blue-100 mt-2 text-sm sm:text-base">
                     Your overall performance score
                   </p>
                 </div>
-                <div className="mt-4 md:mt-0 text-center">
-                  <div className="text-5xl font-bold">
+                <div className="mt-4 sm:mt-0 text-center">
+                  <div className="text-4xl sm:text-5xl font-bold">
                     {pct(results.final_combined_score)}%
                   </div>
                   <div
-                    className={`mt-1 text-sm font-medium ${getScoreColor(
+                    className={`mt-1 text-xs sm:text-sm font-medium ${getScoreColor(
                       pct(results.final_combined_score)
                     )}`}
                   >
@@ -433,29 +434,29 @@ export function InterviewProgress() {
               </div>
             </div> */}
 
-            <div className="relative z-10 mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="relative z-10 mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               <motion.div
-                className="group bg-gradient-to-br from-indigo-50 via-purple-50 to-indigo-100 p-6 rounded-2xl border border-indigo-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                className="group bg-gradient-to-br from-indigo-50 via-purple-50 to-indigo-100 p-4 sm:p-6 rounded-2xl border border-indigo-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <BookOpen className="h-6 w-6 text-white" />
+                  <div className="flex items-center min-w-0 flex-1">
+                    <div className="p-2 sm:p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+                      <BookOpen className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                     </div>
-                    <div className="ml-4">
-                      <span className="font-bold text-gray-800 text-lg">
+                    <div className="ml-3 sm:ml-4 min-w-0 flex-1">
+                      <span className="font-bold text-gray-800 text-sm sm:text-lg block truncate">
                         Content
                       </span>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">
                         Technical Quality
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex-shrink-0 ml-2">
                     <span
-                      className={`text-2xl font-bold ${getScoreColor(
+                      className={`text-xl sm:text-2xl font-bold ${getScoreColor(
                         pct(results.avg_content_score)
                       )}`}
                     >
@@ -468,36 +469,36 @@ export function InterviewProgress() {
                 </div>
 
                 {/* Mini Progress Bar */}
-                <div className="mt-4 w-full bg-white/60 rounded-full h-2 shadow-inner">
+                <div className="mt-3 sm:mt-4 w-full bg-white/60 rounded-full h-1.5 sm:h-2 shadow-inner">
                   <div
-                    className="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 shadow-sm transition-all duration-1000 ease-out"
+                    className="h-1.5 sm:h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 shadow-sm transition-all duration-1000 ease-out"
                     style={{ width: `${pct(results.avg_content_score)}%` }}
                   ></div>
                 </div>
               </motion.div>
 
               <motion.div
-                className="group bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100 p-6 rounded-2xl border border-emerald-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                className="group bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100 p-4 sm:p-6 rounded-2xl border border-emerald-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <Mic className="h-6 w-6 text-white" />
+                  <div className="flex items-center min-w-0 flex-1">
+                    <div className="p-2 sm:p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+                      <Mic className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                     </div>
-                    <div className="ml-4">
-                      <span className="font-bold text-gray-800 text-lg">
+                    <div className="ml-3 sm:ml-4 min-w-0 flex-1">
+                      <span className="font-bold text-gray-800 text-sm sm:text-lg block truncate">
                         Voice
                       </span>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">
                         Speech Clarity
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex-shrink-0 ml-2">
                     <span
-                      className={`text-2xl font-bold ${getScoreColor(
+                      className={`text-xl sm:text-2xl font-bold ${getScoreColor(
                         pct(results.avg_voice_score)
                       )}`}
                     >
@@ -509,34 +510,36 @@ export function InterviewProgress() {
                   </div>
                 </div>
 
-                <div className="mt-4 w-full bg-white/60 rounded-full h-2 shadow-inner">
+                <div className="mt-3 sm:mt-4 w-full bg-white/60 rounded-full h-1.5 sm:h-2 shadow-inner">
                   <div
-                    className="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 shadow-sm transition-all duration-1000 ease-out"
+                    className="h-1.5 sm:h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 shadow-sm transition-all duration-1000 ease-out"
                     style={{ width: `${pct(results.avg_voice_score)}%` }}
                   ></div>
                 </div>
               </motion.div>
 
               <motion.div
-                className="group bg-gradient-to-br from-rose-50 via-orange-50 to-rose-100 p-6 rounded-2xl border border-rose-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                className="group bg-gradient-to-br from-rose-50 via-orange-50 to-rose-100 p-4 sm:p-6 rounded-2xl border border-rose-200/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer sm:col-span-2 lg:col-span-1"
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="p-3 bg-gradient-to-br from-rose-500 to-orange-500 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
-                      <Video className="h-6 w-6 text-white" />
+                  <div className="flex items-center min-w-0 flex-1">
+                    <div className="p-2 sm:p-3 bg-gradient-to-br from-rose-500 to-orange-500 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+                      <Video className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                     </div>
-                    <div className="ml-4">
-                      <span className="font-bold text-gray-800 text-lg">
+                    <div className="ml-3 sm:ml-4 min-w-0 flex-1">
+                      <span className="font-bold text-gray-800 text-sm sm:text-lg block truncate">
                         Facial
                       </span>
-                      <p className="text-sm text-gray-600 mt-1">Engagement</p>
+                      <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">
+                        Engagement
+                      </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex-shrink-0 ml-2">
                     <span
-                      className={`text-2xl font-bold ${getScoreColor(
+                      className={`text-xl sm:text-2xl font-bold ${getScoreColor(
                         pct(results.avg_facial_score)
                       )}`}
                     >
@@ -548,9 +551,9 @@ export function InterviewProgress() {
                   </div>
                 </div>
 
-                <div className="mt-4 w-full bg-white/60 rounded-full h-2 shadow-inner">
+                <div className="mt-3 sm:mt-4 w-full bg-white/60 rounded-full h-1.5 sm:h-2 shadow-inner">
                   <div
-                    className="h-2 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 shadow-sm transition-all duration-1000 ease-out"
+                    className="h-1.5 sm:h-2 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 shadow-sm transition-all duration-1000 ease-out"
                     style={{ width: `${pct(results.avg_facial_score)}%` }}
                   ></div>
                 </div>
