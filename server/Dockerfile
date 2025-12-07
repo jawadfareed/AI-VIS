@@ -26,8 +26,11 @@ COPY requirements-ultra-light.txt /app/requirements.txt
 # Install dependencies (fast, ~2 minutes)
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
+# Copy application code (models excluded via .dockerignore)
 COPY app /app/app
+
+# Remove models directory if it was accidentally copied (not needed for mock scoring)
+RUN rm -rf /app/app/models || true
 
 WORKDIR /app/app
 

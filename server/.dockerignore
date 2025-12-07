@@ -1,0 +1,38 @@
+# Exclude model files (not needed for mock scoring)
+app/models/
+app/models/**/*
+
+# Exclude media files (use Cloudinary instead)
+app/media/
+app/media/**/*
+
+# Exclude cache and temp files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Exclude logs
+*.log
+interview.log
+
+# Exclude development files
+.env
+.env.local
+*.md
+.git/
+.gitignore
+
+# Exclude notebooks
+*.ipynb
+
+# Exclude test files
+**/tests/
+**/test_*.py
+
