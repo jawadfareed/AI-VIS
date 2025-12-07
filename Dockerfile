@@ -5,6 +5,8 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PIP_NO_CACHE_DIR=1
+# Enable mock scoring if ML libraries fail to install (code will auto-detect)
+ENV USE_MOCK_SCORING=false
 
 # Install system dependencies for ML libraries
 RUN apt-get update && apt-get install -y \
@@ -24,6 +26,8 @@ RUN apt-get update && apt-get install -y \
     libv4l-dev \
     libxvidcore-dev \
     libx264-dev \
+    libx11-dev \
+    libgtk-3-dev \
     python3-dev \
     wget \
     git \
@@ -76,27 +80,30 @@ RUN pip install --no-cache-dir opencv-python==4.9.0.80
 # Install MediaPipe
 RUN pip install --no-cache-dir mediapipe==0.10.8
 
-# Install dlib (needs cmake)
-RUN pip install --no-cache-dir dlib==19.24.2 || echo "dlib installation failed, continuing..."
-
-# Install other CV libraries
-RUN pip install --no-cache-dir \
-    mtcnn==0.1.1 \
-    retinaface==0.0.13 || echo "Some CV libraries failed, continuing..."
-
-# Install PyTorch (CPU version)
+# Install PyTorch first (CPU version) - needed for transformers
 RUN pip install --no-cache-dir torch==2.3.0 --index-url https://download.pytorch.org/whl/cpu || echo "PyTorch installation failed, continuing..."
 
 # Install TensorFlow (CPU version)
 RUN pip install --no-cache-dir tensorflow==2.17.0 || echo "TensorFlow installation failed, continuing..."
 
-# Install NLP libraries
-RUN pip install --no-cache-dir \
-    transformers==4.43.0 \
-    huggingface-hub==0.22.2 \
-    spacy==3.8.0 \
-    groq==0.4.3 \
-    sentence-transformers==3.0.1 || echo "Some NLP libraries failed, continuing..."
+# Install dlib (needs cmake and additional dependencies)
+# dlib can be problematic, so we try with extended timeout and continue on failure
+RUN pip install --no-cache-dir --timeout=1000 dlib==19.24.2 || (echo "dlib installation failed, continuing..." && pip install --no-cache-dir dlib || true)
+
+# Install other CV libraries (these may depend on tensorflow/torch)
+RUN pip install --no-cache-dir mtcnn==0.1.1 || echo "mtcnn installation failed, continuing..."
+RUN pip install --no-cache-dir retinaface==0.0.13 || echo "retinaface installation failed, continuing..."
+
+# Install NLP libraries (transformers needs torch, which we installed earlier)
+RUN pip install --no-cache-dir transformers==4.43.0 || echo "transformers installation failed, continuing..."
+RUN pip install --no-cache-dir huggingface-hub==0.22.2 || echo "huggingface-hub installation failed, continuing..."
+RUN pip install --no-cache-dir groq==0.4.3 || echo "groq installation failed, continuing..."
+
+# Install spacy separately (may need model download)
+RUN pip install --no-cache-dir spacy==3.8.0 || echo "spacy installation failed, continuing..."
+
+# Install sentence-transformers (depends on transformers and torch)
+RUN pip install --no-cache-dir sentence-transformers==3.0.1 || echo "sentence-transformers installation failed, continuing..."
 
 # Copy application code
 COPY server/app /app/app
