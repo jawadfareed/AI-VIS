@@ -70,8 +70,8 @@ RUN pip install --no-cache-dir \
     scipy==1.13.0 \
     scikit-learn==1.4.2
 
-# Install OpenCV
-RUN pip install --no-cache-dir opencv-python==4.10.0.0
+# Install OpenCV - using valid version
+RUN pip install --no-cache-dir opencv-python==4.9.0.80
 
 # Install MediaPipe
 RUN pip install --no-cache-dir mediapipe==0.10.8

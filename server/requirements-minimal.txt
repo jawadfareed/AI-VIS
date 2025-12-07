@@ -31,7 +31,7 @@ pydub==0.25.1
 
 # Basic Image Processing (without heavy ML)
 Pillow==10.3.0
-opencv-python-headless==4.10.0.0
+opencv-python-headless==4.9.0.80
 
 # Basic ML (lightweight)
 numpy==1.26.4
