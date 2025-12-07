@@ -50,3 +50,8 @@ sentence-transformers==3.0.1
 gunicorn==22.0.0
 daphne==4.1.2
 whitenoise==6.6.0
+dj-database-url==2.1.0
+
+# Cloudinary (for media storage)
+django-cloudinary-storage==0.3.0
+cloudinary==1.36.0

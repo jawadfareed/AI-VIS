@@ -1,0 +1,9 @@
+[phases.setup]
+nixPkgs = ["python311"]
+
+[phases.install]
+cmds = ["pip install -r requirements.txt"]
+
+[start]
+cmd = "cd app && python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT"
+
