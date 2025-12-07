@@ -13,7 +13,6 @@ RUN apt-get update && apt-get install -y \
     cmake \
     libopenblas-dev \
     liblapack-dev \
-    libatlas-base-dev \
     gfortran \
     libpq-dev \
     libjpeg-dev \
@@ -26,9 +25,6 @@ RUN apt-get update && apt-get install -y \
     libv4l-dev \
     libxvidcore-dev \
     libx264-dev \
-    libgtk-3-dev \
-    libcanberra-gtk-module \
-    libcanberra-gtk3-module \
     python3-dev \
     wget \
     git \

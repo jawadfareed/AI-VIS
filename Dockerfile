@@ -12,7 +12,6 @@ RUN apt-get update && apt-get install -y \
     cmake \
     libopenblas-dev \
     liblapack-dev \
-    libatlas-base-dev \
     gfortran \
     libpq-dev \
     libjpeg-dev \
