@@ -1,0 +1,38 @@
+# Minimal Dockerfile - Use this if full Dockerfile fails
+# This excludes heavy ML libraries that can be handled via APIs
+
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install only essential system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    libjpeg-dev \
+    zlib1g-dev \
+    libpng-dev \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Upgrade pip
+RUN pip install --upgrade pip setuptools wheel
+
+# Copy minimal requirements
+COPY requirements-minimal.txt /app/requirements.txt
+
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY app /app/app
+
+WORKDIR /app/app
+
+EXPOSE $PORT
+
+CMD python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+

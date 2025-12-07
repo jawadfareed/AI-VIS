@@ -1,0 +1,63 @@
+# Minimal requirements for initial deployment
+# Use this if full requirements.txt fails
+
+# Core Django Framework
+Django==4.2.9
+djangorestframework==3.15.0
+djangorestframework-simplejwt==5.4.0
+django-cors-headers==4.3.1
+
+# WebSockets and Real-time Communication
+channels==4.0.0
+channels-redis==4.2.0
+redis==5.0.4
+
+# Environment and Configuration
+python-decouple==3.8
+python-dotenv==1.0.1
+
+# Database
+psycopg2-binary==2.9.9
+
+# File Processing
+PyPDF2==3.0.1
+python-docx==1.0.1
+
+# Speech Processing
+azure-cognitiveservices-speech==1.38.0
+librosa==0.10.2
+soundfile==0.12.1
+pydub==0.25.1
+
+# Basic Image Processing (without heavy ML)
+Pillow==10.3.0
+opencv-python-headless==4.10.0.0
+
+# Basic ML (lightweight)
+numpy==1.26.4
+scikit-learn==1.4.2
+
+# Production Server
+gunicorn==22.0.0
+daphne==4.1.2
+whitenoise==6.6.0
+dj-database-url==2.1.0
+
+# Cloudinary (for media storage)
+django-cloudinary-storage==0.3.0
+cloudinary==1.36.0
+
+# NLP (lightweight)
+groq==0.4.3
+sentence-transformers==3.0.1
+
+# Note: Removed heavy dependencies:
+# - tensorflow (use Groq API instead)
+# - torch (use Groq API instead)
+# - dlib (optional, can use MediaPipe instead)
+# - mediapipe (can add later if needed)
+# - mtcnn (optional)
+# - retinaface (optional)
+# - transformers (use Groq API instead)
+# - spacy (optional)
+
