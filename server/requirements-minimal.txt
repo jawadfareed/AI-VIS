@@ -48,7 +48,7 @@ django-cloudinary-storage==0.3.0
 cloudinary==1.36.0
 
 # NLP (lightweight)
-groq==0.4.3
+groq==0.4.2
 sentence-transformers==3.0.1
 
 # Note: Removed heavy dependencies:
