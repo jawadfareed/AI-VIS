@@ -15,6 +15,7 @@ from tensorflow.keras.models import load_model
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from huggingface_hub import login
 import torch
+import google.generativeai as genai
 import cv2
 from django.core.files.uploadedfile import SimpleUploadedFile
 import azure.cognitiveservices.speech as speechsdk
@@ -356,46 +357,153 @@ class GroqAnswerScorer:
 
 class EnhancedLLMQuestionGenerator:
     def __init__(self):
-        model_id = "microsoft/phi-2"
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        print(f"Using device: {self.device}")
-
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
-        self.tokenizer.pad_token = self.tokenizer.eos_token  # Fix pad error
-
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_id,
-            torch_dtype=torch.float16 if self.device.type == "cuda" else torch.float32,
-            trust_remote_code=True
-        ).to(self.device)
+        """Initialize Gemini API client for fast question generation"""
+        api_key = settings.GEMINI_API_KEY
+        logger.info(f"🔑 Attempting to initialize Gemini API...")
+        logger.info(f"🔑 GEMINI_API_KEY present: {bool(api_key)}")
+        logger.info(f"🔑 GEMINI_API_KEY length: {len(api_key) if api_key else 0}")
+        
+        if not api_key:
+            error_msg = "GEMINI_API_KEY not set in settings. Please add it to .enviroment.env file"
+            logger.error(f"❌ {error_msg}")
+            raise ValueError(error_msg)
+        
+        try:
+            genai.configure(api_key=api_key)
+            self.model = genai.GenerativeModel('gemini-pro')
+            logger.info("✅ Successfully initialized Gemini API for question generation")
+            print("✅ [GEMINI] API initialized successfully")
+        except Exception as e:
+            logger.error(f"❌ Failed to initialize Gemini API: {e}")
+            print(f"❌ [GEMINI] Initialization failed: {e}")
+            raise
 
     def generate_question(self, job_title, job_description, difficulty, previous_questions=None):
-        prompt = f"""Generate 1 technical interview question for a Python developer based on the following job description:
+        """Generate interview question using Gemini API - much faster than local models"""
+        try:
+            logger.info(f"🚀 [GEMINI] Starting question generation...")
+            print(f"🚀 [GEMINI] Starting question generation for {job_title} ({difficulty})")
+            
+            # Build context about previous questions to avoid repetition
+            previous_context = ""
+            if previous_questions:
+                previous_context = f"\n\nPreviously asked questions (avoid repetition):\n"
+                for i, q in enumerate(previous_questions[-3:], 1):  # Last 3 questions
+                    previous_context += f"{i}. {q}\n"
+                logger.info(f"📝 [GEMINI] Previous questions context: {len(previous_questions)} questions")
+                print(f"📝 [GEMINI] Using {len(previous_questions)} previous questions for context")
+            
+            prompt = f"""You are an expert technical interviewer. Generate exactly ONE high-quality interview question based on the following job details.
 
+Job Title: {job_title}
+
+Job Description:
 {job_description}
 
-Difficulty: {difficulty.capitalize()}
+Difficulty Level: {difficulty.capitalize()}
+{previous_context}
 
-Only return the question, starting with '1.'
-1."""
+Requirements:
+- Generate ONLY the question text, no numbering, no prefixes
+- Make it specific to the job role and requirements
+- Match the difficulty level ({difficulty})
+- Ensure the question is clear, professional, and relevant
+- Focus on technical skills, problem-solving, or role-specific knowledge
 
-        inputs = self.tokenizer(prompt, return_tensors="pt", padding=True, truncation=True).to(self.device)
+Question:"""
 
-        outputs = self.model.generate(
-            **inputs,
-            max_new_tokens=150,
-            do_sample=True,
-            temperature=0.7,
-            top_p=0.95,
-            pad_token_id=self.tokenizer.pad_token_id
-        )
-
-        text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-        for line in text.splitlines():
-            if line.strip().startswith("1."):
-                return line.strip()[2:].strip()
-
-        return "Describe a time you solved a difficult bug in a Python project."
+            logger.info(f"📤 [GEMINI] Sending request to Gemini API...")
+            logger.info(f"📤 [GEMINI] Job: {job_title}, Difficulty: {difficulty}")
+            print(f"📤 [GEMINI] Sending API request...")
+            print(f"   Job Title: {job_title}")
+            print(f"   Difficulty: {difficulty}")
+            
+            # Generate question with optimized parameters for speed
+            response = self.model.generate_content(
+                prompt,
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.8,
+                    top_p=0.95,
+                    top_k=40,
+                    max_output_tokens=200,
+                )
+            )
+            
+            logger.info(f"📥 [GEMINI] Received response from Gemini API")
+            print(f"📥 [GEMINI] Received response from API")
+            print(f"📥 [GEMINI] Response type: {type(response)}")
+            print(f"📥 [GEMINI] Response attributes: {dir(response)}")
+            
+            # Extract text from response - handle different response formats
+            question_text = None
+            
+            # Method 1: Direct text attribute
+            if hasattr(response, 'text') and response.text:
+                question_text = response.text.strip()
+                logger.info(f"📝 [GEMINI] Extracted from response.text, length: {len(question_text)} characters")
+                print(f"📝 [GEMINI] Extracted from response.text: {question_text[:100]}...")
+            
+            # Method 2: From candidates
+            elif hasattr(response, 'candidates') and response.candidates:
+                candidate = response.candidates[0]
+                if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
+                    if candidate.content.parts:
+                        question_text = candidate.content.parts[0].text.strip()
+                        logger.info(f"📝 [GEMINI] Extracted from candidates[0].content.parts[0], length: {len(question_text)}")
+                        print(f"📝 [GEMINI] Extracted from candidates: {question_text[:100]}...")
+            
+            # Method 3: Try to get text from any available method
+            if not question_text:
+                try:
+                    # Try to convert response to string
+                    question_text = str(response).strip()
+                    logger.info(f"📝 [GEMINI] Extracted from string conversion, length: {len(question_text)}")
+                    print(f"📝 [GEMINI] Extracted from string conversion: {question_text[:100]}...")
+                except:
+                    pass
+            
+            if not question_text:
+                error_msg = "No text found in Gemini response. Response structure may have changed."
+                logger.error(f"❌ [GEMINI] {error_msg}")
+                logger.error(f"❌ [GEMINI] Response object: {response}")
+                print(f"❌ [GEMINI] {error_msg}")
+                raise ValueError(error_msg)
+            
+            # Clean up the response (remove any numbering or prefixes)
+            original_text = question_text
+            question_text = question_text.lstrip('1234567890. ').strip()
+            
+            if original_text != question_text:
+                logger.info(f"🧹 [GEMINI] Cleaned question text (removed numbering)")
+                print(f"🧹 [GEMINI] Cleaned question text")
+            
+            # Validate question length
+            if len(question_text) < 10:
+                logger.warning(f"⚠️ [GEMINI] Generated question too short: {question_text}, using fallback")
+                print(f"⚠️ [GEMINI] Question too short, using fallback")
+                return self._get_fallback_question(difficulty)
+            
+            logger.info(f"✅ [GEMINI] Successfully generated {difficulty} question: {question_text[:50]}...")
+            print(f"✅ [GEMINI] Question generated successfully!")
+            print(f"   Question: {question_text}")
+            return question_text
+            
+        except Exception as e:
+            error_msg = f"Gemini API question generation failed: {e}"
+            logger.error(f"❌ [GEMINI] {error_msg}")
+            logger.exception("Full error traceback:")
+            print(f"❌ [GEMINI] Error: {error_msg}")
+            print(f"❌ [GEMINI] Using fallback question")
+            return self._get_fallback_question(difficulty)
+    
+    def _get_fallback_question(self, difficulty):
+        """Fallback questions if API fails"""
+        fallback_questions = {
+            "easy": "What programming languages are you most comfortable with, and why?",
+            "medium": "Describe a time when you had to optimize code for better performance. What was your approach?",
+            "hard": "Explain a complex system architecture you've designed or worked with. What were the key challenges?"
+        }
+        return fallback_questions.get(difficulty, fallback_questions["medium"])
 
 
 class EnhancedSpeechService:
@@ -907,13 +1015,34 @@ class SubmitAnswerView(APIView):
                     next_data = {"text": q.text, "difficulty": q.difficulty}
             else:
                 diff = self._adjust_difficulty(answer.score)
+                logger.info(f"🎯 [GEMINI] Generating next question with difficulty: {diff}")
+                print(f"🎯 [GEMINI] Generating next question...")
+                print(f"   Current answer score: {answer.score}")
+                print(f"   Adjusted difficulty: {diff}")
                 try:
+                    # Get previous questions to avoid repetition
+                    previous_questions = list(
+                        interview.questions.exclude(order=question_index)
+                        .order_by('order')
+                        .values_list('text', flat=True)
+                    )
+                    logger.info(f"📋 [GEMINI] Found {len(previous_questions)} previous questions")
+                    print(f"📋 [GEMINI] Previous questions count: {len(previous_questions)}")
+                    
+                    logger.info(f"🔧 [GEMINI] Initializing EnhancedLLMQuestionGenerator...")
+                    print(f"🔧 [GEMINI] Creating question generator...")
                     generator = EnhancedLLMQuestionGenerator()
+                    
+                    logger.info(f"📞 [GEMINI] Calling generate_question()...")
+                    print(f"📞 [GEMINI] Calling Gemini API to generate question...")
                     txt = generator.generate_question(
                         interview.application.job.title,
                         interview.application.job.description,
-                        diff
+                        diff,
+                        previous_questions=previous_questions
                     )
+                    logger.info(f"✨ [GEMINI] Question generated successfully: {txt[:50]}...")
+                    print(f"✨ [GEMINI] Question generated: {txt}")
                 except Exception as gen_error:
                     logger.error(f"Question generation failed: {gen_error}")
                     # Fallback questions based on difficulty

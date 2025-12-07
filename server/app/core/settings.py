@@ -5,9 +5,16 @@ from dotenv import load_dotenv
 from decouple import config
 import azure.cognitiveservices.speech as speechsdk
 
-load_dotenv()
-
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load environment variables from .enviroment.env file (note: typo in filename)
+env_path = BASE_DIR.parent.parent / '.enviroment.env'
+if env_path.exists():
+    load_dotenv(env_path)
+    print(f"✅ Loaded environment variables from: {env_path}")
+else:
+    print(f"⚠️ Environment file not found at: {env_path}")
+load_dotenv()  # Also load from default .env if exists
 
 SECRET_KEY = 'django-insecure-it_2m43mu0777&ih*wsjj(^c#^0h@cm8xsh75=3h+lv)2pxn)$'
 DEBUG = True
@@ -48,6 +55,13 @@ GROQ_API_KEY = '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'
 
 # Hugging Face Configuration
 HF_TOKEN = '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'
+
+# Google Gemini API Configuration
+GEMINI_API_KEY = config('GEMINI_API_KEY', default='')
+if GEMINI_API_KEY:
+    print(f"✅ GEMINI_API_KEY loaded (length: {len(GEMINI_API_KEY)})")
+else:
+    print("⚠️ GEMINI_API_KEY not found in environment variables")
 
 # Configure ASGI application
 ASGI_APPLICATION = 'your_project.routing.application'

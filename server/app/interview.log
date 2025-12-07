@@ -218,3 +218,56 @@ OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\ope
 Enhanced facial analysis - Score: 9.74, Emotion: surprise, Question: q_3_900
 Facial analysis details: {'analysis_confidence': 0.9102070975701012, 'frames_analyzed': 12, 'detection_method': 'enhanced_realtime', 'question_id': 'q_3_900', 'performance_metrics': {'avg_analysis_time': 0.46645027537678563, 'total_frames_analyzed': 30, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_3_900'}
 Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+dlib not available. Install with: pip install dlib
+Audio emotion detected: sad (confidence: 1.0)
+Audio emotion detected: 8
+MTCNN detector loaded successfully
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 9.15, Emotion: surprise, Question: q_0_901
+Facial analysis details: {'analysis_confidence': 0.8444149305555556, 'frames_analyzed': 6, 'detection_method': 'enhanced_realtime', 'question_id': 'q_0_901', 'performance_metrics': {'avg_analysis_time': 0.764837900797526, 'total_frames_analyzed': 6, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_0_901'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Audio emotion detected: disgust (confidence: 1.0)
+Audio emotion detected: 7
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 9.75, Emotion: surprise, Question: q_1_902
+Facial analysis details: {'analysis_confidence': 0.8702673611111112, 'frames_analyzed': 9, 'detection_method': 'enhanced_realtime', 'question_id': 'q_1_902', 'performance_metrics': {'avg_analysis_time': 0.49995578130086266, 'total_frames_analyzed': 15, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_1_902'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: GEMINI_API_KEY not set in settings
+Audio emotion detected: sad (confidence: 1.0)
+Audio emotion detected: 8
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+OpenCV DNN detection failed: OpenCV(4.11.0) D:\a\opencv-python\opencv-python\opencv\modules\dnn\src\caffe\caffe_io.cpp:1138: error: (-2:Unspecified error) FAILED: fs.is_open(). Can't open "D:\AI-VIS\server\app\interviews\opencv_face_detector_uint8.pb" in function 'cv::dnn::ReadProtoFromBinaryFile'
+
+Enhanced facial analysis - Score: 10.0, Emotion: surprise, Question: q_2_903
+Facial analysis details: {'analysis_confidence': 0.9, 'frames_analyzed': 4, 'detection_method': 'enhanced_realtime', 'question_id': 'q_2_903', 'performance_metrics': {'avg_analysis_time': 0.4721618200603284, 'total_frames_analyzed': 19, 'available_detectors': {'mtcnn': True, 'dlib': False, 'retinaface': True, 'mediapipe': True, 'opencv': True}}, 'question_tracking': 'q_2_903'}
+Groq answer-scoring failed (Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}), falling back to 5.0
+Question generation failed: GEMINI_API_KEY not set in settings
