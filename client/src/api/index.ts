@@ -2,8 +2,11 @@ import axios from "axios";
 import { useAuthStore } from "../store/authStore";
 import { jwtDecode } from "jwt-decode";
 
+// Use environment variable for API URL, fallback to localhost for development
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/";
+
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/",
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
