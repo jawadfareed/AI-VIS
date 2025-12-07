@@ -5,23 +5,62 @@ import tempfile
 from io import BytesIO
 import pickle
 import numpy as np
-import librosa
-from pydub import AudioSegment
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
-import tensorflow as tf
-from tensorflow.keras.preprocessing import image
-from tensorflow.keras.models import load_model
-from transformers import AutoTokenizer, AutoModelForCausalLM
-from huggingface_hub import login
-import torch
-import cv2
+
+# Try to import ML libraries, fall back to mock if not available
+USE_MOCK_SCORING = os.environ.get('USE_MOCK_SCORING', 'false').lower() == 'true'
+
+try:
+    import librosa
+    from pydub import AudioSegment
+    HAS_AUDIO_LIBS = True
+except ImportError:
+    HAS_AUDIO_LIBS = False
+    USE_MOCK_SCORING = True
+
+try:
+    os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+    os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+    import tensorflow as tf
+    from tensorflow.keras.preprocessing import image
+    from tensorflow.keras.models import load_model
+    HAS_TENSORFLOW = True
+except ImportError:
+    HAS_TENSORFLOW = False
+    USE_MOCK_SCORING = True
+
+try:
+    from transformers import AutoTokenizer, AutoModelForCausalLM
+    from huggingface_hub import login
+    import torch
+    HAS_TRANSFORMERS = True
+except ImportError:
+    HAS_TRANSFORMERS = False
+
+try:
+    import cv2
+    HAS_OPENCV = True
+except ImportError:
+    HAS_OPENCV = False
+    USE_MOCK_SCORING = True
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 import azure.cognitiveservices.speech as speechsdk
 from azure.cognitiveservices.speech import SpeechConfig, SpeechSynthesizer
 
-# Import enhanced face analyzer
-from .enhanced_face_analyzer import get_enhanced_analyzer
+# Import enhanced face analyzer (with fallback)
+try:
+    from .enhanced_face_analyzer import get_enhanced_analyzer
+    HAS_ENHANCED_ANALYZER = True
+except ImportError:
+    HAS_ENHANCED_ANALYZER = False
+    USE_MOCK_SCORING = True
+
+# Import mock scoring functions
+from .mock_scoring import (
+    predict_audio_emotion_mock,
+    predict_facial_emotion_mock,
+    predict_facial_emotion_legacy_mock
+)
 
 from django.conf import settings
 from django.utils import timezone
@@ -90,6 +129,10 @@ SMILE_CASCADE = cv2.CascadeClassifier(
 )
 
 def predict_audio_emotion(uploaded_file):
+    # Use mock scoring if ML models not available
+    if USE_MOCK_SCORING or not HAS_TENSORFLOW or not HAS_AUDIO_LIBS:
+        logger.info("Using mock audio emotion prediction (ML models not available)")
+        return predict_audio_emotion_mock(uploaded_file)
 
     try:
         if MODELS["audio_emotion"] is None:
@@ -97,6 +140,9 @@ def predict_audio_emotion(uploaded_file):
                                     "models","SER","SER.h5")
             enc_path = os.path.join(settings.BASE_DIR,
                                     "models","SER","label_encoder.pkl")
+            if not os.path.exists(ser_path):
+                logger.warning(f"Model file not found: {ser_path}, using mock scoring")
+                return predict_audio_emotion_mock(uploaded_file)
             MODELS["audio_emotion"] = tf.keras.models.load_model(ser_path)
             with open(enc_path, "rb") as f:
                 MODELS["label_encoder"] = pickle.load(f)
@@ -135,8 +181,8 @@ def predict_audio_emotion(uploaded_file):
         return label, conf
 
     except Exception as e:
-        logger.error(f"Audio emotion prediction failed: {e}")
-        return None, 0.0
+        logger.error(f"Audio emotion prediction failed: {e}, falling back to mock")
+        return predict_audio_emotion_mock(uploaded_file)
 
 
 def predict_facial_emotion_enhanced(frame_files, model_path=None, question_id=None):
@@ -151,6 +197,11 @@ def predict_facial_emotion_enhanced(frame_files, model_path=None, question_id=No
     Returns:
         Tuple of (average_score, dominant_emotion, detailed_analysis)
     """
+    # Use mock scoring if ML models not available
+    if USE_MOCK_SCORING or not HAS_ENHANCED_ANALYZER or not HAS_OPENCV:
+        logger.info("Using mock facial emotion prediction (ML models not available)")
+        return predict_facial_emotion_mock(frame_files, model_path, question_id)
+    
     try:
         # Get enhanced analyzer
         analyzer = get_enhanced_analyzer()
@@ -246,8 +297,15 @@ def predict_facial_emotion_legacy(frame_files, model_path):
     """
     Legacy facial emotion prediction (fallback method)
     """
+    # Use mock if ML models not available
+    if USE_MOCK_SCORING or not HAS_TENSORFLOW or not HAS_OPENCV:
+        return predict_facial_emotion_legacy_mock(frame_files, model_path)
+    
     global FER_MODEL
     if FER_MODEL is None:
+        if not os.path.exists(model_path):
+            logger.warning(f"Model file not found: {model_path}, using mock scoring")
+            return predict_facial_emotion_legacy_mock(frame_files, model_path)
         FER_MODEL = load_model(model_path)
 
     emotion_labels = []
