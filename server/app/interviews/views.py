@@ -286,11 +286,8 @@ def predict_facial_emotion_enhanced(frame_files, model_path=None, question_id=No
         return round(avg_score, 2), dominant_emotion, combined_analysis
         
     except Exception as e:
-        logger.error(f"Enhanced facial emotion prediction failed: {e}")
-        # Fallback to legacy method
-        if model_path and os.path.exists(model_path):
-            return predict_facial_emotion_legacy(frame_files, model_path)
-        return 5.0, "neutral", {}
+        logger.error(f"Enhanced facial emotion prediction failed: {e}, falling back to mock")
+        return predict_facial_emotion_mock(frame_files, model_path, question_id)
 
 
 def predict_facial_emotion_legacy(frame_files, model_path):
@@ -345,7 +342,8 @@ def predict_facial_emotion_legacy(frame_files, model_path):
             continue
 
     if not emotion_scores:
-        return 5.0, "neutral", {}
+        logger.warning("No emotion scores generated, falling back to mock")
+        return predict_facial_emotion_legacy_mock(frame_files, model_path)
 
     from collections import Counter
     dominant_emotion = Counter(emotion_labels).most_common(1)[0][0]
