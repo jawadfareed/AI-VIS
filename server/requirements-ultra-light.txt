@@ -41,7 +41,7 @@ django-cloudinary-storage==0.3.0
 cloudinary==1.36.0
 
 # NLP (Groq API only - no local transformers)
-groq==0.4.3
+groq==0.4.2
 
 # Removed ALL heavy dependencies:
 # - tensorflow (5GB+) → Use mock scoring
