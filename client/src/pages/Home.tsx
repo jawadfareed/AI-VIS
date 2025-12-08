@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { MobileSideMenu } from "../components/sidemenu/MobileSideMenu";
+import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
 import { Footer } from "../components/Footer";
 import interviewImg2 from "../assets/public/images/home2.png";
 import wavePattern from "../assets/public/images/blue.jpg";

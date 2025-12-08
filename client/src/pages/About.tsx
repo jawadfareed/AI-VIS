@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { MobileSideMenu } from "../components/sidemenu/MobileSideMenu";
+import { MobileSideMenu } from "../components/SideMenu/MobileSideMenu";
 import { Footer } from "../components/Footer";
 import teamImg from "../assets/public/images/team.png";
 import officeImg from "../assets/public/images/office.png";
