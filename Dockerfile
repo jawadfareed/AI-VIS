@@ -32,9 +32,12 @@ COPY server/app /app/app
 # Remove models directory if it was accidentally copied (not needed for mock scoring)
 RUN rm -rf /app/app/models || true
 
+# Create startup script
+RUN echo '#!/bin/bash\nset -e\ncd /app/app\necho "Starting Django application..."\necho "Current directory: $(pwd)"\necho "Python version: $(python --version)"\necho "DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-core.settings}"\necho "Running migrations..."\npython manage.py migrate || echo "Migration failed, continuing..."\necho "Starting Gunicorn on port ${PORT:-8000}..."\nexec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120 --access-logfile - --error-logfile -' > /start.sh && chmod +x /start.sh
+
 WORKDIR /app/app
 
 EXPOSE $PORT
 
-CMD python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+CMD ["/start.sh"]
 
