@@ -1,10 +1,17 @@
 import re
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 import logging
 
 logger = logging.getLogger(__name__)
+
+# Try to import sklearn, but make it optional for ultra-light deployments
+try:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+    SKLEARN_AVAILABLE = True
+except ImportError:
+    SKLEARN_AVAILABLE = False
+    logger.warning("sklearn not available - enhanced scoring will be limited")
 
 try:
     from sentence_transformers import SentenceTransformer
@@ -64,12 +71,16 @@ class EnhancedCVScorer:
         self.job_type = job_type if job_type in self.JOB_TYPE_WEIGHTS else 'default'
         self.weights = self.JOB_TYPE_WEIGHTS[self.job_type]
         
-        # Initialize TF-IDF vectorizer
-        self.tfidf_vectorizer = TfidfVectorizer(
-            stop_words='english',
-            ngram_range=(1, 2),  # Include bigrams
-            max_features=1000
-        )
+        # Initialize TF-IDF vectorizer if sklearn is available
+        if SKLEARN_AVAILABLE:
+            self.tfidf_vectorizer = TfidfVectorizer(
+                stop_words='english',
+                ngram_range=(1, 2),  # Include bigrams
+                max_features=1000
+            )
+        else:
+            self.tfidf_vectorizer = None
+            logger.warning("sklearn not available - TF-IDF similarity will use fallback")
         
         # Initialize sentence transformer if available
         self.semantic_model = None
@@ -126,6 +137,20 @@ class EnhancedCVScorer:
         """
         if not cv_text or not job_text:
             return 0.0
+        
+        if not SKLEARN_AVAILABLE or self.tfidf_vectorizer is None:
+            # Fallback: Simple word overlap similarity
+            cv_text = self.preprocess_text(cv_text)
+            job_text = self.preprocess_text(job_text)
+            cv_words = set(cv_text.split())
+            job_words = set(job_text.split())
+            
+            if len(job_words) == 0:
+                return 0.0
+            
+            common_words = cv_words.intersection(job_words)
+            similarity = (len(common_words) / len(job_words)) * 100
+            return float(min(100, similarity))
         
         try:
             cv_text = self.preprocess_text(cv_text)

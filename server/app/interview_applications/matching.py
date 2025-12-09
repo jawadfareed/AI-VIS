@@ -1,11 +1,18 @@
 # matching.py
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 import re
 import numpy as np
 import logging
 
 logger = logging.getLogger(__name__)
+
+# Try to import sklearn, but make it optional for ultra-light deployments
+try:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+    SKLEARN_AVAILABLE = True
+except ImportError:
+    SKLEARN_AVAILABLE = False
+    logger.warning("sklearn not available - using simple text matching")
 
 # Try to import enhanced scorer
 try:
@@ -17,7 +24,10 @@ except ImportError:
 
 class SkillMatcher:
     def __init__(self):
-        self.vectorizer = TfidfVectorizer(stop_words='english')
+        if SKLEARN_AVAILABLE:
+            self.vectorizer = TfidfVectorizer(stop_words='english')
+        else:
+            self.vectorizer = None
     
     def preprocess_text(self, text):
         """Preprocess text for better matching"""
@@ -30,19 +40,30 @@ class SkillMatcher:
         return text
     
     def calculate_similarity(self, cv_text, job_text):
-        """Calculate cosine similarity between CV and job description"""
+        """Calculate similarity between CV and job description"""
         cv_text = self.preprocess_text(cv_text)
         job_text = self.preprocess_text(job_text)
         
-        try:
-            # Create the TF-IDF matrix
-            tfidf_matrix = self.vectorizer.fit_transform([cv_text, job_text])
-            # Calculate cosine similarity
-            similarity = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
-            return similarity * 100  # Convert to percentage
-        except Exception:
-            # Fallback if vectorization fails
+        if SKLEARN_AVAILABLE and self.vectorizer is not None:
+            try:
+                # Create the TF-IDF matrix
+                tfidf_matrix = self.vectorizer.fit_transform([cv_text, job_text])
+                # Calculate cosine similarity
+                similarity = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+                return similarity * 100  # Convert to percentage
+            except Exception as e:
+                logger.warning(f"TF-IDF similarity failed: {e}, using simple matching")
+        
+        # Fallback: Simple word overlap similarity
+        cv_words = set(cv_text.split())
+        job_words = set(job_text.split())
+        
+        if len(job_words) == 0:
             return 0
+        
+        common_words = cv_words.intersection(job_words)
+        similarity = (len(common_words) / len(job_words)) * 100
+        return min(100, similarity)
     
     def find_missing_skills(self, cv_skills, job_requirements):
         """Find skills mentioned in job requirements but not in CV"""
@@ -151,19 +172,3 @@ class SkillMatcher:
             'match_score': min(100, match_score),  # Cap at 100
             'missing_skills': missing_skills
         }
-    def extract_skills(self, text):
-        doc = self.nlp(text)
-        skills = set()
-
-        # Extract noun phrases containing skill-related terms
-        skill_keywords = ['skill', 'proficient', 'experienced', 'knowledge', 'familiar']
-        for chunk in doc.noun_chunks:
-            if any(keyword in chunk.text.lower() for keyword in skill_keywords):
-                skills.add(chunk.text)
-        
-        # Extract entities labeled as technology
-        for ent in doc.ents:
-            if ent.label_ == "TECHNOLOGY":
-                skills.add(ent.text)
-        
-        return list(skills)
