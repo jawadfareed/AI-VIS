@@ -12,8 +12,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-it_2m43mu0777&ih*wsjj(^c#^0h@cm8xsh75=3h+lv)2pxn)$'
 DEBUG = True
 
-ALLOWED_HOSTS = ['aivis.jazaafood.com',
-                 '127.0.0.1']
+# ALLOWED_HOSTS - support both environment variable and default
+# Note: Use '.railway.app' (with dot) to match all Railway subdomains
+ALLOWED_HOSTS_ENV = config('ALLOWED_HOSTS', default='')
+if ALLOWED_HOSTS_ENV:
+    ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS_ENV.split(',')]
+else:
+    ALLOWED_HOSTS = ['aivis.jazaafood.com', '127.0.0.1', 'localhost', '.railway.app']
 
 # Application definition
 INSTALLED_APPS = [
