@@ -92,7 +92,14 @@ MODELS = {
 }
 
 EMOTION_CLASSES = ['Angry', 'Disgusted', 'Fear', 'Happy', 'Sad', 'Surprise', 'Neutral']
-FACE_CASCADE = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+
+# Initialize cascade classifiers only if cv2 is available
+FACE_CASCADE = None
+if HAS_OPENCV:
+    try:
+        FACE_CASCADE = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    except Exception as e:
+        logger.warning(f"Could not load face cascade: {e}")
 
 FER_MODEL = None
 
@@ -117,16 +124,24 @@ VIDEO_LABELS = {
     3: "Happy", 4: "Sad", 5: "Surprise", 6: "Neutral"
 }
 
-MOUTH_CASCADE = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_smile.xml"
-)
-
-FACE_CASCADE = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-)
-SMILE_CASCADE = cv2.CascadeClassifier(
-    cv2.data.haarcascades + "haarcascade_smile.xml"
-)
+# Initialize cascade classifiers only if cv2 is available
+MOUTH_CASCADE = None
+SMILE_CASCADE = None
+if HAS_OPENCV:
+    try:
+        MOUTH_CASCADE = cv2.CascadeClassifier(
+            cv2.data.haarcascades + "haarcascade_smile.xml"
+        )
+        # Update FACE_CASCADE if it wasn't set earlier
+        if FACE_CASCADE is None:
+            FACE_CASCADE = cv2.CascadeClassifier(
+                cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+            )
+        SMILE_CASCADE = cv2.CascadeClassifier(
+            cv2.data.haarcascades + "haarcascade_smile.xml"
+        )
+    except Exception as e:
+        logger.warning(f"Could not load cascade classifiers: {e}")
 
 def predict_audio_emotion(uploaded_file):
     # Use mock scoring if ML models not available
@@ -320,6 +335,8 @@ def predict_facial_emotion_legacy(frame_files, model_path):
                 continue
 
             gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            if FACE_CASCADE is None:
+                continue
             faces = FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.3, minNeighbors=5, minSize=(30, 30))
 
             for (x, y, w, h) in faces:
