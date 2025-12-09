@@ -98,8 +98,10 @@ MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 # CORS configuration
 FRONTEND_URL = config('FRONTEND_URL', default='')
 if FRONTEND_URL:
+    # Strip trailing slashes from URLs (CORS doesn't allow paths)
+    frontend_url_clean = FRONTEND_URL.rstrip('/')
     CORS_ALLOWED_ORIGINS = [
-        FRONTEND_URL,
+        frontend_url_clean,
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
