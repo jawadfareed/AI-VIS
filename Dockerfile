@@ -33,7 +33,7 @@ COPY server/app /app/app
 RUN rm -rf /app/app/models || true
 
 # Create startup script with better error handling
-RUN echo '#!/bin/bash\nset -e\necho "=== Starting Django Application ==="\necho "Current directory: $(pwd)"\necho "Python version: $(python --version)"\necho "PORT: ${PORT:-8000}"\necho "DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-core.settings}"\ncd /app/app\necho "Changed to: $(pwd)"\necho "=== Running migrations ==="\npython manage.py migrate || echo "WARNING: Migration failed, continuing..."\necho "=== Starting Gunicorn ==="\necho "Binding to 0.0.0.0:${PORT:-8000}"\nexec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120 --access-logfile - --error-logfile - --log-level info --capture-output' > /start.sh && chmod +x /start.sh
+RUN echo '#!/bin/bash\nset -e\necho "=== Starting Django Application ==="\necho "Current directory: $(pwd)"\necho "Python version: $(python --version)"\necho "PORT: ${PORT:-8000}"\necho "DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-core.settings}"\ncd /app/app\necho "Changed to: $(pwd)"\necho "=== Checking Django configuration ==="\npython manage.py check --deploy || echo "WARNING: Django check failed, but continuing..."\necho "=== Running migrations ==="\npython manage.py migrate || echo "WARNING: Migration failed, continuing..."\necho "=== Starting Gunicorn ==="\necho "Binding to 0.0.0.0:${PORT:-8000}"\necho "Gunicorn will start now..."\nexec gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120 --access-logfile - --error-logfile - --log-level info --capture-output --preload' > /start.sh && chmod +x /start.sh
 
 WORKDIR /app/app
 

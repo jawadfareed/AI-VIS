@@ -1,5 +1,4 @@
 # cv_analyzer.py
-import spacy
 import re
 import PyPDF2
 import docx
@@ -8,16 +7,35 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Try to import spacy, but make it optional for ultra-light deployments
+try:
+    import spacy
+    SPACY_AVAILABLE = True
+except ImportError:
+    SPACY_AVAILABLE = False
+    logger.warning("spacy not available - entity extraction will be disabled")
+
 class CVAnalyzer:
     def __init__(self):
-        try:
-            # Load spaCy model for NER
-            self.nlp = spacy.load("en_core_web_lg")
-        except OSError:
-            # If model not found, download it
-            import subprocess
-            subprocess.run(["python", "-m", "spacy", "download", "en_core_web_lg"])
-            self.nlp = spacy.load("en_core_web_lg")
+        self.nlp = None
+        if SPACY_AVAILABLE:
+            try:
+                # Load spaCy model for NER
+                self.nlp = spacy.load("en_core_web_lg")
+            except OSError:
+                # If model not found, try to download it
+                try:
+                    import subprocess
+                    subprocess.run(["python", "-m", "spacy", "download", "en_core_web_lg"], check=False)
+                    self.nlp = spacy.load("en_core_web_lg")
+                except Exception as e:
+                    logger.warning(f"Could not load spacy model: {e}. Entity extraction will be disabled.")
+                    self.nlp = None
+            except Exception as e:
+                logger.warning(f"Error loading spacy: {e}. Entity extraction will be disabled.")
+                self.nlp = None
+        else:
+            logger.info("spacy not available - using lightweight CV analysis without entity extraction")
     
     def extract_text_from_pdf(self, file):
         """Extract text from a PDF file"""
@@ -67,15 +85,24 @@ class CVAnalyzer:
     
     def extract_entities(self, text):
         """Extract named entities from text"""
-        doc = self.nlp(text)
-        entities = {}
+        if self.nlp is None:
+            # Return empty entities if spacy is not available
+            logger.debug("spacy not available - returning empty entities")
+            return {}
         
-        for ent in doc.ents:
-            if ent.label_ not in entities:
-                entities[ent.label_] = []
-            entities[ent.label_].append(ent.text)
-        
-        return entities
+        try:
+            doc = self.nlp(text)
+            entities = {}
+            
+            for ent in doc.ents:
+                if ent.label_ not in entities:
+                    entities[ent.label_] = []
+                entities[ent.label_].append(ent.text)
+            
+            return entities
+        except Exception as e:
+            logger.error(f"Error extracting entities: {e}")
+            return {}
     
     def extract_skills(self, text):
         """Extract technical skills from text"""
