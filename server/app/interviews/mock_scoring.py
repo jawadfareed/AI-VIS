@@ -112,3 +112,4 @@ def emotion_to_score(label):
     """Convert emotion label to score"""
     return SCORE_MAP.get(label.lower(), 7)
 
+

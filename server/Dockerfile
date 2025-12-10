@@ -34,6 +34,10 @@ RUN rm -rf /app/app/models || true
 
 WORKDIR /app/app
 
+# Create staticfiles directory and collect static files
+RUN mkdir -p staticfiles || true
+RUN python manage.py collectstatic --noinput || true
+
 EXPOSE $PORT
 
-CMD python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+CMD python manage.py migrate && python manage.py collectstatic --noinput || true && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
