@@ -1,9 +1,12 @@
 [phases.setup]
-nixPkgs = ["python311", "postgresql"]
+nixPkgs = ["python311", "postgresql", "gcc", "g++", "make"]
 
 [phases.install]
-cmds = ["pip install --upgrade pip", "pip install -r requirements.txt"]
+cmds = [
+  "pip install --upgrade pip setuptools wheel",
+  "pip install --no-cache-dir -r requirements.txt"
+]
 
 [start]
-cmd = "cd app && python manage.py migrate && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+cmd = "cd app && mkdir -p staticfiles && python manage.py migrate && python manage.py collectstatic --noinput || true && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
 
