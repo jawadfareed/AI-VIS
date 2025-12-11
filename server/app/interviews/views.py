@@ -547,7 +547,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response({
             "interview_id": str(interview.id),
             "questions": serializer.data,
-            "total_questions": 4, #jawad
+            "total_questions": 12, #jawad
             "current_question": 0
         }, status=201)
 
@@ -900,7 +900,7 @@ class SubmitAnswerView(APIView):
             answer.save()
 
             # 7) Check completion (12 questions)
-            if question_index >= 3: #jawad
+            if question_index >= 11: #jawad
                 interview.status   = "completed"
                 interview.end_time = timezone.now()
 
@@ -1024,7 +1024,7 @@ class SubmitAnswerView(APIView):
                 "completed": False,
                 "next_question": next_data,
                 "current_question": question_index + 1,
-                "total_questions": 4, #jawad
+                "total_questions": 12, #jawad
             })
 
         except Interview.DoesNotExist:
