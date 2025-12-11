@@ -49,7 +49,7 @@ speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZU
 DEBUG = True
 
 # Groq API Configuration
-GROQ_API_KEY = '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'
+GROQ_API_KEY = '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'
 
 # Hugging Face Configuration
 HF_TOKEN = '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'
